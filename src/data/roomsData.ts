@@ -291,7 +291,7 @@ export const LEARNING_ROOMS: LearningRoom[] = [
     description:
       'Pilih salah satu dari 6 gugus wilayah kepulauan Indonesia untuk mempelajari warisan literasi, aksara daerah, dan kearifan lokalnya.',
     menuIconSrc: '/images/menu/literasi-nusantara.webp',
-    roomBgSrc: '/images/menu/Literasi-Nusantara.webp',
+    roomBgSrc: '/images/rooms/ruang-literasi-nusantara.webp',
     accentColor: '#C2410C',
     badgeBg: 'bg-orange-50 text-orange-800 border-orange-200',
     components: [],
