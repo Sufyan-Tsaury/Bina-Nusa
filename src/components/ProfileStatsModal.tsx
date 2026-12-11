@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { X, Award, Sparkles, Flame, CheckCircle2, User } from 'lucide-react';
+import { X, Award, Trophy, Flame, CheckCircle2, User } from 'lucide-react';
 import { getProgress, setUserName, BinaNusaProgress } from '@/lib/storage';
 import { LEARNING_ROOMS } from '@/data/roomsData';
 
@@ -61,11 +61,11 @@ export default function ProfileStatsModal({ open, onClose }: ProfileStatsModalPr
   }).length;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#071135]/70 backdrop-blur-xs">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#071135]/75">
       <div className="w-full max-w-lg bg-white rounded-3xl overflow-hidden shadow-2xl border border-slate-200 max-h-[90dvh] flex flex-col">
-        <div className="px-6 py-5 bg-gradient-to-r from-[#081236] to-[#1554B8] text-white flex items-center justify-between shrink-0">
+        <div className="px-6 py-5 bg-[#0B1741] text-white flex items-center justify-between shrink-0">
           <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-full bg-white/15 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-full bg-[#15286B] border border-[#243E96] flex items-center justify-center">
               <User className="w-5 h-5 text-white" />
             </div>
             <div>
@@ -77,7 +77,7 @@ export default function ProfileStatsModal({ open, onClose }: ProfileStatsModalPr
             type="button"
             onClick={onClose}
             aria-label="Tutup Profil"
-            className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center"
+            className="w-8 h-8 rounded-full bg-[#15286B] hover:bg-[#1D368C] border border-[#243E96] flex items-center justify-center text-white transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -85,19 +85,19 @@ export default function ProfileStatsModal({ open, onClose }: ProfileStatsModalPr
 
         <div className="p-6 overflow-y-auto space-y-6">
           <div className="grid grid-cols-3 gap-3 text-center">
-            <div className="p-3.5 rounded-2xl bg-sky-50 border border-sky-100">
-              <Sparkles className="w-4 h-4 text-[#1554B8] mx-auto mb-1" />
+            <div className="p-3.5 rounded-2xl bg-[#F2F7FF] border border-[#D8E6FF]">
+              <Trophy className="w-4 h-4 text-[#1554B8] mx-auto mb-1" />
               <p className="font-extrabold text-lg text-[#081236]">{progress.xp}</p>
               <p className="text-[10px] font-semibold text-slate-500">Total XP</p>
             </div>
-            <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-100">
+            <div className="p-3.5 rounded-2xl bg-[#F0FDF4] border border-[#DCFCE7]">
               <CheckCircle2 className="w-4 h-4 text-[#1DB954] mx-auto mb-1" />
               <p className="font-extrabold text-lg text-[#081236]">
                 {completedRoomsCount}/{LEARNING_ROOMS.length}
               </p>
               <p className="text-[10px] font-semibold text-slate-500">Ruang Tuntas</p>
             </div>
-            <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-100">
+            <div className="p-3.5 rounded-2xl bg-[#FFFBEB] border border-[#FEF3C7]">
               <Flame className="w-4 h-4 text-amber-500 mx-auto mb-1" />
               <p className="font-extrabold text-lg text-[#081236]">{progress.streakDays} Hari</p>
               <p className="text-[10px] font-semibold text-slate-500">Streak Belajar</p>
