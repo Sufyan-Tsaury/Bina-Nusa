@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { useParams } from 'next/navigation';
+import React, { useState, useEffect, useRef, Suspense } from 'react';
+import { useParams, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import {
   CheckCircle2,
@@ -9,6 +9,9 @@ import {
   Sparkles,
   MousePointerClick,
   X,
+  Copy,
+  Check,
+  Move,
 } from 'lucide-react';
 import {
   LEARNING_ROOMS,
@@ -29,7 +32,7 @@ interface HotspotPosition {
   left: string;
   label: string;
   imageSrc?: string;
-  widthPercent?: string;
+  widthPercent?: number;
 }
 
 const ROOM_HOTSPOTS: Record<Exclude<RoomSlug, 'literasi-nusantara'>, HotspotPosition[]> = {
@@ -40,7 +43,7 @@ const ROOM_HOTSPOTS: Record<Exclude<RoomSlug, 'literasi-nusantara'>, HotspotPosi
       left: '26.5%',
       label: 'Coding',
       imageSrc: '/images/ruang/teknologi/monitor.webp',
-      widthPercent: 'w-[12.2%]',
+      widthPercent: 12.2,
     },
     {
       id: 'printer-3d',
@@ -48,26 +51,28 @@ const ROOM_HOTSPOTS: Record<Exclude<RoomSlug, 'literasi-nusantara'>, HotspotPosi
       left: '44.5%',
       label: 'AI & 3D',
       imageSrc: '/images/ruang/teknologi/printer-3d.webp',
-      widthPercent: 'w-[9.8%]',
+      widthPercent: 9.8,
     },
   ],
   sains: [
-    { id: 'mikroskop-sel', top: '47%', left: '41%', label: 'Mikroskop Biologi Sel' },
-    { id: 'papan-atom', top: '34%', left: '68%', label: 'Papan Struktur Atom' },
+    { id: 'mikroskop-sel', top: '47%', left: '41%', label: 'Mikroskop Biologi Sel', widthPercent: 10 },
+    { id: 'papan-atom', top: '34%', left: '68%', label: 'Papan Struktur Atom', widthPercent: 12 },
   ],
   'literasi-digital': [
-    { id: 'laptop-phishing', top: '51%', left: '44%', label: 'Laptop Deteksi Phishing' },
-    { id: 'tablet-hoaks', top: '49%', left: '54%', label: 'Tablet Cek Fakta & Hoaks' },
+    { id: 'laptop-phishing', top: '51%', left: '44%', label: 'Laptop Deteksi Phishing', widthPercent: 11 },
+    { id: 'tablet-hoaks', top: '49%', left: '54%', label: 'Tablet Cek Fakta & Hoaks', widthPercent: 9 },
   ],
   matematika: [
-    { id: 'papan-tulis-grafik', top: '40%', left: '70%', label: 'Papan Fungsi & Geometri' },
-    { id: 'rak-bangun-ruang', top: '47%', left: '21%', label: 'Rak Model Bangun Ruang' },
+    { id: 'papan-tulis-grafik', top: '40%', left: '70%', label: 'Papan Fungsi & Geometri', widthPercent: 13 },
+    { id: 'rak-bangun-ruang', top: '47%', left: '21%', label: 'Rak Model Bangun Ruang', widthPercent: 11 },
   ],
 };
 
-export default function FullScreenInteractiveRoomPage() {
+function RoomCanvasContent() {
   const params = useParams();
+  const searchParams = useSearchParams();
   const slug = typeof params?.slug === 'string' ? params.slug : '';
+  const isEditMode = searchParams?.get('edit') === '1';
 
   const room = LEARNING_ROOMS.find((r) => r.slug === slug);
 
@@ -76,12 +81,56 @@ export default function FullScreenInteractiveRoomPage() {
   const [selectedRegion, setSelectedRegion] = useState<NusantaraRegionItem | null>(null);
   const [regionQuizChoice, setRegionQuizChoice] = useState<number | null>(null);
 
+  // State khusus Mode Editor (?edit=1)
+  const canvasRef = useRef<HTMLDivElement | null>(null);
+  const [editableSpots, setEditableSpots] = useState<HotspotPosition[]>([]);
+  const [selectedEditId, setSelectedEditId] = useState<string | null>(null);
+  const [draggingId, setDraggingId] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+
   useEffect(() => {
     const sync = () => setProgress(getProgress());
     sync();
     window.addEventListener('bina-nusa-storage', sync);
     return () => window.removeEventListener('bina-nusa-storage', sync);
   }, []);
+
+  useEffect(() => {
+    if (room && room.slug !== 'literasi-nusantara') {
+      const initial = ROOM_HOTSPOTS[room.slug].map((item) => ({ ...item }));
+      setEditableSpots(initial);
+      if (initial.length > 0) setSelectedEditId(initial[0].id);
+    }
+  }, [room]);
+
+  // Geser presisi memakai tombol panah keyboard saat mode edit aktif
+  useEffect(() => {
+    if (!isEditMode || !selectedEditId) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const step = e.shiftKey ? 1 : 0.2;
+      if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+      e.preventDefault();
+
+      setEditableSpots((prev) =>
+        prev.map((item) => {
+          if (item.id !== selectedEditId) return item;
+          let topNum = parseFloat(item.top);
+          let leftNum = parseFloat(item.left);
+          if (e.key === 'ArrowUp') topNum -= step;
+          if (e.key === 'ArrowDown') topNum += step;
+          if (e.key === 'ArrowLeft') leftNum -= step;
+          if (e.key === 'ArrowRight') leftNum += step;
+          return {
+            ...item,
+            top: `${Math.max(0, Math.min(100, Number(topNum.toFixed(1))))}%`,
+            left: `${Math.max(0, Math.min(100, Number(leftNum.toFixed(1))))}%`,
+          };
+        })
+      );
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isEditMode, selectedEditId]);
 
   if (!room) {
     return (
@@ -101,23 +150,159 @@ export default function FullScreenInteractiveRoomPage() {
   const activeComponent =
     room.components.find((c) => c.id === activeComponentId) || null;
 
-  const hasCustomObjects =
-    room.slug !== 'literasi-nusantara' &&
-    ROOM_HOTSPOTS[room.slug].some((spot) => Boolean(spot.imageSrc));
+  const currentSpots =
+    room.slug !== 'literasi-nusantara'
+      ? isEditMode
+        ? editableSpots
+        : ROOM_HOTSPOTS[room.slug]
+      : [];
+
+  const hasCustomObjects = currentSpots.some((spot) => Boolean(spot.imageSrc));
 
   const handleCompleteActivity = (activityId: string) => {
     const updated = completeRoomActivity(room.slug, activityId, 30);
     setProgress(updated);
   };
 
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isEditMode || !draggingId || !canvasRef.current) return;
+    const rect = canvasRef.current.getBoundingClientRect();
+    const rawLeft = ((e.clientX - rect.left) / rect.width) * 100;
+    const rawTop = ((e.clientY - rect.top) / rect.height) * 100;
+
+    const clampedLeft = Math.max(0, Math.min(100, Number(rawLeft.toFixed(1))));
+    const clampedTop = Math.max(0, Math.min(100, Number(rawTop.toFixed(1))));
+
+    setEditableSpots((prev) =>
+      prev.map((item) =>
+        item.id === draggingId
+          ? { ...item, top: `${clampedTop}%`, left: `${clampedLeft}%` }
+          : item
+      )
+    );
+  };
+
+  const selectedSpotObj = editableSpots.find((s) => s.id === selectedEditId) || null;
+
+  const generatedSnippet =
+    room.slug !== 'literasi-nusantara'
+      ? `  '${room.slug}': [\n${editableSpots
+          .map(
+            (s) =>
+              `    {\n      id: '${s.id}',\n      top: '${s.top}',\n      left: '${s.left}',\n      label: '${s.label}',${
+                s.imageSrc ? `\n      imageSrc: '${s.imageSrc}',` : ''
+              }\n      widthPercent: ${s.widthPercent ?? 12},\n    },`
+          )
+          .join('\n')}\n  ],`
+      : '';
+
+  const handleCopySnippet = () => {
+    navigator.clipboard.writeText(generatedSnippet);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
   return (
-    <div className="min-h-dvh w-full bg-white flex items-center justify-center overflow-hidden">
+    <div
+      onPointerMove={handlePointerMove}
+      onPointerUp={() => setDraggingId(null)}
+      className="min-h-dvh w-full bg-white flex items-center justify-center overflow-hidden"
+    >
+      {/* Panel Kontrol Melayang Khusus saat URL memakai ?edit=1 */}
+      {isEditMode && room.slug !== 'literasi-nusantara' && (
+        <div className="fixed top-3 left-3 z-50 w-72 sm:w-80 rounded-2xl bg-[#081236] text-white p-4 shadow-2xl border border-[#223C94] space-y-3 text-xs">
+          <div className="flex items-center justify-between">
+            <span className="font-extrabold text-amber-300 flex items-center gap-1.5">
+              <Move className="w-3.5 h-3.5" />
+              <span>Editor Tata Letak ({room.shortTitle})</span>
+            </span>
+            <Link
+              href={`/ruang/${room.slug}`}
+              className="text-[11px] text-sky-300 hover:underline font-semibold"
+            >
+              Selesai
+            </Link>
+          </div>
+
+          <p className="text-[11px] text-slate-300 leading-relaxed">
+            Klik & seret gambar di atas ruangan, lalu atur ukurannya. Gunakan tombol panah keyboard untuk geser halus.
+          </p>
+
+          <div className="flex gap-1.5">
+            {editableSpots.map((spot) => (
+              <button
+                key={spot.id}
+                type="button"
+                onClick={() => setSelectedEditId(spot.id)}
+                className={`flex-1 py-1.5 px-2 rounded-lg font-bold text-[11px] border transition-colors ${
+                  selectedEditId === spot.id
+                    ? 'bg-[#1554B8] border-sky-300 text-white'
+                    : 'bg-[#11225E] border-[#223C94] text-slate-300'
+                }`}
+              >
+                {spot.label}
+              </button>
+            ))}
+          </div>
+
+          {selectedSpotObj && (
+            <div className="space-y-2 pt-1 border-t border-[#162766]">
+              <div className="flex justify-between text-[11px] text-sky-200 font-semibold">
+                <span>Ukuran Lebar: {selectedSpotObj.widthPercent ?? 12}%</span>
+                <span>
+                  {selectedSpotObj.top}, {selectedSpotObj.left}
+                </span>
+              </div>
+              <input
+                type="range"
+                min={4}
+                max={28}
+                step={0.2}
+                value={selectedSpotObj.widthPercent ?? 12}
+                onChange={(e) => {
+                  const val = Number(e.target.value);
+                  setEditableSpots((prev) =>
+                    prev.map((item) =>
+                      item.id === selectedSpotObj.id ? { ...item, widthPercent: val } : item
+                    )
+                  );
+                }}
+                className="w-full accent-[#1DB954] cursor-pointer"
+              />
+            </div>
+          )}
+
+          <div className="space-y-1.5 pt-1 border-t border-[#162766]">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-bold text-emerald-300">
+                Kode ROOM_HOTSPOTS:
+              </span>
+              <button
+                type="button"
+                onClick={handleCopySnippet}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#1DB954] hover:bg-[#189e47] text-white font-bold text-[11px]"
+              >
+                {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                <span>{copied ? 'Tersalin!' : 'Salin Kode'}</span>
+              </button>
+            </div>
+            <pre className="p-2 rounded-lg bg-[#050C24] text-[10px] text-sky-200 overflow-x-auto max-h-36 leading-tight">
+              {generatedSnippet}
+            </pre>
+          </div>
+        </div>
+      )}
+
       {/* Kanvas Ruangan 3D Layar Penuh Putih Bersih */}
       <main className="relative w-full h-dvh flex items-center justify-center bg-white select-none overflow-hidden">
-        <div className="relative w-full max-w-6xl aspect-square max-h-dvh flex items-center justify-center scale-[1.16] sm:scale-[1.24] transition-transform duration-300">
+        <div
+          ref={canvasRef}
+          className="relative w-full max-w-6xl aspect-square max-h-dvh flex items-center justify-center scale-[1.16] sm:scale-[1.24] transition-transform duration-300"
+        >
           <img
             src={room.roomBgSrc}
             alt={room.title}
+            draggable={false}
             className={`w-full h-full object-contain transition-all duration-300 ${
               hasCustomObjects ? 'brightness-[0.76] contrast-[1.06]' : ''
             }`}
@@ -125,23 +310,40 @@ export default function FullScreenInteractiveRoomPage() {
 
           {/* Objek Interaktif Langsung di Atas Meja Ruangan */}
           {room.slug !== 'literasi-nusantara' &&
-            ROOM_HOTSPOTS[room.slug].map((spot) => {
+            currentSpots.map((spot) => {
               const isDone = completedIds.includes(spot.id);
+              const isSelectedForEdit = isEditMode && selectedEditId === spot.id;
 
               if (spot.imageSrc) {
                 return (
                   <button
                     key={spot.id}
                     type="button"
-                    onClick={() => setActiveComponentId(spot.id)}
-                    style={{ top: spot.top, left: spot.left }}
+                    onPointerDown={(e) => {
+                      if (isEditMode) {
+                        e.preventDefault();
+                        setSelectedEditId(spot.id);
+                        setDraggingId(spot.id);
+                      }
+                    }}
+                    onClick={() => {
+                      if (!isEditMode) setActiveComponentId(spot.id);
+                    }}
+                    style={{
+                      top: spot.top,
+                      left: spot.left,
+                      width: `${spot.widthPercent ?? 12}%`,
+                    }}
                     title={spot.label}
                     aria-label={spot.label}
-                    className={`group absolute -translate-x-1/2 -translate-y-1/2 z-10 ${
-                      spot.widthPercent || 'w-[14%]'
-                    } cursor-pointer focus:outline-none transition-all duration-300 hover:scale-110 active:scale-95`}
+                    className={`group absolute -translate-x-1/2 -translate-y-1/2 z-10 focus:outline-none transition-transform duration-200 ${
+                      isEditMode
+                        ? `cursor-grab active:cursor-grabbing ${
+                            isSelectedForEdit ? 'ring-2 ring-amber-400 rounded-lg' : ''
+                          }`
+                        : 'cursor-pointer hover:scale-110 active:scale-95'
+                    }`}
                   >
-                    {/* Pendar cahaya lembut agar objek terlihat jelas bisa diklik */}
                     <span
                       aria-hidden="true"
                       className={`absolute inset-1 rounded-full blur-md transition-opacity duration-300 ${
@@ -153,6 +355,7 @@ export default function FullScreenInteractiveRoomPage() {
                     <img
                       src={spot.imageSrc}
                       alt={spot.label}
+                      draggable={false}
                       className={`relative w-full h-auto object-contain transition-all duration-300 ${
                         isDone
                           ? 'brightness-110 drop-shadow-[0_0_16px_rgba(52,211,153,0.85)]'
@@ -167,9 +370,20 @@ export default function FullScreenInteractiveRoomPage() {
                 <button
                   key={spot.id}
                   type="button"
-                  onClick={() => setActiveComponentId(spot.id)}
+                  onPointerDown={(e) => {
+                    if (isEditMode) {
+                      e.preventDefault();
+                      setSelectedEditId(spot.id);
+                      setDraggingId(spot.id);
+                    }
+                  }}
+                  onClick={() => {
+                    if (!isEditMode) setActiveComponentId(spot.id);
+                  }}
                   style={{ top: spot.top, left: spot.left }}
-                  className="group absolute -translate-x-1/2 -translate-y-1/2 z-10 flex flex-col items-center focus:outline-none"
+                  className={`group absolute -translate-x-1/2 -translate-y-1/2 z-10 flex flex-col items-center focus:outline-none ${
+                    isEditMode ? 'cursor-grab active:cursor-grabbing' : ''
+                  }`}
                 >
                   <span className="relative flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center">
                     <span
@@ -357,5 +571,13 @@ export default function FullScreenInteractiveRoomPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function FullScreenInteractiveRoomPage() {
+  return (
+    <Suspense fallback={<div className="min-h-dvh w-full bg-white" />}>
+      <RoomCanvasContent />
+    </Suspense>
   );
 }
