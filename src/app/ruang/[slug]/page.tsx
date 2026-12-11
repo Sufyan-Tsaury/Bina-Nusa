@@ -48,26 +48,28 @@ interface RoomLayoutConfig {
 
 const ROOM_CONFIGS: Record<Exclude<RoomSlug, 'literasi-nusantara'>, RoomLayoutConfig> = {
   teknologi: {
-    stage: { x: 0, y: 0, scale: 1.2 },
+      
+    stage: { x: -1.7, y: 10.9, scale: 1.42 },
     spots: [
       {
         id: 'monitor-python',
-        top: '41.5%',
-        left: '26.5%',
+        top: '38.1%',
+        left: '35.2%',
         label: 'Coding',
         imageSrc: '/images/ruang/teknologi/monitor.webp',
-        widthPercent: 12.2,
+        widthPercent: 11.2,
       },
       {
         id: 'printer-3d',
-        top: '39.5%',
-        left: '44.5%',
+        top: '30.1%',
+        left: '49.5%',
         label: 'AI & 3D',
         imageSrc: '/images/ruang/teknologi/printer-3d.webp',
-        widthPercent: 9.8,
+        widthPercent: 8.2,
       },
     ],
   },
+  
   sains: {
     stage: { x: 0, y: 0, scale: 1.15 },
     spots: [
