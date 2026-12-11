@@ -29,26 +29,26 @@ interface HotspotPosition {
   left: string;
   label: string;
   imageSrc?: string;
-  imageClassName?: string;
+  widthPercent?: string;
 }
 
 const ROOM_HOTSPOTS: Record<Exclude<RoomSlug, 'literasi-nusantara'>, HotspotPosition[]> = {
   teknologi: [
     {
       id: 'monitor-python',
-      top: '48%',
-      left: '34%',
+      top: '45.5%',
+      left: '34.5%',
       label: 'Coding',
       imageSrc: '/images/ruang/teknologi/monitor.webp',
-      imageClassName: 'w-20 sm:w-28 md:w-32 h-auto',
+      widthPercent: 'w-[15.5%]',
     },
     {
       id: 'printer-3d',
-      top: '42%',
-      left: '48%',
+      top: '43.5%',
+      left: '49%',
       label: 'AI & 3D',
       imageSrc: '/images/ruang/teknologi/printer-3d.webp',
-      imageClassName: 'w-16 sm:w-24 md:w-28 h-auto',
+      widthPercent: 'w-[13%]',
     },
   ],
   sains: [
@@ -101,6 +101,10 @@ export default function FullScreenInteractiveRoomPage() {
   const activeComponent =
     room.components.find((c) => c.id === activeComponentId) || null;
 
+  const hasCustomObjects =
+    room.slug !== 'literasi-nusantara' &&
+    ROOM_HOTSPOTS[room.slug].some((spot) => Boolean(spot.imageSrc));
+
   const handleCompleteActivity = (activityId: string) => {
     const updated = completeRoomActivity(room.slug, activityId, 30);
     setProgress(updated);
@@ -108,21 +112,22 @@ export default function FullScreenInteractiveRoomPage() {
 
   return (
     <div className="min-h-dvh w-full bg-white flex items-center justify-center overflow-hidden">
-      {/* Kanvas Ruangan 3D Layar Penuh Putih Tanpa Header & Tanpa Tombol Atas */}
-      <main className="relative w-full h-dvh flex items-center justify-center bg-white select-none">
-        <div className="relative w-full max-w-5xl aspect-square max-h-[94dvh] flex items-center justify-center">
+      {/* Kanvas Ruangan 3D Layar Penuh Putih Bersih */}
+      <main className="relative w-full h-dvh flex items-center justify-center bg-white select-none overflow-hidden">
+        <div className="relative w-full max-w-6xl aspect-square max-h-dvh flex items-center justify-center scale-[1.16] sm:scale-[1.24] transition-transform duration-300">
           <img
             src={room.roomBgSrc}
             alt={room.title}
-            className="w-full h-full object-contain"
+            className={`w-full h-full object-contain transition-all duration-300 ${
+              hasCustomObjects ? 'brightness-[0.76] contrast-[1.06]' : ''
+            }`}
           />
 
-          {/* Objek Interaktif Langsung di Atas Ruangan 3D */}
+          {/* Objek Interaktif Langsung di Atas Meja Ruangan */}
           {room.slug !== 'literasi-nusantara' &&
             ROOM_HOTSPOTS[room.slug].map((spot) => {
               const isDone = completedIds.includes(spot.id);
 
-              // Jika memiliki gambar objek kustom (monitor.webp & printer-3d.webp), tampilkan gambar langsung tanpa pin bulat
               if (spot.imageSrc) {
                 return (
                   <button
@@ -132,12 +137,27 @@ export default function FullScreenInteractiveRoomPage() {
                     style={{ top: spot.top, left: spot.left }}
                     title={spot.label}
                     aria-label={spot.label}
-                    className="group absolute -translate-x-1/2 -translate-y-1/2 z-10 cursor-pointer focus:outline-none transition-transform duration-200 hover:scale-110 active:scale-95"
+                    className={`group absolute -translate-x-1/2 -translate-y-1/2 z-10 ${
+                      spot.widthPercent || 'w-[14%]'
+                    } cursor-pointer focus:outline-none transition-all duration-300 hover:scale-110 active:scale-95`}
                   >
+                    {/* Pendar cahaya lembut agar objek terlihat jelas bisa diklik */}
+                    <span
+                      aria-hidden="true"
+                      className={`absolute inset-1 rounded-full blur-md transition-opacity duration-300 ${
+                        isDone
+                          ? 'bg-emerald-400/55 opacity-80 group-hover:opacity-100'
+                          : 'bg-sky-400/60 opacity-75 group-hover:opacity-100 animate-pulse'
+                      }`}
+                    />
                     <img
                       src={spot.imageSrc}
                       alt={spot.label}
-                      className={`${spot.imageClassName || 'w-24 h-auto'} object-contain drop-shadow-[0_10px_18px_rgba(11,23,65,0.22)]`}
+                      className={`relative w-full h-auto object-contain transition-all duration-300 ${
+                        isDone
+                          ? 'brightness-110 drop-shadow-[0_0_16px_rgba(52,211,153,0.85)]'
+                          : 'brightness-110 drop-shadow-[0_0_16px_rgba(56,189,248,0.85)] group-hover:brightness-125 group-hover:drop-shadow-[0_0_24px_rgba(125,211,252,1)]'
+                      }`}
                     />
                   </button>
                 );
