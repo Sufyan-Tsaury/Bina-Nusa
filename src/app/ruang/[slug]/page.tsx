@@ -81,20 +81,20 @@ const ROOM_CONFIGS: Record<Exclude<RoomSlug, 'literasi-nusantara'>, ResponsiveRo
       ],
     },
     mobile: {
-      stage: { x: 0, y: 0, scale: 1.35 },
+      stage: { x: 1.3, y: 2.9, scale: 1.35 },
       spots: [
         {
           id: 'monitor-python',
-          top: '44.5%',
-          left: '30.5%',
+          top: '39.3%',
+          left: '27.2%',
           label: 'Coding',
           imageSrc: '/images/ruang/teknologi/monitor.webp',
-          widthPercent: 13.5,
+          widthPercent: 15.8,
         },
         {
           id: 'printer-3d',
-          top: '38.5%',
-          left: '46.5%',
+          top: '31.7%',
+          left: '44.5%',
           label: 'AI & 3D',
           imageSrc: '/images/ruang/teknologi/printer-3d.webp',
           widthPercent: 10.2,
