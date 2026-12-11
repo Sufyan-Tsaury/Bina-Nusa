@@ -152,16 +152,16 @@ export const LEARNING_ROOMS: LearningRoom[] = [
     components: [
       {
         id: 'monitor-python',
-        name: 'Monitor Coding & AI',
-        subtitle: 'Jalankan kode Python & uji logika kecerdasan buatan',
-        imageSrc: '/images/components/monitor.webp',
+        name: 'Monitor Coding',
+        subtitle: 'Jalankan kode Python secara langsung di browser',
+        imageSrc: '/images/ruang/teknologi/monitor.webp',
         simulatorType: 'python-live',
       },
       {
         id: 'printer-3d',
-        name: 'Printer 3D Digital',
-        subtitle: 'Atur dimensi sumbu X, Y, Z & kepadatan cetak 3D',
-        imageSrc: '/images/components/printer-3d.webp',
+        name: 'Printer 3D & AI',
+        subtitle: 'Eksplorasi pemodelan AI & parameter cetak 3D',
+        imageSrc: '/images/ruang/teknologi/printer-3d.webp',
         simulatorType: 'printer-3d',
       },
     ],
