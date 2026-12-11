@@ -35,37 +35,60 @@ interface HotspotPosition {
   widthPercent?: number;
 }
 
-const ROOM_HOTSPOTS: Record<Exclude<RoomSlug, 'literasi-nusantara'>, HotspotPosition[]> = {
-  teknologi: [
-    {
-      id: 'monitor-python',
-      top: '41.5%',
-      left: '26.5%',
-      label: 'Coding',
-      imageSrc: '/images/ruang/teknologi/monitor.webp',
-      widthPercent: 12.2,
-    },
-    {
-      id: 'printer-3d',
-      top: '39.5%',
-      left: '44.5%',
-      label: 'AI & 3D',
-      imageSrc: '/images/ruang/teknologi/printer-3d.webp',
-      widthPercent: 9.8,
-    },
-  ],
-  sains: [
-    { id: 'mikroskop-sel', top: '47%', left: '41%', label: 'Mikroskop Biologi Sel', widthPercent: 10 },
-    { id: 'papan-atom', top: '34%', left: '68%', label: 'Papan Struktur Atom', widthPercent: 12 },
-  ],
-  'literasi-digital': [
-    { id: 'laptop-phishing', top: '51%', left: '44%', label: 'Laptop Deteksi Phishing', widthPercent: 11 },
-    { id: 'tablet-hoaks', top: '49%', left: '54%', label: 'Tablet Cek Fakta & Hoaks', widthPercent: 9 },
-  ],
-  matematika: [
-    { id: 'papan-tulis-grafik', top: '40%', left: '70%', label: 'Papan Fungsi & Geometri', widthPercent: 13 },
-    { id: 'rak-bangun-ruang', top: '47%', left: '21%', label: 'Rak Model Bangun Ruang', widthPercent: 11 },
-  ],
+interface RoomStageTransform {
+  x: number; // pergeseran horizontal (%)
+  y: number; // pergeseran vertikal (%)
+  scale: number; // skala ruangan (misal: 1.2)
+}
+
+interface RoomLayoutConfig {
+  stage: RoomStageTransform;
+  spots: HotspotPosition[];
+}
+
+const ROOM_CONFIGS: Record<Exclude<RoomSlug, 'literasi-nusantara'>, RoomLayoutConfig> = {
+  teknologi: {
+    stage: { x: 0, y: 0, scale: 1.2 },
+    spots: [
+      {
+        id: 'monitor-python',
+        top: '41.5%',
+        left: '26.5%',
+        label: 'Coding',
+        imageSrc: '/images/ruang/teknologi/monitor.webp',
+        widthPercent: 12.2,
+      },
+      {
+        id: 'printer-3d',
+        top: '39.5%',
+        left: '44.5%',
+        label: 'AI & 3D',
+        imageSrc: '/images/ruang/teknologi/printer-3d.webp',
+        widthPercent: 9.8,
+      },
+    ],
+  },
+  sains: {
+    stage: { x: 0, y: 0, scale: 1.15 },
+    spots: [
+      { id: 'mikroskop-sel', top: '47%', left: '41%', label: 'Mikroskop Biologi Sel', widthPercent: 10 },
+      { id: 'papan-atom', top: '34%', left: '68%', label: 'Papan Struktur Atom', widthPercent: 12 },
+    ],
+  },
+  'literasi-digital': {
+    stage: { x: 0, y: 0, scale: 1.15 },
+    spots: [
+      { id: 'laptop-phishing', top: '51%', left: '44%', label: 'Laptop Deteksi Phishing', widthPercent: 11 },
+      { id: 'tablet-hoaks', top: '49%', left: '54%', label: 'Tablet Cek Fakta & Hoaks', widthPercent: 9 },
+    ],
+  },
+  matematika: {
+    stage: { x: 0, y: 0, scale: 1.15 },
+    spots: [
+      { id: 'papan-tulis-grafik', top: '40%', left: '70%', label: 'Papan Fungsi & Geometri', widthPercent: 13 },
+      { id: 'rak-bangun-ruang', top: '47%', left: '21%', label: 'Rak Model Bangun Ruang', widthPercent: 11 },
+    ],
+  },
 };
 
 function RoomCanvasContent() {
@@ -82,10 +105,18 @@ function RoomCanvasContent() {
   const [regionQuizChoice, setRegionQuizChoice] = useState<number | null>(null);
 
   // State khusus Mode Editor (?edit=1)
-  const canvasRef = useRef<HTMLDivElement | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const dragStartRef = useRef<{
+    clientX: number;
+    clientY: number;
+    origX: number;
+    origY: number;
+  } | null>(null);
+
+  const [editStage, setEditStage] = useState<RoomStageTransform>({ x: 0, y: 0, scale: 1.2 });
   const [editableSpots, setEditableSpots] = useState<HotspotPosition[]>([]);
-  const [selectedEditId, setSelectedEditId] = useState<string | null>(null);
-  const [draggingId, setDraggingId] = useState<string | null>(null);
+  const [selectedTarget, setSelectedTarget] = useState<string>('__stage__');
+  const [draggingTarget, setDraggingTarget] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -97,23 +128,40 @@ function RoomCanvasContent() {
 
   useEffect(() => {
     if (room && room.slug !== 'literasi-nusantara') {
-      const initial = ROOM_HOTSPOTS[room.slug].map((item) => ({ ...item }));
-      setEditableSpots(initial);
-      if (initial.length > 0) setSelectedEditId(initial[0].id);
+      const cfg = ROOM_CONFIGS[room.slug];
+      setEditStage({ ...cfg.stage });
+      setEditableSpots(cfg.spots.map((item) => ({ ...item })));
+      setSelectedTarget('__stage__');
     }
   }, [room]);
 
-  // Geser presisi memakai tombol panah keyboard saat mode edit aktif
+  // Geser presisi memakai tombol panah keyboard (baik Ruangan maupun Komponen)
   useEffect(() => {
-    if (!isEditMode || !selectedEditId) return;
+    if (!isEditMode || !selectedTarget) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       const step = e.shiftKey ? 1 : 0.2;
       if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
       e.preventDefault();
 
+      if (selectedTarget === '__stage__') {
+        setEditStage((prev) => {
+          let { x, y } = prev;
+          if (e.key === 'ArrowUp') y -= step;
+          if (e.key === 'ArrowDown') y += step;
+          if (e.key === 'ArrowLeft') x -= step;
+          if (e.key === 'ArrowRight') x += step;
+          return {
+            ...prev,
+            x: Number(x.toFixed(1)),
+            y: Number(y.toFixed(1)),
+          };
+        });
+        return;
+      }
+
       setEditableSpots((prev) =>
         prev.map((item) => {
-          if (item.id !== selectedEditId) return item;
+          if (item.id !== selectedTarget) return item;
           let topNum = parseFloat(item.top);
           let leftNum = parseFloat(item.left);
           if (e.key === 'ArrowUp') topNum -= step;
@@ -130,7 +178,7 @@ function RoomCanvasContent() {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isEditMode, selectedEditId]);
+  }, [isEditMode, selectedTarget]);
 
   if (!room) {
     return (
@@ -150,11 +198,18 @@ function RoomCanvasContent() {
   const activeComponent =
     room.components.find((c) => c.id === activeComponentId) || null;
 
+  const activeStage =
+    room.slug !== 'literasi-nusantara'
+      ? isEditMode
+        ? editStage
+        : ROOM_CONFIGS[room.slug].stage
+      : { x: 0, y: 0, scale: 1.15 };
+
   const currentSpots =
     room.slug !== 'literasi-nusantara'
       ? isEditMode
         ? editableSpots
-        : ROOM_HOTSPOTS[room.slug]
+        : ROOM_CONFIGS[room.slug].spots
       : [];
 
   const hasCustomObjects = currentSpots.some((spot) => Boolean(spot.imageSrc));
@@ -165,8 +220,21 @@ function RoomCanvasContent() {
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isEditMode || !draggingId || !canvasRef.current) return;
-    const rect = canvasRef.current.getBoundingClientRect();
+    if (!isEditMode || !draggingTarget) return;
+
+    if (draggingTarget === '__stage__' && dragStartRef.current) {
+      const dxPercent = ((e.clientX - dragStartRef.current.clientX) / window.innerWidth) * 100;
+      const dyPercent = ((e.clientY - dragStartRef.current.clientY) / window.innerHeight) * 100;
+      setEditStage((prev) => ({
+        ...prev,
+        x: Number((dragStartRef.current!.origX + dxPercent).toFixed(1)),
+        y: Number((dragStartRef.current!.origY + dyPercent).toFixed(1)),
+      }));
+      return;
+    }
+
+    if (!stageRef.current) return;
+    const rect = stageRef.current.getBoundingClientRect();
     const rawLeft = ((e.clientX - rect.left) / rect.width) * 100;
     const rawTop = ((e.clientY - rect.top) / rect.height) * 100;
 
@@ -175,25 +243,28 @@ function RoomCanvasContent() {
 
     setEditableSpots((prev) =>
       prev.map((item) =>
-        item.id === draggingId
+        item.id === draggingTarget
           ? { ...item, top: `${clampedTop}%`, left: `${clampedLeft}%` }
           : item
       )
     );
   };
 
-  const selectedSpotObj = editableSpots.find((s) => s.id === selectedEditId) || null;
+  const selectedSpotObj =
+    selectedTarget !== '__stage__'
+      ? editableSpots.find((s) => s.id === selectedTarget) || null
+      : null;
 
   const generatedSnippet =
     room.slug !== 'literasi-nusantara'
-      ? `  '${room.slug}': [\n${editableSpots
+      ? `  '${room.slug}': {\n    stage: { x: ${editStage.x}, y: ${editStage.y}, scale: ${editStage.scale} },\n    spots: [\n${editableSpots
           .map(
             (s) =>
-              `    {\n      id: '${s.id}',\n      top: '${s.top}',\n      left: '${s.left}',\n      label: '${s.label}',${
-                s.imageSrc ? `\n      imageSrc: '${s.imageSrc}',` : ''
-              }\n      widthPercent: ${s.widthPercent ?? 12},\n    },`
+              `      {\n        id: '${s.id}',\n        top: '${s.top}',\n        left: '${s.left}',\n        label: '${s.label}',${
+                s.imageSrc ? `\n        imageSrc: '${s.imageSrc}',` : ''
+              }\n        widthPercent: ${s.widthPercent ?? 12},\n      },`
           )
-          .join('\n')}\n  ],`
+          .join('\n')}\n    ],\n  },`
       : '';
 
   const handleCopySnippet = () => {
@@ -205,16 +276,19 @@ function RoomCanvasContent() {
   return (
     <div
       onPointerMove={handlePointerMove}
-      onPointerUp={() => setDraggingId(null)}
+      onPointerUp={() => {
+        setDraggingTarget(null);
+        dragStartRef.current = null;
+      }}
       className="min-h-dvh w-full bg-white flex items-center justify-center overflow-hidden"
     >
       {/* Panel Kontrol Melayang Khusus saat URL memakai ?edit=1 */}
       {isEditMode && room.slug !== 'literasi-nusantara' && (
-        <div className="fixed top-3 left-3 z-50 w-72 sm:w-80 rounded-2xl bg-[#081236] text-white p-4 shadow-2xl border border-[#223C94] space-y-3 text-xs">
+        <div className="fixed top-3 left-3 z-50 w-76 sm:w-84 rounded-2xl bg-[#081236] text-white p-4 shadow-2xl border border-[#223C94] space-y-3 text-xs">
           <div className="flex items-center justify-between">
             <span className="font-extrabold text-amber-300 flex items-center gap-1.5">
               <Move className="w-3.5 h-3.5" />
-              <span>Editor Tata Letak ({room.shortTitle})</span>
+              <span>Editor Ruangan & Objek</span>
             </span>
             <Link
               href={`/ruang/${room.slug}`}
@@ -225,19 +299,31 @@ function RoomCanvasContent() {
           </div>
 
           <p className="text-[11px] text-slate-300 leading-relaxed">
-            Klik & seret gambar di atas ruangan, lalu atur ukurannya. Gunakan tombol panah keyboard untuk geser halus.
+            Pilih item di bawah lalu geser langsung di layar atau pakai tombol panah keyboard.
           </p>
 
-          <div className="flex gap-1.5">
+          {/* Pilih Target yang Akan Diatur: Ruangan atau Komponen */}
+          <div className="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              onClick={() => setSelectedTarget('__stage__')}
+              className={`py-1.5 px-2.5 rounded-lg font-bold text-[11px] border transition-colors ${
+                selectedTarget === '__stage__'
+                  ? 'bg-amber-500 border-amber-200 text-[#081236]'
+                  : 'bg-[#11225E] border-[#223C94] text-slate-200'
+              }`}
+            >
+              Ruangan 3D
+            </button>
             {editableSpots.map((spot) => (
               <button
                 key={spot.id}
                 type="button"
-                onClick={() => setSelectedEditId(spot.id)}
-                className={`flex-1 py-1.5 px-2 rounded-lg font-bold text-[11px] border transition-colors ${
-                  selectedEditId === spot.id
+                onClick={() => setSelectedTarget(spot.id)}
+                className={`py-1.5 px-2.5 rounded-lg font-bold text-[11px] border transition-colors ${
+                  selectedTarget === spot.id
                     ? 'bg-[#1554B8] border-sky-300 text-white'
-                    : 'bg-[#11225E] border-[#223C94] text-slate-300'
+                    : 'bg-[#11225E] border-[#223C94] text-slate-200'
                 }`}
               >
                 {spot.label}
@@ -245,10 +331,34 @@ function RoomCanvasContent() {
             ))}
           </div>
 
+          {/* Kontrol Ukuran & Posisi Ruangan 3D */}
+          {selectedTarget === '__stage__' && (
+            <div className="space-y-2 pt-1 border-t border-[#162766]">
+              <div className="flex justify-between text-[11px] text-amber-200 font-semibold">
+                <span>Skala Ruangan: {editStage.scale.toFixed(2)}x</span>
+                <span>
+                  X: {editStage.x}%, Y: {editStage.y}%
+                </span>
+              </div>
+              <input
+                type="range"
+                min={0.6}
+                max={2.2}
+                step={0.02}
+                value={editStage.scale}
+                onChange={(e) =>
+                  setEditStage((prev) => ({ ...prev, scale: Number(e.target.value) }))
+                }
+                className="w-full accent-amber-400 cursor-pointer"
+              />
+            </div>
+          )}
+
+          {/* Kontrol Ukuran & Posisi Komponen */}
           {selectedSpotObj && (
             <div className="space-y-2 pt-1 border-t border-[#162766]">
               <div className="flex justify-between text-[11px] text-sky-200 font-semibold">
-                <span>Ukuran Lebar: {selectedSpotObj.widthPercent ?? 12}%</span>
+                <span>Lebar Objek: {selectedSpotObj.widthPercent ?? 12}%</span>
                 <span>
                   {selectedSpotObj.top}, {selectedSpotObj.left}
                 </span>
@@ -275,7 +385,7 @@ function RoomCanvasContent() {
           <div className="space-y-1.5 pt-1 border-t border-[#162766]">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold text-emerald-300">
-                Kode ROOM_HOTSPOTS:
+                Kode ROOM_CONFIGS:
               </span>
               <button
                 type="button"
@@ -296,8 +406,27 @@ function RoomCanvasContent() {
       {/* Kanvas Ruangan 3D Layar Penuh Putih Bersih */}
       <main className="relative w-full h-dvh flex items-center justify-center bg-white select-none overflow-hidden">
         <div
-          ref={canvasRef}
-          className="relative w-full max-w-6xl aspect-square max-h-dvh flex items-center justify-center scale-[1.16] sm:scale-[1.24] transition-transform duration-300"
+          ref={stageRef}
+          onPointerDown={(e) => {
+            if (isEditMode && selectedTarget === '__stage__') {
+              e.preventDefault();
+              setDraggingTarget('__stage__');
+              dragStartRef.current = {
+                clientX: e.clientX,
+                clientY: e.clientY,
+                origX: editStage.x,
+                origY: editStage.y,
+              };
+            }
+          }}
+          style={{
+            transform: `translate(${activeStage.x}%, ${activeStage.y}%) scale(${activeStage.scale})`,
+          }}
+          className={`relative w-full max-w-6xl aspect-square max-h-dvh flex items-center justify-center ${
+            isEditMode && selectedTarget === '__stage__'
+              ? 'cursor-grab active:cursor-grabbing ring-2 ring-dashed ring-amber-400/70'
+              : ''
+          }`}
         >
           <img
             src={room.roomBgSrc}
@@ -312,7 +441,7 @@ function RoomCanvasContent() {
           {room.slug !== 'literasi-nusantara' &&
             currentSpots.map((spot) => {
               const isDone = completedIds.includes(spot.id);
-              const isSelectedForEdit = isEditMode && selectedEditId === spot.id;
+              const isSelectedForEdit = isEditMode && selectedTarget === spot.id;
 
               if (spot.imageSrc) {
                 return (
@@ -321,9 +450,10 @@ function RoomCanvasContent() {
                     type="button"
                     onPointerDown={(e) => {
                       if (isEditMode) {
+                        e.stopPropagation();
                         e.preventDefault();
-                        setSelectedEditId(spot.id);
-                        setDraggingId(spot.id);
+                        setSelectedTarget(spot.id);
+                        setDraggingTarget(spot.id);
                       }
                     }}
                     onClick={() => {
@@ -372,9 +502,10 @@ function RoomCanvasContent() {
                   type="button"
                   onPointerDown={(e) => {
                     if (isEditMode) {
+                      e.stopPropagation();
                       e.preventDefault();
-                      setSelectedEditId(spot.id);
-                      setDraggingId(spot.id);
+                      setSelectedTarget(spot.id);
+                      setDraggingTarget(spot.id);
                     }
                   }}
                   onClick={() => {
