@@ -166,7 +166,6 @@ function RoomCanvasContent() {
   const [selectedRegion, setSelectedRegion] = useState<NusantaraRegionItem | null>(null);
   const [regionQuizChoice, setRegionQuizChoice] = useState<number | null>(null);
 
-  // State khusus Mode Editor (?edit=1)
   const stageRef = useRef<HTMLDivElement | null>(null);
   const dragStartRef = useRef<{
     clientX: number;
@@ -181,7 +180,6 @@ function RoomCanvasContent() {
   const [draggingTarget, setDraggingTarget] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
-  // Deteksi ukuran layar Desktop vs Mobile secara real-time
   useEffect(() => {
     const checkViewport = () => setIsMobileView(window.innerWidth < 768);
     checkViewport();
@@ -196,7 +194,6 @@ function RoomCanvasContent() {
     return () => window.removeEventListener('bina-nusa-storage', sync);
   }, []);
 
-  // Muat konfigurasi sesuai ukuran layar aktif (desktop atau mobile)
   useEffect(() => {
     if (room && room.slug !== 'literasi-nusantara') {
       const modeKey = isMobileView ? 'mobile' : 'desktop';
@@ -231,7 +228,6 @@ function RoomCanvasContent() {
     );
   };
 
-  // Geser presisi memakai tombol panah keyboard
   useEffect(() => {
     if (!isEditMode || !selectedTarget) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -253,6 +249,7 @@ function RoomCanvasContent() {
         <p className="text-lg font-extrabold">Ruang belajar tidak ditemukan</p>
         <Link
           href="/"
+          replace
           className="mt-4 px-5 py-2.5 rounded-lg bg-[#1DB954] text-white text-xs font-bold"
         >
           Kembali ke Beranda
@@ -345,11 +342,11 @@ function RoomCanvasContent() {
   const handleSpotClick = (spotId: string) => {
     if (isEditMode) return;
     if (room.slug === 'teknologi' && spotId === 'monitor-python') {
-      router.push('/ruang/teknologi/coding');
+      router.replace('/ruang/teknologi/coding');
       return;
     }
     if (room.slug === 'teknologi' && spotId === 'printer-3d') {
-      router.push('/ruang/teknologi/ai-3d');
+      router.replace('/ruang/teknologi/ai-3d');
       return;
     }
     setActiveComponentId(spotId);
@@ -364,6 +361,18 @@ function RoomCanvasContent() {
       }}
       className="min-h-dvh w-full bg-white flex items-center justify-center overflow-hidden touch-none"
     >
+      {/* Tombol Kembali Langsung ke Beranda (Anti-Muter) */}
+      {!isEditMode && (
+        <Link
+          href="/"
+          replace
+          className="fixed top-3 left-3 z-30 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#081236] hover:bg-[#1554B8] text-white text-xs font-extrabold border border-[#223C94] shadow-sm transition-colors"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />
+          <span>Beranda</span>
+        </Link>
+      )}
+
       {/* Panel Kontrol Editor Responsif Solid */}
       {isEditMode && room.slug !== 'literasi-nusantara' && (
         <div className="fixed bottom-2 inset-x-2 md:bottom-auto md:top-3 md:left-3 md:inset-x-auto z-50 md:w-84 rounded-xl bg-[#081236] text-white p-3.5 shadow-xl border border-[#223C94] space-y-2.5 text-xs">
@@ -385,13 +394,13 @@ function RoomCanvasContent() {
             </span>
             <Link
               href={`/ruang/${room.slug}`}
+              replace
               className="text-[11px] text-sky-300 hover:underline font-semibold"
             >
               Selesai
             </Link>
           </div>
 
-          {/* Pilih Target yang Akan Diatur */}
           <div className="flex flex-wrap gap-1.5">
             <button
               type="button"
@@ -420,7 +429,6 @@ function RoomCanvasContent() {
             ))}
           </div>
 
-          {/* Kontrol Slider + Tombol Geser Halus Sentuh */}
           <div className="flex items-center gap-3 pt-1 border-t border-[#162766]">
             <div className="flex-1 space-y-1">
               {selectedTarget === '__stage__' ? (
@@ -473,7 +481,6 @@ function RoomCanvasContent() {
               )}
             </div>
 
-            {/* D-Pad Tombol Geser Halus (0.3%) */}
             <div className="grid grid-cols-3 gap-0.5 shrink-0">
               <span />
               <button
@@ -512,7 +519,6 @@ function RoomCanvasContent() {
             </div>
           </div>
 
-          {/* Salin Kode Blok Desktop / Mobile */}
           <div className="space-y-1 pt-1 border-t border-[#162766]">
             <div className="flex items-center justify-between">
               <span className="text-[10px] font-bold text-emerald-300">
@@ -568,7 +574,6 @@ function RoomCanvasContent() {
             }`}
           />
 
-          {/* Objek Interaktif Langsung di Atas Meja Ruangan */}
           {room.slug !== 'literasi-nusantara' &&
             currentSpots.map((spot) => {
               const isDone = completedIds.includes(spot.id);
@@ -661,7 +666,6 @@ function RoomCanvasContent() {
               );
             })}
 
-          {/* Hotspot 6 Gugus Kepulauan (Khusus Literasi Nusantara) */}
           {room.slug === 'literasi-nusantara' &&
             [
               { id: 'sumatra', top: '53%', left: '27%', label: 'Sumatra' },
@@ -709,7 +713,6 @@ function RoomCanvasContent() {
         </div>
       </main>
 
-      {/* Modal Simulator Komponen untuk Ruangan Lainnya */}
       {activeComponent && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-900/75 overflow-y-auto">
           <div className="relative w-full max-w-3xl my-auto">
@@ -730,7 +733,6 @@ function RoomCanvasContent() {
         </div>
       )}
 
-      {/* Modal Wawasan Gugus Kepulauan Nusantara Solid */}
       {selectedRegion && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-900/75 overflow-y-auto">
           <div className="relative w-full max-w-2xl bg-white rounded-2xl p-6 sm:p-7 border border-slate-300 shadow-2xl space-y-4 my-auto">

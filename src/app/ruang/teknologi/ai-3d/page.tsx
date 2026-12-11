@@ -253,7 +253,7 @@ export default function Ai3dStudioPage() {
       <header className="sticky top-0 z-30 bg-[#081236] text-white px-3 sm:px-6 h-13 flex items-center justify-between border-b border-[#162766] shrink-0">
         <button
           type="button"
-          onClick={() => router.push('/ruang/teknologi')}
+          onClick={() => router.replace('/ruang/teknologi')}
           className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-200 hover:text-white transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />

@@ -379,11 +379,10 @@ export default function CodingPuzzleBuilderPage() {
 
   return (
     <div className="min-h-dvh w-full bg-[#F4F7FC] text-[#0B1741] flex flex-col">
-      {/* Bilah Atas Solid */}
       <header className="sticky top-0 z-30 bg-[#081236] text-white px-3 sm:px-6 h-13 flex items-center justify-between border-b border-[#162766] shrink-0">
         <button
           type="button"
-          onClick={() => router.push('/ruang/teknologi')}
+          onClick={() => router.replace('/ruang/teknologi')}
           className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-200 hover:text-white transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
@@ -407,9 +406,7 @@ export default function CodingPuzzleBuilderPage() {
       </header>
 
       <main className="flex-1 w-full max-w-4xl mx-auto p-3 sm:p-5 flex flex-col gap-3.5 sm:gap-4">
-        {/* BAGIAN ATAS: KOTAK HASIL TAMPILAN (LIVE PREVIEW) */}
         <section className="rounded-xl bg-white border border-slate-300 shadow-xs overflow-hidden shrink-0">
-          {/* Bar Browser Mini */}
           <div className="bg-slate-100 px-3 py-2 border-b border-slate-200 flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
@@ -425,7 +422,6 @@ export default function CodingPuzzleBuilderPage() {
             </span>
           </div>
 
-          {/* Kanvas Render Hasil Kodingan */}
           <div className="relative min-h-36 sm:min-h-44 p-4 sm:p-6 flex items-center justify-center bg-slate-100">
             {!appliedState.htmlReady ? (
               <div className="text-center max-w-xs space-y-1">
@@ -477,7 +473,6 @@ export default function CodingPuzzleBuilderPage() {
               </div>
             )}
 
-            {/* Dialog Alert Solid Hasil Eksekusi JavaScript */}
             {previewAlert && (
               <div className="absolute inset-0 z-20 bg-slate-900/50 flex items-center justify-center p-3">
                 <div className="w-full max-w-xs rounded-xl bg-white border border-slate-300 shadow-lg p-4 text-left space-y-2.5">
@@ -501,9 +496,7 @@ export default function CodingPuzzleBuilderPage() {
           </div>
         </section>
 
-        {/* BAGIAN BAWAH: TAB PEMILIH BAHASA & AREA PUZZLE */}
         <section className="flex-1 rounded-xl bg-white border border-slate-300 shadow-xs p-3 sm:p-5 flex flex-col gap-3">
-          {/* Tombol Tab HTML / CSS / JS */}
           <div className="grid grid-cols-3 gap-1.5 sm:gap-2 p-1 rounded-lg bg-slate-200">
             {(
               [
@@ -531,7 +524,6 @@ export default function CodingPuzzleBuilderPage() {
             })}
           </div>
 
-          {/* Keterangan Tugas Singkat per Tab */}
           <div className="flex items-center justify-between gap-2 text-[11px] sm:text-xs text-slate-600">
             <span>
               {activeTab === 'html' && 'Susun struktur judul, deskripsi, dan tombol beranda.'}
@@ -548,7 +540,6 @@ export default function CodingPuzzleBuilderPage() {
             </button>
           </div>
 
-          {/* Papan Susunan Puzzle */}
           <div className="min-h-32 rounded-lg bg-[#0B1741] p-3 sm:p-4 border border-[#223C94] flex flex-col gap-2">
             {assembled[activeTab].length === 0 ? (
               <div className="my-auto text-center py-4 text-xs text-slate-300">
@@ -578,7 +569,6 @@ export default function CodingPuzzleBuilderPage() {
             )}
           </div>
 
-          {/* Kartu Validasi Kaidah Sintaks (Solid Putih + Aksen Garis Kiri Tegas) */}
           {currentFeedback && (
             <div
               className={`rounded-lg p-3.5 bg-white border border-slate-300 border-l-4 text-xs flex items-start gap-2.5 shadow-2xs ${
@@ -607,7 +597,6 @@ export default function CodingPuzzleBuilderPage() {
             </div>
           )}
 
-          {/* Bank Kepingan Puzzle (Solid Slate/Putih Tegas) */}
           <div className="space-y-1.5">
             <p className="text-[11px] font-extrabold text-slate-600 uppercase tracking-wider">
               Bank Potongan Kode ({bank[activeTab].length} tersisa):
@@ -626,7 +615,6 @@ export default function CodingPuzzleBuilderPage() {
             </div>
           </div>
 
-          {/* Tombol Eksekusi & Cek Susunan */}
           <div className="pt-2 mt-auto flex items-center justify-between gap-2">
             <button
               type="button"
@@ -634,7 +622,7 @@ export default function CodingPuzzleBuilderPage() {
               className="w-full sm:w-auto sm:ml-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#1DB954] hover:bg-[#189e47] text-white text-xs sm:text-sm font-extrabold shadow-xs transition-colors cursor-pointer"
             >
               <Play className="w-4 h-4 fill-current" />
-              <span>Jalankan & Cek {activeTab.toUpperCase()}</span>
+              <span>Jalankan &amp; Cek {activeTab.toUpperCase()}</span>
             </button>
           </div>
         </section>
