@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { Award, User, Menu, X } from 'lucide-react';
 import { getProgress, BinaNusaProgress } from '@/lib/storage';
 
@@ -9,9 +10,17 @@ interface NavbarProps {
   onOpenProfile?: () => void;
 }
 
+const NAV_ITEMS = [
+  { label: 'Beranda', id: 'beranda' },
+  { label: 'Ruang Belajar', id: 'jalur-belajar' },
+  { label: 'Cara Belajar', id: 'cara-belajar' },
+  { label: 'Coba Kuis', id: 'coba-kuis' },
+];
+
 export default function Navbar({ onOpenProfile }: NavbarProps) {
   const [progress, setProgress] = useState<BinaNusaProgress | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const pathname = usePathname();
 
   useEffect(() => {
     const sync = () => setProgress(getProgress());
@@ -20,10 +29,26 @@ export default function Navbar({ onOpenProfile }: NavbarProps) {
     return () => window.removeEventListener('bina-nusa-storage', sync);
   }, []);
 
+  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, targetId: string) => {
+    setMobileMenuOpen(false);
+    if (pathname === '/') {
+      const el = document.getElementById(targetId);
+      if (el) {
+        e.preventDefault();
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        window.history.pushState(null, '', `/#${targetId}`);
+      }
+    }
+  };
+
   return (
     <header className="sticky top-0 z-40 bg-[#081236] border-b border-[#162766] text-white">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-        <Link href="/" className="flex items-center group">
+        <Link
+          href="/#beranda"
+          onClick={(e) => handleNavClick(e, 'beranda')}
+          className="flex items-center group"
+        >
           <img
             src="/logo-bina-nusa.webp"
             alt="Bina Nusa"
@@ -32,18 +57,16 @@ export default function Navbar({ onOpenProfile }: NavbarProps) {
         </Link>
 
         <nav className="hidden md:flex items-center space-x-7 text-xs font-semibold text-slate-200">
-          <Link href="/#beranda" className="hover:text-white transition-colors">
-            Beranda
-          </Link>
-          <Link href="/#jalur-belajar" className="hover:text-white transition-colors">
-            Ruang Belajar
-          </Link>
-          <Link href="/#cara-belajar" className="hover:text-white transition-colors">
-            Cara Belajar
-          </Link>
-          <Link href="/#coba-kuis" className="hover:text-white transition-colors">
-            Coba Kuis
-          </Link>
+          {NAV_ITEMS.map((item) => (
+            <Link
+              key={item.id}
+              href={`/#${item.id}`}
+              onClick={(e) => handleNavClick(e, item.id)}
+              className="hover:text-white transition-colors"
+            >
+              {item.label}
+            </Link>
+          ))}
         </nav>
 
         <div className="hidden md:flex items-center space-x-3">
@@ -104,34 +127,16 @@ export default function Navbar({ onOpenProfile }: NavbarProps) {
 
       {mobileMenuOpen && (
         <div className="md:hidden bg-[#081236] border-t border-[#162766] px-4 py-4 space-y-3">
-          <Link
-            href="/#beranda"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block text-xs font-semibold text-slate-200 py-1.5"
-          >
-            Beranda
-          </Link>
-          <Link
-            href="/#jalur-belajar"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block text-xs font-semibold text-slate-200 py-1.5"
-          >
-            Ruang Belajar
-          </Link>
-          <Link
-            href="/#cara-belajar"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block text-xs font-semibold text-slate-200 py-1.5"
-          >
-            Cara Belajar
-          </Link>
-          <Link
-            href="/#coba-kuis"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block text-xs font-semibold text-slate-200 py-1.5"
-          >
-            Coba Kuis
-          </Link>
+          {NAV_ITEMS.map((item) => (
+            <Link
+              key={item.id}
+              href={`/#${item.id}`}
+              onClick={(e) => handleNavClick(e, item.id)}
+              className="block text-xs font-semibold text-slate-200 py-1.5"
+            >
+              {item.label}
+            </Link>
+          ))}
         </div>
       )}
     </header>
