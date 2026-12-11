@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef, Suspense } from 'react';
-import { useParams, useSearchParams } from 'next/navigation';
+import { useParams, useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
   CheckCircle2,
@@ -153,6 +153,7 @@ const ROOM_CONFIGS: Record<Exclude<RoomSlug, 'literasi-nusantara'>, ResponsiveRo
 };
 
 function RoomCanvasContent() {
+  const router = useRouter();
   const params = useParams();
   const searchParams = useSearchParams();
   const slug = typeof params?.slug === 'string' ? params.slug : '';
@@ -340,6 +341,15 @@ function RoomCanvasContent() {
     navigator.clipboard.writeText(generatedSnippet);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleSpotClick = (spotId: string) => {
+    if (isEditMode) return;
+    if (room.slug === 'teknologi' && spotId === 'monitor-python') {
+      router.push('/ruang/teknologi/coding');
+      return;
+    }
+    setActiveComponentId(spotId);
   };
 
   return (
@@ -574,9 +584,7 @@ function RoomCanvasContent() {
                         setDraggingTarget(spot.id);
                       }
                     }}
-                    onClick={() => {
-                      if (!isEditMode) setActiveComponentId(spot.id);
-                    }}
+                    onClick={() => handleSpotClick(spot.id)}
                     style={{
                       top: spot.top,
                       left: spot.left,
@@ -626,9 +634,7 @@ function RoomCanvasContent() {
                       setDraggingTarget(spot.id);
                     }
                   }}
-                  onClick={() => {
-                    if (!isEditMode) setActiveComponentId(spot.id);
-                  }}
+                  onClick={() => handleSpotClick(spot.id)}
                   style={{ top: spot.top, left: spot.left }}
                   className={`group absolute -translate-x-1/2 -translate-y-1/2 z-10 flex flex-col items-center focus:outline-none ${
                     isEditMode ? 'cursor-grab active:cursor-grabbing' : ''
@@ -708,7 +714,7 @@ function RoomCanvasContent() {
         </div>
       </main>
 
-      {/* Modal Simulator Komponen Saat Gambar Komputer / Printer Diklik */}
+      {/* Modal Simulator Komponen Saat Gambar Lainnya Diklik */}
       {activeComponent && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-[#071135]/75 backdrop-blur-xs overflow-y-auto">
           <div className="relative w-full max-w-3xl my-auto">
