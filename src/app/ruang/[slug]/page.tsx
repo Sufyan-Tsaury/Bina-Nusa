@@ -36,19 +36,19 @@ const ROOM_HOTSPOTS: Record<Exclude<RoomSlug, 'literasi-nusantara'>, HotspotPosi
   teknologi: [
     {
       id: 'monitor-python',
-      top: '45.5%',
-      left: '34.5%',
+      top: '41.5%',
+      left: '26.5%',
       label: 'Coding',
       imageSrc: '/images/ruang/teknologi/monitor.webp',
-      widthPercent: 'w-[15.5%]',
+      widthPercent: 'w-[12.2%]',
     },
     {
       id: 'printer-3d',
-      top: '43.5%',
-      left: '49%',
+      top: '39.5%',
+      left: '44.5%',
       label: 'AI & 3D',
       imageSrc: '/images/ruang/teknologi/printer-3d.webp',
-      widthPercent: 'w-[13%]',
+      widthPercent: 'w-[9.8%]',
     },
   ],
   sains: [
