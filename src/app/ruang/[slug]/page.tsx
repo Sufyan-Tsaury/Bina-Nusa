@@ -12,6 +12,12 @@ import {
   Copy,
   Check,
   Move,
+  ArrowUp,
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  Smartphone,
+  Monitor,
 } from 'lucide-react';
 import {
   LEARNING_ROOMS,
@@ -36,60 +42,113 @@ interface HotspotPosition {
 }
 
 interface RoomStageTransform {
-  x: number; // pergeseran horizontal (%)
-  y: number; // pergeseran vertikal (%)
-  scale: number; // skala ruangan (misal: 1.2)
+  x: number;
+  y: number;
+  scale: number;
 }
 
-interface RoomLayoutConfig {
+interface ViewportLayout {
   stage: RoomStageTransform;
   spots: HotspotPosition[];
 }
 
-const ROOM_CONFIGS: Record<Exclude<RoomSlug, 'literasi-nusantara'>, RoomLayoutConfig> = {
+interface ResponsiveRoomConfig {
+  desktop: ViewportLayout;
+  mobile: ViewportLayout;
+}
+
+const ROOM_CONFIGS: Record<Exclude<RoomSlug, 'literasi-nusantara'>, ResponsiveRoomConfig> = {
   teknologi: {
-      
-    stage: { x: -1.7, y: 10.9, scale: 1.42 },
-    spots: [
-      {
-        id: 'monitor-python',
-        top: '38.1%',
-        left: '35.2%',
-        label: 'Coding',
-        imageSrc: '/images/ruang/teknologi/monitor.webp',
-        widthPercent: 11.2,
-      },
-      {
-        id: 'printer-3d',
-        top: '30.1%',
-        left: '49.5%',
-        label: 'AI & 3D',
-        imageSrc: '/images/ruang/teknologi/printer-3d.webp',
-        widthPercent: 8.2,
-      },
-    ],
+    desktop: {
+      stage: { x: -1.7, y: 10.9, scale: 1.42 },
+      spots: [
+        {
+          id: 'monitor-python',
+          top: '38.1%',
+          left: '35.2%',
+          label: 'Coding',
+          imageSrc: '/images/ruang/teknologi/monitor.webp',
+          widthPercent: 11.2,
+        },
+        {
+          id: 'printer-3d',
+          top: '30.1%',
+          left: '49.5%',
+          label: 'AI & 3D',
+          imageSrc: '/images/ruang/teknologi/printer-3d.webp',
+          widthPercent: 8.2,
+        },
+      ],
+    },
+    mobile: {
+      stage: { x: 0, y: 0, scale: 1.35 },
+      spots: [
+        {
+          id: 'monitor-python',
+          top: '44.5%',
+          left: '30.5%',
+          label: 'Coding',
+          imageSrc: '/images/ruang/teknologi/monitor.webp',
+          widthPercent: 13.5,
+        },
+        {
+          id: 'printer-3d',
+          top: '38.5%',
+          left: '46.5%',
+          label: 'AI & 3D',
+          imageSrc: '/images/ruang/teknologi/printer-3d.webp',
+          widthPercent: 10.2,
+        },
+      ],
+    },
   },
-  
   sains: {
-    stage: { x: 0, y: 0, scale: 1.15 },
-    spots: [
-      { id: 'mikroskop-sel', top: '47%', left: '41%', label: 'Mikroskop Biologi Sel', widthPercent: 10 },
-      { id: 'papan-atom', top: '34%', left: '68%', label: 'Papan Struktur Atom', widthPercent: 12 },
-    ],
+    desktop: {
+      stage: { x: 0, y: 0, scale: 1.15 },
+      spots: [
+        { id: 'mikroskop-sel', top: '47%', left: '41%', label: 'Mikroskop Biologi Sel', widthPercent: 10 },
+        { id: 'papan-atom', top: '34%', left: '68%', label: 'Papan Struktur Atom', widthPercent: 12 },
+      ],
+    },
+    mobile: {
+      stage: { x: 0, y: 0, scale: 1.2 },
+      spots: [
+        { id: 'mikroskop-sel', top: '47%', left: '41%', label: 'Mikroskop Biologi Sel', widthPercent: 11 },
+        { id: 'papan-atom', top: '34%', left: '68%', label: 'Papan Struktur Atom', widthPercent: 13 },
+      ],
+    },
   },
   'literasi-digital': {
-    stage: { x: 0, y: 0, scale: 1.15 },
-    spots: [
-      { id: 'laptop-phishing', top: '51%', left: '44%', label: 'Laptop Deteksi Phishing', widthPercent: 11 },
-      { id: 'tablet-hoaks', top: '49%', left: '54%', label: 'Tablet Cek Fakta & Hoaks', widthPercent: 9 },
-    ],
+    desktop: {
+      stage: { x: 0, y: 0, scale: 1.15 },
+      spots: [
+        { id: 'laptop-phishing', top: '51%', left: '44%', label: 'Laptop Deteksi Phishing', widthPercent: 11 },
+        { id: 'tablet-hoaks', top: '49%', left: '54%', label: 'Tablet Cek Fakta & Hoaks', widthPercent: 9 },
+      ],
+    },
+    mobile: {
+      stage: { x: 0, y: 0, scale: 1.2 },
+      spots: [
+        { id: 'laptop-phishing', top: '51%', left: '44%', label: 'Laptop Deteksi Phishing', widthPercent: 12 },
+        { id: 'tablet-hoaks', top: '49%', left: '54%', label: 'Tablet Cek Fakta & Hoaks', widthPercent: 10 },
+      ],
+    },
   },
   matematika: {
-    stage: { x: 0, y: 0, scale: 1.15 },
-    spots: [
-      { id: 'papan-tulis-grafik', top: '40%', left: '70%', label: 'Papan Fungsi & Geometri', widthPercent: 13 },
-      { id: 'rak-bangun-ruang', top: '47%', left: '21%', label: 'Rak Model Bangun Ruang', widthPercent: 11 },
-    ],
+    desktop: {
+      stage: { x: 0, y: 0, scale: 1.15 },
+      spots: [
+        { id: 'papan-tulis-grafik', top: '40%', left: '70%', label: 'Papan Fungsi & Geometri', widthPercent: 13 },
+        { id: 'rak-bangun-ruang', top: '47%', left: '21%', label: 'Rak Model Bangun Ruang', widthPercent: 11 },
+      ],
+    },
+    mobile: {
+      stage: { x: 0, y: 0, scale: 1.2 },
+      spots: [
+        { id: 'papan-tulis-grafik', top: '40%', left: '70%', label: 'Papan Fungsi & Geometri', widthPercent: 14 },
+        { id: 'rak-bangun-ruang', top: '47%', left: '21%', label: 'Rak Model Bangun Ruang', widthPercent: 12 },
+      ],
+    },
   },
 };
 
@@ -101,6 +160,7 @@ function RoomCanvasContent() {
 
   const room = LEARNING_ROOMS.find((r) => r.slug === slug);
 
+  const [isMobileView, setIsMobileView] = useState(false);
   const [progress, setProgress] = useState<BinaNusaProgress | null>(null);
   const [activeComponentId, setActiveComponentId] = useState<string | null>(null);
   const [selectedRegion, setSelectedRegion] = useState<NusantaraRegionItem | null>(null);
@@ -121,6 +181,14 @@ function RoomCanvasContent() {
   const [draggingTarget, setDraggingTarget] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
+  // Deteksi ukuran layar Desktop vs Mobile secara real-time
+  useEffect(() => {
+    const checkViewport = () => setIsMobileView(window.innerWidth < 768);
+    checkViewport();
+    window.addEventListener('resize', checkViewport);
+    return () => window.removeEventListener('resize', checkViewport);
+  }, []);
+
   useEffect(() => {
     const sync = () => setProgress(getProgress());
     sync();
@@ -128,59 +196,56 @@ function RoomCanvasContent() {
     return () => window.removeEventListener('bina-nusa-storage', sync);
   }, []);
 
+  // Muat konfigurasi sesuai ukuran layar aktif (desktop atau mobile)
   useEffect(() => {
     if (room && room.slug !== 'literasi-nusantara') {
-      const cfg = ROOM_CONFIGS[room.slug];
+      const modeKey = isMobileView ? 'mobile' : 'desktop';
+      const cfg = ROOM_CONFIGS[room.slug][modeKey];
       setEditStage({ ...cfg.stage });
       setEditableSpots(cfg.spots.map((item) => ({ ...item })));
       setSelectedTarget('__stage__');
     }
-  }, [room]);
+  }, [room, isMobileView]);
 
-  // Geser presisi memakai tombol panah keyboard (baik Ruangan maupun Komponen)
+  const nudgeTarget = (dx: number, dy: number) => {
+    if (selectedTarget === '__stage__') {
+      setEditStage((prev) => ({
+        ...prev,
+        x: Number((prev.x + dx).toFixed(1)),
+        y: Number((prev.y + dy).toFixed(1)),
+      }));
+      return;
+    }
+
+    setEditableSpots((prev) =>
+      prev.map((item) => {
+        if (item.id !== selectedTarget) return item;
+        const topNum = parseFloat(item.top) + dy;
+        const leftNum = parseFloat(item.left) + dx;
+        return {
+          ...item,
+          top: `${Math.max(0, Math.min(100, Number(topNum.toFixed(1))))}%`,
+          left: `${Math.max(0, Math.min(100, Number(leftNum.toFixed(1))))}%`,
+        };
+      })
+    );
+  };
+
+  // Geser presisi memakai tombol panah keyboard
   useEffect(() => {
     if (!isEditMode || !selectedTarget) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       const step = e.shiftKey ? 1 : 0.2;
       if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
       e.preventDefault();
-
-      if (selectedTarget === '__stage__') {
-        setEditStage((prev) => {
-          let { x, y } = prev;
-          if (e.key === 'ArrowUp') y -= step;
-          if (e.key === 'ArrowDown') y += step;
-          if (e.key === 'ArrowLeft') x -= step;
-          if (e.key === 'ArrowRight') x += step;
-          return {
-            ...prev,
-            x: Number(x.toFixed(1)),
-            y: Number(y.toFixed(1)),
-          };
-        });
-        return;
-      }
-
-      setEditableSpots((prev) =>
-        prev.map((item) => {
-          if (item.id !== selectedTarget) return item;
-          let topNum = parseFloat(item.top);
-          let leftNum = parseFloat(item.left);
-          if (e.key === 'ArrowUp') topNum -= step;
-          if (e.key === 'ArrowDown') topNum += step;
-          if (e.key === 'ArrowLeft') leftNum -= step;
-          if (e.key === 'ArrowRight') leftNum += step;
-          return {
-            ...item,
-            top: `${Math.max(0, Math.min(100, Number(topNum.toFixed(1))))}%`,
-            left: `${Math.max(0, Math.min(100, Number(leftNum.toFixed(1))))}%`,
-          };
-        })
-      );
+      if (e.key === 'ArrowUp') nudgeTarget(0, -step);
+      if (e.key === 'ArrowDown') nudgeTarget(0, step);
+      if (e.key === 'ArrowLeft') nudgeTarget(-step, 0);
+      if (e.key === 'ArrowRight') nudgeTarget(step, 0);
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isEditMode, selectedTarget]);
+  });
 
   if (!room) {
     return (
@@ -200,18 +265,20 @@ function RoomCanvasContent() {
   const activeComponent =
     room.components.find((c) => c.id === activeComponentId) || null;
 
+  const modeKey = isMobileView ? 'mobile' : 'desktop';
+
   const activeStage =
     room.slug !== 'literasi-nusantara'
       ? isEditMode
         ? editStage
-        : ROOM_CONFIGS[room.slug].stage
+        : ROOM_CONFIGS[room.slug][modeKey].stage
       : { x: 0, y: 0, scale: 1.15 };
 
   const currentSpots =
     room.slug !== 'literasi-nusantara'
       ? isEditMode
         ? editableSpots
-        : ROOM_CONFIGS[room.slug].spots
+        : ROOM_CONFIGS[room.slug][modeKey].spots
       : [];
 
   const hasCustomObjects = currentSpots.some((spot) => Boolean(spot.imageSrc));
@@ -259,14 +326,14 @@ function RoomCanvasContent() {
 
   const generatedSnippet =
     room.slug !== 'literasi-nusantara'
-      ? `  '${room.slug}': {\n    stage: { x: ${editStage.x}, y: ${editStage.y}, scale: ${editStage.scale} },\n    spots: [\n${editableSpots
+      ? `    ${modeKey}: {\n      stage: { x: ${editStage.x}, y: ${editStage.y}, scale: ${editStage.scale} },\n      spots: [\n${editableSpots
           .map(
             (s) =>
-              `      {\n        id: '${s.id}',\n        top: '${s.top}',\n        left: '${s.left}',\n        label: '${s.label}',${
-                s.imageSrc ? `\n        imageSrc: '${s.imageSrc}',` : ''
-              }\n        widthPercent: ${s.widthPercent ?? 12},\n      },`
+              `        {\n          id: '${s.id}',\n          top: '${s.top}',\n          left: '${s.left}',\n          label: '${s.label}',${
+                s.imageSrc ? `\n          imageSrc: '${s.imageSrc}',` : ''
+              }\n          widthPercent: ${s.widthPercent ?? 12},\n        },`
           )
-          .join('\n')}\n    ],\n  },`
+          .join('\n')}\n      ],\n    },`
       : '';
 
   const handleCopySnippet = () => {
@@ -282,15 +349,26 @@ function RoomCanvasContent() {
         setDraggingTarget(null);
         dragStartRef.current = null;
       }}
-      className="min-h-dvh w-full bg-white flex items-center justify-center overflow-hidden"
+      className="min-h-dvh w-full bg-white flex items-center justify-center overflow-hidden touch-none"
     >
-      {/* Panel Kontrol Melayang Khusus saat URL memakai ?edit=1 */}
+      {/* Panel Kontrol Editor Responsif (Desktop di kiri atas, Mobile kompak di bawah layar) */}
       {isEditMode && room.slug !== 'literasi-nusantara' && (
-        <div className="fixed top-3 left-3 z-50 w-76 sm:w-84 rounded-2xl bg-[#081236] text-white p-4 shadow-2xl border border-[#223C94] space-y-3 text-xs">
+        <div className="fixed bottom-2 inset-x-2 md:bottom-auto md:top-3 md:left-3 md:inset-x-auto z-50 md:w-84 rounded-2xl bg-[#081236]/95 backdrop-blur-md text-white p-3.5 shadow-2xl border border-[#223C94] space-y-2.5 text-xs">
           <div className="flex items-center justify-between">
             <span className="font-extrabold text-amber-300 flex items-center gap-1.5">
               <Move className="w-3.5 h-3.5" />
-              <span>Editor Ruangan & Objek</span>
+              <span>Editor</span>
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#1554B8] text-[10px] text-white uppercase">
+                {isMobileView ? (
+                  <>
+                    <Smartphone className="w-2.5 h-2.5" /> Mobile
+                  </>
+                ) : (
+                  <>
+                    <Monitor className="w-2.5 h-2.5" /> Desktop
+                  </>
+                )}
+              </span>
             </span>
             <Link
               href={`/ruang/${room.slug}`}
@@ -300,16 +378,12 @@ function RoomCanvasContent() {
             </Link>
           </div>
 
-          <p className="text-[11px] text-slate-300 leading-relaxed">
-            Pilih item di bawah lalu geser langsung di layar atau pakai tombol panah keyboard.
-          </p>
-
-          {/* Pilih Target yang Akan Diatur: Ruangan atau Komponen */}
+          {/* Pilih Target yang Akan Diatur */}
           <div className="flex flex-wrap gap-1.5">
             <button
               type="button"
               onClick={() => setSelectedTarget('__stage__')}
-              className={`py-1.5 px-2.5 rounded-lg font-bold text-[11px] border transition-colors ${
+              className={`py-1 px-2.5 rounded-lg font-bold text-[11px] border transition-colors ${
                 selectedTarget === '__stage__'
                   ? 'bg-amber-500 border-amber-200 text-[#081236]'
                   : 'bg-[#11225E] border-[#223C94] text-slate-200'
@@ -322,7 +396,7 @@ function RoomCanvasContent() {
                 key={spot.id}
                 type="button"
                 onClick={() => setSelectedTarget(spot.id)}
-                className={`py-1.5 px-2.5 rounded-lg font-bold text-[11px] border transition-colors ${
+                className={`py-1 px-2.5 rounded-lg font-bold text-[11px] border transition-colors ${
                   selectedTarget === spot.id
                     ? 'bg-[#1554B8] border-sky-300 text-white'
                     : 'bg-[#11225E] border-[#223C94] text-slate-200'
@@ -333,72 +407,114 @@ function RoomCanvasContent() {
             ))}
           </div>
 
-          {/* Kontrol Ukuran & Posisi Ruangan 3D */}
-          {selectedTarget === '__stage__' && (
-            <div className="space-y-2 pt-1 border-t border-[#162766]">
-              <div className="flex justify-between text-[11px] text-amber-200 font-semibold">
-                <span>Skala Ruangan: {editStage.scale.toFixed(2)}x</span>
-                <span>
-                  X: {editStage.x}%, Y: {editStage.y}%
-                </span>
-              </div>
-              <input
-                type="range"
-                min={0.6}
-                max={2.2}
-                step={0.02}
-                value={editStage.scale}
-                onChange={(e) =>
-                  setEditStage((prev) => ({ ...prev, scale: Number(e.target.value) }))
-                }
-                className="w-full accent-amber-400 cursor-pointer"
-              />
+          {/* Kontrol Slider + Tombol Geser Halus Sentuh (Cocok untuk HP) */}
+          <div className="flex items-center gap-3 pt-1 border-t border-[#162766]">
+            <div className="flex-1 space-y-1">
+              {selectedTarget === '__stage__' ? (
+                <>
+                  <div className="flex justify-between text-[10px] text-amber-200 font-semibold">
+                    <span>Skala: {editStage.scale.toFixed(2)}x</span>
+                    <span>
+                      X:{editStage.x} Y:{editStage.y}
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min={0.6}
+                    max={2.4}
+                    step={0.02}
+                    value={editStage.scale}
+                    onChange={(e) =>
+                      setEditStage((prev) => ({ ...prev, scale: Number(e.target.value) }))
+                    }
+                    className="w-full accent-amber-400 cursor-pointer"
+                  />
+                </>
+              ) : (
+                selectedSpotObj && (
+                  <>
+                    <div className="flex justify-between text-[10px] text-sky-200 font-semibold">
+                      <span>Lebar: {selectedSpotObj.widthPercent ?? 12}%</span>
+                      <span>
+                        {selectedSpotObj.top}, {selectedSpotObj.left}
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min={4}
+                      max={30}
+                      step={0.2}
+                      value={selectedSpotObj.widthPercent ?? 12}
+                      onChange={(e) => {
+                        const val = Number(e.target.value);
+                        setEditableSpots((prev) =>
+                          prev.map((item) =>
+                            item.id === selectedSpotObj.id ? { ...item, widthPercent: val } : item
+                          )
+                        );
+                      }}
+                      className="w-full accent-[#1DB954] cursor-pointer"
+                    />
+                  </>
+                )
+              )}
             </div>
-          )}
 
-          {/* Kontrol Ukuran & Posisi Komponen */}
-          {selectedSpotObj && (
-            <div className="space-y-2 pt-1 border-t border-[#162766]">
-              <div className="flex justify-between text-[11px] text-sky-200 font-semibold">
-                <span>Lebar Objek: {selectedSpotObj.widthPercent ?? 12}%</span>
-                <span>
-                  {selectedSpotObj.top}, {selectedSpotObj.left}
-                </span>
-              </div>
-              <input
-                type="range"
-                min={4}
-                max={28}
-                step={0.2}
-                value={selectedSpotObj.widthPercent ?? 12}
-                onChange={(e) => {
-                  const val = Number(e.target.value);
-                  setEditableSpots((prev) =>
-                    prev.map((item) =>
-                      item.id === selectedSpotObj.id ? { ...item, widthPercent: val } : item
-                    )
-                  );
-                }}
-                className="w-full accent-[#1DB954] cursor-pointer"
-              />
+            {/* D-Pad Tombol Geser Halus (0.3%) untuk Layar Sentuh Mobile */}
+            <div className="grid grid-cols-3 gap-0.5 shrink-0">
+              <span />
+              <button
+                type="button"
+                onClick={() => nudgeTarget(0, -0.3)}
+                aria-label="Geser Atas"
+                className="w-6 h-6 rounded bg-[#11225E] hover:bg-[#1554B8] flex items-center justify-center"
+              >
+                <ArrowUp className="w-3 h-3" />
+              </button>
+              <span />
+              <button
+                type="button"
+                onClick={() => nudgeTarget(-0.3, 0)}
+                aria-label="Geser Kiri"
+                className="w-6 h-6 rounded bg-[#11225E] hover:bg-[#1554B8] flex items-center justify-center"
+              >
+                <ArrowLeft className="w-3 h-3" />
+              </button>
+              <button
+                type="button"
+                onClick={() => nudgeTarget(0, 0.3)}
+                aria-label="Geser Bawah"
+                className="w-6 h-6 rounded bg-[#11225E] hover:bg-[#1554B8] flex items-center justify-center"
+              >
+                <ArrowDown className="w-3 h-3" />
+              </button>
+              <button
+                type="button"
+                onClick={() => nudgeTarget(0.3, 0)}
+                aria-label="Geser Kanan"
+                className="w-6 h-6 rounded bg-[#11225E] hover:bg-[#1554B8] flex items-center justify-center"
+              >
+                <ArrowRight className="w-3 h-3" />
+              </button>
             </div>
-          )}
+          </div>
 
-          <div className="space-y-1.5 pt-1 border-t border-[#162766]">
+          {/* Salin Kode Blok Desktop / Mobile */}
+          <div className="space-y-1 pt-1 border-t border-[#162766]">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-emerald-300">
-                Kode ROOM_CONFIGS:
+              <span className="text-[10px] font-bold text-emerald-300">
+                Kode blok &apos;{modeKey}&apos;:
               </span>
               <button
                 type="button"
                 onClick={handleCopySnippet}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#1DB954] hover:bg-[#189e47] text-white font-bold text-[11px]"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#1DB954] hover:bg-[#189e47] text-white font-bold text-[10px]"
               >
                 {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                <span>{copied ? 'Tersalin!' : 'Salin Kode'}</span>
+                <span>{copied ? 'Tersalin!' : `Salin Kode ${modeKey}`}</span>
               </button>
             </div>
-            <pre className="p-2 rounded-lg bg-[#050C24] text-[10px] text-sky-200 overflow-x-auto max-h-36 leading-tight">
+            <pre className="p-2 rounded-lg bg-[#050C24] text-[9px] text-sky-200 overflow-x-auto max-h-20 md:max-h-32 leading-tight">
               {generatedSnippet}
             </pre>
           </div>
