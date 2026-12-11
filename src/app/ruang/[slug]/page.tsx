@@ -81,7 +81,7 @@ const ROOM_CONFIGS: Record<Exclude<RoomSlug, 'literasi-nusantara'>, ResponsiveRo
       ],
     },
     mobile: {
-      stage: { x: 1.3, y: 2.9, scale: 1.35 },
+      stage: { x: 1.3, y: 2.9, scale: 1.7 },
       spots: [
         {
           id: 'monitor-python',
@@ -93,8 +93,8 @@ const ROOM_CONFIGS: Record<Exclude<RoomSlug, 'literasi-nusantara'>, ResponsiveRo
         },
         {
           id: 'printer-3d',
-          top: '31.7%',
-          left: '44.5%',
+          top: '30.8%',
+          left: '48.7%',
           label: 'AI & 3D',
           imageSrc: '/images/ruang/teknologi/printer-3d.webp',
           widthPercent: 10.2,
