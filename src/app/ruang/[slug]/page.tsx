@@ -277,13 +277,6 @@ export default function FullScreenInteractiveRoomPage() {
               })}
           </div>
         </div>
-
-        {/* Petunjuk Singkat di Bawah Layar */}
-        <div className="absolute bottom-4 inset-x-4 z-20 flex justify-center pointer-events-none">
-          <div className="px-4 py-2 rounded-full bg-[#081236]/85 backdrop-blur-md border border-white/15 text-[11px] sm:text-xs text-sky-100 font-medium shadow-lg text-center">
-            Klik langsung ikon interaktif di dalam ruangan untuk memulai praktikum visual
-          </div>
-        </div>
       </main>
 
       {/* Modal Simulator Komponen Saat Objek di Ruangan Diklik */}
