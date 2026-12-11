@@ -6,7 +6,6 @@ import Link from 'next/link';
 import {
   CheckCircle2,
   MapPin,
-  Sparkles,
   MousePointerClick,
   X,
   Copy,
@@ -254,7 +253,7 @@ function RoomCanvasContent() {
         <p className="text-lg font-extrabold">Ruang belajar tidak ditemukan</p>
         <Link
           href="/"
-          className="mt-4 px-5 py-2.5 rounded-full bg-[#1DB954] text-white text-xs font-bold"
+          className="mt-4 px-5 py-2.5 rounded-lg bg-[#1DB954] text-white text-xs font-bold"
         >
           Kembali ke Beranda
         </Link>
@@ -349,6 +348,10 @@ function RoomCanvasContent() {
       router.push('/ruang/teknologi/coding');
       return;
     }
+    if (room.slug === 'teknologi' && spotId === 'printer-3d') {
+      router.push('/ruang/teknologi/ai-3d');
+      return;
+    }
     setActiveComponentId(spotId);
   };
 
@@ -361,14 +364,14 @@ function RoomCanvasContent() {
       }}
       className="min-h-dvh w-full bg-white flex items-center justify-center overflow-hidden touch-none"
     >
-      {/* Panel Kontrol Editor Responsif (Desktop di kiri atas, Mobile kompak di bawah layar) */}
+      {/* Panel Kontrol Editor Responsif Solid */}
       {isEditMode && room.slug !== 'literasi-nusantara' && (
-        <div className="fixed bottom-2 inset-x-2 md:bottom-auto md:top-3 md:left-3 md:inset-x-auto z-50 md:w-84 rounded-2xl bg-[#081236]/95 backdrop-blur-md text-white p-3.5 shadow-2xl border border-[#223C94] space-y-2.5 text-xs">
+        <div className="fixed bottom-2 inset-x-2 md:bottom-auto md:top-3 md:left-3 md:inset-x-auto z-50 md:w-84 rounded-xl bg-[#081236] text-white p-3.5 shadow-xl border border-[#223C94] space-y-2.5 text-xs">
           <div className="flex items-center justify-between">
             <span className="font-extrabold text-amber-300 flex items-center gap-1.5">
               <Move className="w-3.5 h-3.5" />
               <span>Editor</span>
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#1554B8] text-[10px] text-white uppercase">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#1554B8] text-[10px] text-white uppercase">
                 {isMobileView ? (
                   <>
                     <Smartphone className="w-2.5 h-2.5" /> Mobile
@@ -417,7 +420,7 @@ function RoomCanvasContent() {
             ))}
           </div>
 
-          {/* Kontrol Slider + Tombol Geser Halus Sentuh (Cocok untuk HP) */}
+          {/* Kontrol Slider + Tombol Geser Halus Sentuh */}
           <div className="flex items-center gap-3 pt-1 border-t border-[#162766]">
             <div className="flex-1 space-y-1">
               {selectedTarget === '__stage__' ? (
@@ -470,7 +473,7 @@ function RoomCanvasContent() {
               )}
             </div>
 
-            {/* D-Pad Tombol Geser Halus (0.3%) untuk Layar Sentuh Mobile */}
+            {/* D-Pad Tombol Geser Halus (0.3%) */}
             <div className="grid grid-cols-3 gap-0.5 shrink-0">
               <span />
               <button
@@ -518,13 +521,13 @@ function RoomCanvasContent() {
               <button
                 type="button"
                 onClick={handleCopySnippet}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#1DB954] hover:bg-[#189e47] text-white font-bold text-[10px]"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#1DB954] hover:bg-[#189e47] text-white font-bold text-[10px]"
               >
                 {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
                 <span>{copied ? 'Tersalin!' : `Salin Kode ${modeKey}`}</span>
               </button>
             </div>
-            <pre className="p-2 rounded-lg bg-[#050C24] text-[9px] text-sky-200 overflow-x-auto max-h-20 md:max-h-32 leading-tight">
+            <pre className="p-2 rounded bg-[#050C24] text-[9px] text-sky-200 overflow-x-auto max-h-20 md:max-h-32 leading-tight">
               {generatedSnippet}
             </pre>
           </div>
@@ -552,7 +555,7 @@ function RoomCanvasContent() {
           }}
           className={`relative w-full max-w-6xl aspect-square max-h-dvh flex items-center justify-center ${
             isEditMode && selectedTarget === '__stage__'
-              ? 'cursor-grab active:cursor-grabbing ring-2 ring-dashed ring-amber-400/70'
+              ? 'cursor-grab active:cursor-grabbing ring-2 ring-dashed ring-amber-400'
               : ''
           }`}
         >
@@ -600,21 +603,13 @@ function RoomCanvasContent() {
                         : 'cursor-pointer hover:scale-110 active:scale-95'
                     }`}
                   >
-                    <span
-                      aria-hidden="true"
-                      className={`absolute inset-1 rounded-full blur-md transition-opacity duration-300 ${
-                        isDone
-                          ? 'bg-emerald-400/55 opacity-80 group-hover:opacity-100'
-                          : 'bg-sky-400/60 opacity-75 group-hover:opacity-100 animate-pulse'
-                      }`}
-                    />
                     <img
                       src={spot.imageSrc}
                       alt={spot.label}
                       draggable={false}
                       className={`relative w-full h-auto object-contain transition-all duration-300 ${
                         isDone
-                          ? 'brightness-110 drop-shadow-[0_0_16px_rgba(52,211,153,0.85)]'
+                          ? 'brightness-110 drop-shadow-[0_0_16px_rgba(29,185,84,0.85)]'
                           : 'brightness-110 drop-shadow-[0_0_16px_rgba(56,189,248,0.85)] group-hover:brightness-125 group-hover:drop-shadow-[0_0_24px_rgba(125,211,252,1)]'
                       }`}
                     />
@@ -659,7 +654,7 @@ function RoomCanvasContent() {
                     </span>
                   </span>
 
-                  <span className="mt-1 px-2.5 py-1 rounded-full bg-[#081236]/90 text-white text-[10px] sm:text-[11px] font-bold whitespace-nowrap shadow-md border border-white/15 group-hover:bg-[#1554B8] transition-colors">
+                  <span className="mt-1 px-2.5 py-1 rounded-md bg-[#081236] text-white text-[10px] sm:text-[11px] font-bold whitespace-nowrap shadow-md border border-[#223C94] group-hover:bg-[#1554B8] transition-colors">
                     {spot.label}
                   </span>
                 </button>
@@ -705,7 +700,7 @@ function RoomCanvasContent() {
                       <MapPin className="w-3.5 h-3.5" />
                     </span>
                   </span>
-                  <span className="mt-0.5 px-2 py-0.5 rounded-full bg-[#081236]/90 text-white text-[9px] sm:text-[10px] font-bold whitespace-nowrap shadow">
+                  <span className="mt-0.5 px-2 py-0.5 rounded bg-[#081236] text-white text-[9px] sm:text-[10px] font-bold whitespace-nowrap shadow">
                     {spot.label}
                   </span>
                 </button>
@@ -714,15 +709,15 @@ function RoomCanvasContent() {
         </div>
       </main>
 
-      {/* Modal Simulator Komponen Saat Gambar Lainnya Diklik */}
+      {/* Modal Simulator Komponen untuk Ruangan Lainnya */}
       {activeComponent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-[#071135]/75 backdrop-blur-xs overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-900/75 overflow-y-auto">
           <div className="relative w-full max-w-3xl my-auto">
             <button
               type="button"
               onClick={() => setActiveComponentId(null)}
               aria-label="Tutup Simulasi"
-              className="absolute -top-3 -right-3 z-10 w-9 h-9 rounded-full bg-[#081236] hover:bg-rose-600 text-white border border-white/20 flex items-center justify-center shadow-lg transition-colors"
+              className="absolute -top-3 -right-3 z-10 w-9 h-9 rounded-full bg-[#081236] hover:bg-rose-600 text-white border border-slate-300 flex items-center justify-center shadow-lg transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
@@ -735,10 +730,10 @@ function RoomCanvasContent() {
         </div>
       )}
 
-      {/* Modal Wawasan Gugus Kepulauan Nusantara */}
+      {/* Modal Wawasan Gugus Kepulauan Nusantara Solid */}
       {selectedRegion && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-[#071135]/75 backdrop-blur-xs overflow-y-auto">
-          <div className="relative w-full max-w-2xl bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-2xl space-y-4 my-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-900/75 overflow-y-auto">
+          <div className="relative w-full max-w-2xl bg-white rounded-2xl p-6 sm:p-7 border border-slate-300 shadow-2xl space-y-4 my-auto">
             <button
               type="button"
               onClick={() => setSelectedRegion(null)}
@@ -748,7 +743,7 @@ function RoomCanvasContent() {
               <X className="w-4 h-4" />
             </button>
 
-            <div className="flex flex-col sm:flex-row sm:items-center gap-4 pb-4 border-b border-slate-100">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-4 pb-4 border-b border-slate-200">
               <img
                 src={selectedRegion.imageSrc}
                 alt={selectedRegion.name}
@@ -768,14 +763,14 @@ function RoomCanvasContent() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
-              <div className="p-4 rounded-2xl bg-orange-50/70 border border-orange-100">
-                <p className="font-extrabold text-orange-900">Kearifan Lokal & Sejarah</p>
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-300 border-l-4 border-l-[#C2410C]">
+                <p className="font-extrabold text-[#0B1741]">Kearifan Lokal &amp; Sejarah</p>
                 <p className="mt-1 text-slate-700 leading-relaxed">
                   {selectedRegion.localWisdom}
                 </p>
               </div>
-              <div className="p-4 rounded-2xl bg-sky-50/70 border border-sky-100">
-                <p className="font-extrabold text-[#0B1741]">Aksara & Ragam Bahasa</p>
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-300 border-l-4 border-l-[#1554B8]">
+                <p className="font-extrabold text-[#0B1741]">Aksara &amp; Ragam Bahasa</p>
                 <p className="mt-1 text-slate-700 leading-relaxed">
                   {selectedRegion.scriptOrLanguage}
                 </p>
@@ -784,18 +779,18 @@ function RoomCanvasContent() {
 
             <div className="pt-1">
               <p className="text-xs font-extrabold text-[#0B1741] flex items-center gap-1.5">
-                <Sparkles className="w-4 h-4 text-amber-500" />
+                <MapPin className="w-4 h-4 text-[#C2410C]" />
                 <span>Tantangan Wilayah (+30 XP): {selectedRegion.quizQuestion}</span>
               </p>
               <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {selectedRegion.quizOptions.map((opt, idx) => {
                   const answered = regionQuizChoice !== null;
-                  let style = 'border-slate-200 hover:border-[#C2410C] text-slate-700';
+                  let style = 'bg-white border-slate-300 hover:border-[#0B1741] text-slate-800';
                   if (answered) {
                     if (idx === selectedRegion.correctIndex) {
-                      style = 'border-[#1DB954] bg-emerald-50 text-emerald-900 font-bold';
+                      style = 'border-[#1DB954] border-2 bg-white text-[#0B1741] font-bold';
                     } else if (idx === regionQuizChoice) {
-                      style = 'border-rose-400 bg-rose-50 text-rose-900';
+                      style = 'border-rose-600 border-2 bg-white text-rose-700';
                     }
                   }
                   return (
@@ -809,7 +804,7 @@ function RoomCanvasContent() {
                           handleCompleteActivity(selectedRegion.id);
                         }
                       }}
-                      className={`p-3 rounded-xl border text-left text-xs transition-all ${style}`}
+                      className={`p-3 rounded-lg border text-left text-xs transition-all ${style}`}
                     >
                       {opt}
                     </button>
@@ -817,7 +812,7 @@ function RoomCanvasContent() {
                 })}
               </div>
               {regionQuizChoice !== null && (
-                <p className="mt-3 p-3 rounded-xl bg-slate-100 text-xs text-slate-700">
+                <p className="mt-3 p-3 rounded-lg bg-slate-100 border border-slate-300 text-xs text-slate-800">
                   {selectedRegion.explanation}
                 </p>
               )}
