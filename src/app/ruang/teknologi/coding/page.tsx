@@ -7,11 +7,11 @@ import {
   Play,
   RotateCcw,
   CheckCircle2,
-  AlertTriangle,
-  Sparkles,
+  AlertCircle,
   Puzzle,
   Globe,
   Trash2,
+  Terminal,
 } from 'lucide-react';
 import { completeRoomActivity, getProgress } from '@/lib/storage';
 
@@ -46,7 +46,6 @@ const ALL_PIECES: Record<LangTab, PuzzlePiece[]> = {
   ],
 };
 
-// Susunan acak awal agar pengguna menyusunnya dari bank potongan
 const INITIAL_SHUFFLED: Record<LangTab, PuzzlePiece[]> = {
   html: [
     ALL_PIECES.html[3],
@@ -100,7 +99,7 @@ export default function CodingPuzzleBuilderPage() {
     js: null,
   });
 
-  const [previewToast, setPreviewToast] = useState<string | null>(null);
+  const [previewAlert, setPreviewAlert] = useState<{ title: string; text: string } | null>(null);
   const [isCompleted, setIsCompleted] = useState(false);
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
 
@@ -147,7 +146,6 @@ export default function CodingPuzzleBuilderPage() {
     }));
   };
 
-  // Drag & drop tukar posisi di dalam area susunan
   const handleDropReorder = (targetIdx: number) => {
     if (draggedIndex === null || draggedIndex === targetIdx) return;
     setAssembled((prev) => {
@@ -214,8 +212,8 @@ export default function CodingPuzzleBuilderPage() {
         ...prev,
         html: {
           type: 'success',
-          title: 'Struktur HTML Valid!',
-          message: 'Kerangka beranda sudah tampil di kotak atas. Lanjut ke tab CSS untuk memberi warna!',
+          title: 'Struktur HTML Valid',
+          message: 'Kerangka beranda sudah tampil di kotak atas. Lanjut ke tab 2. CSS untuk mengatur gaya.',
         },
       }));
       return;
@@ -228,7 +226,7 @@ export default function CodingPuzzleBuilderPage() {
           css: {
             type: 'error',
             title: 'Kerangka HTML Belum Terpasang',
-            message: 'Selesaikan susunan di tab HTML terlebih dahulu agar CSS memiliki elemen yang bisa diatur gayanya.',
+            message: 'Selesaikan susunan di tab 1. HTML terlebih dahulu agar CSS memiliki elemen yang diatur.',
           },
         }));
         return;
@@ -292,8 +290,8 @@ export default function CodingPuzzleBuilderPage() {
         ...prev,
         css: {
           type: 'success',
-          title: 'Gaya CSS Valid!',
-          message: 'Tampilan beranda berubah menjadi tema Bina Nusa! Lanjut ke tab JS untuk mengaktifkan tombol.',
+          title: 'Gaya CSS Valid',
+          message: 'Tampilan beranda berubah menjadi tema Bina Nusa. Lanjut ke tab 3. JS untuk mengaktifkan tombol.',
         },
       }));
       return;
@@ -306,7 +304,7 @@ export default function CodingPuzzleBuilderPage() {
           js: {
             type: 'error',
             title: 'Elemen Tombol HTML Belum Ada',
-            message: 'Susun dan jalankan tab HTML dulu supaya tombol dengan id="btn" tersedia di halaman.',
+            message: 'Susun dan jalankan tab 1. HTML dulu supaya tombol dengan id="btn" tersedia di halaman.',
           },
         }));
         return;
@@ -350,8 +348,8 @@ export default function CodingPuzzleBuilderPage() {
         ...prev,
         js: {
           type: 'success',
-          title: 'Logika JavaScript Aktif!',
-          message: 'Sekarang coba klik tombol hijau "Sapa Nusantara" di kotak hasil tampilan atas!',
+          title: 'Logika JavaScript Aktif',
+          message: 'Sekarang coba klik tombol hijau "Sapa Nusantara" di kotak hasil tampilan atas.',
         },
       }));
     }
@@ -359,12 +357,18 @@ export default function CodingPuzzleBuilderPage() {
 
   const handlePreviewButtonClick = () => {
     if (!appliedState.jsReady) {
-      setPreviewToast('Tombol belum memiliki aksi JavaScript. Susun & jalankan tab JS terlebih dahulu!');
-      setTimeout(() => setPreviewToast(null), 3000);
+      setPreviewAlert({
+        title: 'Informasi Halaman',
+        text: 'Tombol belum memiliki aksi JavaScript. Susun dan jalankan tab 3. JS terlebih dahulu.',
+      });
       return;
     }
 
-    setPreviewToast('Halo Pelajar Nusantara! Selamat belajar pemrograman web.');
+    setPreviewAlert({
+      title: 'Pesan dari Halaman Beranda',
+      text: 'Halo Pelajar Nusantara! Selamat belajar pemrograman web.',
+    });
+
     if (!isCompleted) {
       completeRoomActivity('teknologi', 'monitor-python', 30);
       setIsCompleted(true);
@@ -375,12 +379,12 @@ export default function CodingPuzzleBuilderPage() {
 
   return (
     <div className="min-h-dvh w-full bg-[#F4F7FC] text-[#0B1741] flex flex-col">
-      {/* Bilah Atas Ringkas */}
+      {/* Bilah Atas Solid */}
       <header className="sticky top-0 z-30 bg-[#081236] text-white px-3 sm:px-6 h-13 flex items-center justify-between border-b border-[#162766] shrink-0">
         <button
           type="button"
           onClick={() => router.push('/ruang/teknologi')}
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-200 hover:text-white transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-200 hover:text-white transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Kembali ke Lab</span>
@@ -392,43 +396,43 @@ export default function CodingPuzzleBuilderPage() {
         </div>
 
         <span
-          className={`px-2.5 py-1 rounded-full text-[10px] sm:text-xs font-extrabold ${
+          className={`px-2.5 py-1 rounded-md text-[10px] sm:text-xs font-extrabold ${
             isCompleted
               ? 'bg-[#1DB954] text-white'
-              : 'bg-[#11225E] text-sky-200 border border-[#223C94]'
+              : 'bg-[#11225E] text-slate-200 border border-[#223C94]'
           }`}
         >
-          {isCompleted ? 'Selesai +30 XP' : 'Misi: Beranda'}
+          {isCompleted ? 'Selesai (+30 XP)' : 'Misi: Beranda'}
         </span>
       </header>
 
       <main className="flex-1 w-full max-w-4xl mx-auto p-3 sm:p-5 flex flex-col gap-3.5 sm:gap-4">
         {/* BAGIAN ATAS: KOTAK HASIL TAMPILAN (LIVE PREVIEW) */}
-        <section className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden shrink-0">
+        <section className="rounded-xl bg-white border border-slate-300 shadow-xs overflow-hidden shrink-0">
           {/* Bar Browser Mini */}
           <div className="bg-slate-100 px-3 py-2 border-b border-slate-200 flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-rose-400" />
-              <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
+              <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
+              <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
             </div>
-            <div className="flex-1 max-w-xs mx-auto px-2.5 py-0.5 rounded-md bg-white border border-slate-200 text-[10px] sm:text-[11px] text-slate-500 flex items-center justify-center gap-1 truncate">
+            <div className="flex-1 max-w-xs mx-auto px-2.5 py-0.5 rounded bg-white border border-slate-300 text-[10px] sm:text-[11px] text-slate-600 flex items-center justify-center gap-1 truncate">
               <Globe className="w-3 h-3 text-[#1554B8] shrink-0" />
               <span className="truncate">Hasil Tampilan Langsung</span>
             </div>
-            <span className="text-[10px] font-bold text-slate-400 hidden sm:inline">
+            <span className="text-[10px] font-bold text-slate-500 hidden sm:inline">
               Live Preview
             </span>
           </div>
 
           {/* Kanvas Render Hasil Kodingan */}
-          <div className="relative min-h-36 sm:min-h-44 p-4 sm:p-6 flex items-center justify-center bg-slate-50/60">
+          <div className="relative min-h-36 sm:min-h-44 p-4 sm:p-6 flex items-center justify-center bg-slate-100">
             {!appliedState.htmlReady ? (
               <div className="text-center max-w-xs space-y-1">
-                <p className="text-xs sm:text-sm font-bold text-slate-500">
+                <p className="text-xs sm:text-sm font-bold text-slate-600">
                   Layar Halaman Masih Kosong
                 </p>
-                <p className="text-[11px] text-slate-400 leading-relaxed">
+                <p className="text-[11px] text-slate-500 leading-relaxed">
                   Susun kepingan puzzle pada tab <strong>HTML</strong>, <strong>CSS</strong>, dan{' '}
                   <strong>JS</strong> di bawah, lalu tekan <strong>Jalankan</strong>.
                 </p>
@@ -437,7 +441,7 @@ export default function CodingPuzzleBuilderPage() {
               <div
                 className={`w-full max-w-md rounded-xl p-5 sm:p-6 transition-all duration-300 ${
                   appliedState.cssReady
-                    ? 'bg-[#0B1741] text-white text-center shadow-lg border border-[#223C94]'
+                    ? 'bg-[#0B1741] text-white text-center shadow-md border border-[#223C94]'
                     : 'bg-white text-slate-900 text-left border border-slate-300 font-serif'
                 }`}
               >
@@ -453,7 +457,7 @@ export default function CodingPuzzleBuilderPage() {
                 <p
                   className={
                     appliedState.cssReady
-                      ? 'mt-1 text-xs sm:text-sm text-sky-200'
+                      ? 'mt-1 text-xs sm:text-sm text-slate-200'
                       : 'mt-1 text-xs text-slate-700'
                   }
                 >
@@ -464,7 +468,7 @@ export default function CodingPuzzleBuilderPage() {
                   onClick={handlePreviewButtonClick}
                   className={
                     appliedState.cssReady
-                      ? 'mt-4 px-5 py-2 rounded-full bg-[#1DB954] hover:bg-[#189e47] active:scale-95 text-white text-xs font-extrabold shadow-md transition-all cursor-pointer'
+                      ? 'mt-4 px-5 py-2 rounded-lg bg-[#1DB954] hover:bg-[#189e47] active:scale-95 text-white text-xs font-extrabold shadow-xs transition-all cursor-pointer'
                       : 'mt-3 px-2.5 py-1 bg-slate-200 border border-slate-400 text-black text-xs cursor-pointer'
                   }
                 >
@@ -473,29 +477,34 @@ export default function CodingPuzzleBuilderPage() {
               </div>
             )}
 
-            {/* Pop-up Alert Hasil Eksekusi JavaScript */}
-            {previewToast && (
-              <div className="absolute inset-x-3 bottom-3 sm:inset-x-auto sm:max-w-sm mx-auto rounded-xl bg-[#081236] text-white px-3.5 py-2.5 shadow-xl border border-emerald-400/50 flex items-center justify-between gap-2 text-xs">
-                <span className="flex items-center gap-1.5 font-semibold">
-                  <Sparkles className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span>{previewToast}</span>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setPreviewToast(null)}
-                  className="text-[10px] font-bold text-sky-300 shrink-0"
-                >
-                  OK
-                </button>
+            {/* Dialog Alert Solid Hasil Eksekusi JavaScript */}
+            {previewAlert && (
+              <div className="absolute inset-0 z-20 bg-slate-900/50 flex items-center justify-center p-3">
+                <div className="w-full max-w-xs rounded-xl bg-white border border-slate-300 shadow-lg p-4 text-left space-y-2.5">
+                  <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#0B1741]">
+                    <Terminal className="w-3.5 h-3.5 text-[#1554B8]" />
+                    <span>{previewAlert.title}</span>
+                  </div>
+                  <p className="text-xs text-slate-700 leading-relaxed">{previewAlert.text}</p>
+                  <div className="flex justify-end pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setPreviewAlert(null)}
+                      className="px-4 py-1.5 rounded-lg bg-[#081236] hover:bg-[#1554B8] text-white text-xs font-bold cursor-pointer"
+                    >
+                      OK
+                    </button>
+                  </div>
+                </div>
               </div>
             )}
           </div>
         </section>
 
-        {/* BAGIAN BAWAH: TAB PEMILIH BAHASA & AREA PUZZLE RESPONSIF MOBILE */}
-        <section className="flex-1 rounded-2xl bg-white border border-slate-200 shadow-sm p-3 sm:p-5 flex flex-col gap-3">
-          {/* Tombol Tab HTML / CSS / JS Sejajar Rapi Anti-Tumpuk di HP */}
-          <div className="grid grid-cols-3 gap-1.5 sm:gap-2 p-1 rounded-xl bg-slate-100">
+        {/* BAGIAN BAWAH: TAB PEMILIH BAHASA & AREA PUZZLE */}
+        <section className="flex-1 rounded-xl bg-white border border-slate-300 shadow-xs p-3 sm:p-5 flex flex-col gap-3">
+          {/* Tombol Tab HTML / CSS / JS */}
+          <div className="grid grid-cols-3 gap-1.5 sm:gap-2 p-1 rounded-lg bg-slate-200">
             {(
               [
                 { key: 'html', label: '1. HTML', done: appliedState.htmlReady },
@@ -509,10 +518,10 @@ export default function CodingPuzzleBuilderPage() {
                   key={tab.key}
                   type="button"
                   onClick={() => setActiveTab(tab.key)}
-                  className={`py-2 px-2 rounded-lg text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 transition-all ${
+                  className={`py-2 px-2 rounded-md text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 transition-all ${
                     isActive
                       ? 'bg-[#081236] text-white shadow-xs'
-                      : 'text-slate-600 hover:text-[#0B1741]'
+                      : 'text-slate-700 hover:text-[#0B1741]'
                   }`}
                 >
                   <span>{tab.label}</span>
@@ -532,17 +541,17 @@ export default function CodingPuzzleBuilderPage() {
             <button
               type="button"
               onClick={() => handleResetTab(activeTab)}
-              className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-500 hover:text-rose-600 shrink-0"
+              className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-600 hover:text-rose-600 shrink-0"
             >
               <RotateCcw className="w-3 h-3" />
               <span>Reset</span>
             </button>
           </div>
 
-          {/* Papan Susunan Puzzle (Tempat Kepingan Ditempel) */}
-          <div className="min-h-32 rounded-xl bg-[#0B1741] p-3 sm:p-4 border-2 border-dashed border-[#223C94] flex flex-col gap-2">
+          {/* Papan Susunan Puzzle */}
+          <div className="min-h-32 rounded-lg bg-[#0B1741] p-3 sm:p-4 border border-[#223C94] flex flex-col gap-2">
             {assembled[activeTab].length === 0 ? (
-              <div className="my-auto text-center py-4 text-xs text-sky-200/70">
+              <div className="my-auto text-center py-4 text-xs text-slate-300">
                 Ketuk potongan kode di bawah untuk menyusun puzzle {activeTab.toUpperCase()} di sini
               </div>
             ) : (
@@ -555,45 +564,52 @@ export default function CodingPuzzleBuilderPage() {
                   onDrop={() => handleDropReorder(idx)}
                   onClick={() => handleRemovePiece(piece)}
                   title="Ketuk untuk melepas atau seret untuk menukar urutan"
-                  className="group relative flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[#1554B8] hover:bg-[#1963d6] text-white font-mono text-[11px] sm:text-xs shadow-sm border border-sky-300/30 cursor-pointer select-none transition-transform active:scale-[0.99]"
+                  className="group relative flex items-center justify-between gap-2 px-3 py-2 rounded-md bg-[#1554B8] hover:bg-[#1963d6] text-white font-mono text-[11px] sm:text-xs border border-[#2d6ed6] cursor-pointer select-none transition-transform active:scale-[0.99]"
                 >
-                  {/* Lekukan Puzzle Kiri */}
                   <span className="flex items-center gap-2 min-w-0">
-                    <span className="w-5 h-5 rounded bg-[#081236]/50 text-[10px] font-sans font-extrabold flex items-center justify-center text-sky-200 shrink-0">
+                    <span className="w-5 h-5 rounded bg-[#081236] text-[10px] font-sans font-extrabold flex items-center justify-center text-slate-200 shrink-0">
                       {idx + 1}
                     </span>
                     <code className="break-all leading-snug">{piece.code}</code>
                   </span>
-                  <Trash2 className="w-3.5 h-3.5 text-sky-200/70 group-hover:text-rose-300 shrink-0" />
+                  <Trash2 className="w-3.5 h-3.5 text-slate-200 group-hover:text-rose-300 shrink-0" />
                 </div>
               ))
             )}
           </div>
 
-          {/* Notifikasi Validasi Kaidah Sintaks */}
+          {/* Kartu Validasi Kaidah Sintaks (Solid Putih + Aksen Garis Kiri Tegas) */}
           {currentFeedback && (
             <div
-              className={`rounded-xl p-3 border text-xs flex items-start gap-2.5 ${
+              className={`rounded-lg p-3.5 bg-white border border-slate-300 border-l-4 text-xs flex items-start gap-2.5 shadow-2xs ${
                 currentFeedback.type === 'error'
-                  ? 'bg-rose-50 border-rose-200 text-rose-900'
-                  : 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                  ? 'border-l-rose-600 text-slate-900'
+                  : 'border-l-[#1DB954] text-slate-900'
               }`}
             >
               {currentFeedback.type === 'error' ? (
-                <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
               ) : (
                 <CheckCircle2 className="w-4 h-4 text-[#1DB954] shrink-0 mt-0.5" />
               )}
               <div>
-                <p className="font-extrabold">{currentFeedback.title}</p>
-                <p className="mt-0.5 text-[11px] leading-relaxed">{currentFeedback.message}</p>
+                <p
+                  className={`font-extrabold ${
+                    currentFeedback.type === 'error' ? 'text-rose-700' : 'text-[#0B1741]'
+                  }`}
+                >
+                  {currentFeedback.title}
+                </p>
+                <p className="mt-0.5 text-[11px] text-slate-600 leading-relaxed">
+                  {currentFeedback.message}
+                </p>
               </div>
             </div>
           )}
 
-          {/* Bank Kepingan Puzzle (Potongan Acak Siap Ketuk) */}
+          {/* Bank Kepingan Puzzle (Solid Slate/Putih Tegas) */}
           <div className="space-y-1.5">
-            <p className="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">
+            <p className="text-[11px] font-extrabold text-slate-600 uppercase tracking-wider">
               Bank Potongan Kode ({bank[activeTab].length} tersisa):
             </p>
             <div className="flex flex-wrap gap-2">
@@ -602,7 +618,7 @@ export default function CodingPuzzleBuilderPage() {
                   key={piece.id}
                   type="button"
                   onClick={() => handleSelectPiece(piece)}
-                  className="px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 active:scale-95 text-[#0B1741] border-2 border-sky-200 hover:border-[#1554B8] font-mono text-[11px] sm:text-xs font-semibold text-left break-all shadow-2xs transition-all cursor-pointer"
+                  className="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 active:scale-95 text-[#0B1741] border border-slate-300 hover:border-[#0B1741] font-mono text-[11px] sm:text-xs font-semibold text-left break-all transition-all cursor-pointer"
                 >
                   + {piece.code}
                 </button>
@@ -615,7 +631,7 @@ export default function CodingPuzzleBuilderPage() {
             <button
               type="button"
               onClick={validateCurrentTab}
-              className="w-full sm:w-auto sm:ml-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#1DB954] hover:bg-[#189e47] text-white text-xs sm:text-sm font-extrabold shadow-md transition-colors cursor-pointer"
+              className="w-full sm:w-auto sm:ml-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#1DB954] hover:bg-[#189e47] text-white text-xs sm:text-sm font-extrabold shadow-xs transition-colors cursor-pointer"
             >
               <Play className="w-4 h-4 fill-current" />
               <span>Jalankan & Cek {activeTab.toUpperCase()}</span>
