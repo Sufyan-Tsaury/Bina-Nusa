@@ -34,7 +34,7 @@ export default function Navbar({ onOpenProfile }: NavbarProps) {
 
   return (
     <header className="sticky top-0 z-40 bg-[#081236] border-b border-[#162766] text-white">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-18 flex items-center justify-between">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-15 flex items-center justify-between">
         <Link
           href="/#beranda"
           onClick={(e) => handleNavClick(e, 'beranda')}
@@ -43,7 +43,7 @@ export default function Navbar({ onOpenProfile }: NavbarProps) {
           <img
             src="/logo-bina-nusa.webp"
             alt="Bina Nusa"
-            className="h-12 sm:h-14 w-auto object-contain transition-transform duration-200 group-hover:scale-105"
+            className="h-9 sm:h-10 w-auto object-contain transition-transform duration-200 group-hover:scale-105"
           />
         </Link>
 
@@ -67,7 +67,7 @@ export default function Navbar({ onOpenProfile }: NavbarProps) {
               onClick={onOpenProfile}
               aria-label="Profil & Sertifikat"
               title="Profil & Sertifikat"
-              className="w-10 h-10 rounded-full bg-[#1DB954] hover:bg-[#189e47] text-white flex items-center justify-center shadow-[0_4px_12px_rgba(29,185,84,0.35)] transition-all cursor-pointer"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#1DB954] hover:bg-[#189e47] text-white flex items-center justify-center shadow-[0_4px_12px_rgba(29,185,84,0.35)] transition-all cursor-pointer"
             >
               <User className="w-4 h-4 stroke-[2.4]" />
             </button>
@@ -80,7 +80,7 @@ export default function Navbar({ onOpenProfile }: NavbarProps) {
               type="button"
               onClick={onOpenProfile}
               aria-label="Profil & Sertifikat"
-              className="w-9 h-9 rounded-full bg-[#1DB954] text-white flex items-center justify-center"
+              className="w-8 h-8 rounded-full bg-[#1DB954] text-white flex items-center justify-center"
             >
               <User className="w-4 h-4 stroke-[2.4]" />
             </button>
@@ -89,7 +89,7 @@ export default function Navbar({ onOpenProfile }: NavbarProps) {
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label="Menu Navigasi"
-            className="p-2 rounded-lg text-slate-200 hover:bg-[#11225E]"
+            className="p-1.5 rounded-lg text-slate-200 hover:bg-[#11225E]"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -97,13 +97,13 @@ export default function Navbar({ onOpenProfile }: NavbarProps) {
       </div>
 
       {mobileMenuOpen && (
-        <div className="md:hidden bg-[#081236] border-t border-[#162766] px-4 py-4 space-y-3">
+        <div className="md:hidden bg-[#081236] border-t border-[#162766] px-4 py-3 space-y-2.5">
           {NAV_ITEMS.map((item) => (
             <Link
               key={item.id}
               href={`/#${item.id}`}
               onClick={(e) => handleNavClick(e, item.id)}
-              className="block text-xs font-semibold text-slate-200 py-1.5"
+              className="block text-xs font-semibold text-slate-200 py-1"
             >
               {item.label}
             </Link>
