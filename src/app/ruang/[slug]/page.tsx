@@ -102,7 +102,7 @@ const ROOM_CONFIGS: Record<Exclude<RoomSlug, 'literasi-nusantara'>, ResponsiveRo
     },
   },
   sains: {
-            desktop: {
+    desktop: {
       stage: { x: 0, y: 0, scale: 1.32 },
       spots: [
         {
@@ -572,7 +572,7 @@ function RoomCanvasContent() {
         </div>
       )}
 
-      {/* Kanvas Ruangan 3D Layar Penuh Putih Bersih */}
+      {/* Kanvas Ruangan 3D Persegi Presisi 1:1 (Konsisten di Chrome, Edge, & Mobile) */}
       <main className="relative w-full h-dvh flex items-center justify-center bg-white select-none overflow-hidden">
         <div
           ref={stageRef}
@@ -591,7 +591,7 @@ function RoomCanvasContent() {
           style={{
             transform: `translate(${activeStage.x}%, ${activeStage.y}%) scale(${activeStage.scale})`,
           }}
-          className={`relative w-full max-w-6xl aspect-square max-h-dvh flex items-center justify-center ${
+          className={`relative w-[min(100vw,100dvh)] h-[min(100vw,100dvh)] shrink-0 flex items-center justify-center ${
             isEditMode && selectedTarget === '__stage__'
               ? 'cursor-grab active:cursor-grabbing ring-2 ring-dashed ring-amber-400'
               : ''
