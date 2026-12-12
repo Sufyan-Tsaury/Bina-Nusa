@@ -102,7 +102,7 @@ const ROOM_CONFIGS: Record<Exclude<RoomSlug, 'literasi-nusantara'>, ResponsiveRo
     },
   },
   sains: {
-    desktop: {
+        desktop: {
       stage: { x: 0, y: 0, scale: 1.32 },
       spots: [
         {
