@@ -6,36 +6,36 @@ import { LEARNING_ROOMS } from '@/data/roomsData';
 
 export default function RoomMenuGrid() {
   return (
-    <section
-      id="ruang-belajar"
-      className="py-10 sm:py-14 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto"
-    >
-      <div className="mb-6">
-        <h2 className="text-xl sm:text-2xl font-extrabold text-[#081236] tracking-tight">
-          Ruang Belajar &amp; Eksplorasi Visual
-        </h2>
-      </div>
+    <section id="jalur-belajar" className="py-14 sm:py-20 bg-[#EEF3F9]">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="mb-6">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0B1741] tracking-tight">
+            Ruang Belajar &amp; Eksplorasi Visual
+          </h2>
+        </div>
 
-      <div className="rounded-3xl bg-white border border-slate-200/80 shadow-xs p-6 sm:p-10">
-        <div className="flex items-center justify-between gap-6 sm:gap-8 overflow-x-auto pb-1">
-          {LEARNING_ROOMS.map((room) => (
-            <Link
-              key={room.slug}
-              href={`/ruang/${room.slug}`}
-              className="group flex flex-col items-center text-center min-w-[110px] sm:min-w-[130px] shrink-0 focus:outline-none"
-            >
-              <div className="w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center transition-transform duration-200 group-hover:-translate-y-1.5">
-                <img
-                  src={room.iconSrc}
-                  alt={room.title}
-                  className="w-full h-full object-contain"
-                />
-              </div>
-              <span className="mt-3 text-xs sm:text-sm font-extrabold text-[#081236] group-hover:text-[#1554B8] transition-colors">
-                {room.title}
-              </span>
-            </Link>
-          ))}
+        <div className="bg-white rounded-3xl border border-slate-200/80 shadow-[0_8px_30px_rgba(11,23,65,0.06)] p-6 sm:p-10">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6 sm:gap-8">
+            {LEARNING_ROOMS.map((room) => (
+              <Link
+                key={room.slug}
+                href={`/ruang/${room.slug}`}
+                className="group flex flex-col items-center justify-center text-center py-2 transition-transform duration-200 hover:-translate-y-1"
+              >
+                <div className="w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center">
+                  <img
+                    src={room.menuIconSrc}
+                    alt={room.shortTitle}
+                    className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-200"
+                  />
+                </div>
+
+                <h3 className="mt-3 font-bold text-sm text-[#0B1741] group-hover:text-[#1554B8] transition-colors leading-snug">
+                  {room.shortTitle}
+                </h3>
+              </Link>
+            ))}
+          </div>
         </div>
       </div>
     </section>
