@@ -1,10 +1,9 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Award, User, Menu, X } from 'lucide-react';
-import { getProgress, BinaNusaProgress } from '@/lib/storage';
+import { User, Menu, X } from 'lucide-react';
 
 interface NavbarProps {
   onOpenProfile?: () => void;
@@ -18,16 +17,8 @@ const NAV_ITEMS = [
 ];
 
 export default function Navbar({ onOpenProfile }: NavbarProps) {
-  const [progress, setProgress] = useState<BinaNusaProgress | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
-
-  useEffect(() => {
-    const sync = () => setProgress(getProgress());
-    sync();
-    window.addEventListener('bina-nusa-storage', sync);
-    return () => window.removeEventListener('bina-nusa-storage', sync);
-  }, []);
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, targetId: string) => {
     setMobileMenuOpen(false);
@@ -43,7 +34,7 @@ export default function Navbar({ onOpenProfile }: NavbarProps) {
 
   return (
     <header className="sticky top-0 z-40 bg-[#081236] border-b border-[#162766] text-white">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-18 flex items-center justify-between">
         <Link
           href="/#beranda"
           onClick={(e) => handleNavClick(e, 'beranda')}
@@ -52,7 +43,7 @@ export default function Navbar({ onOpenProfile }: NavbarProps) {
           <img
             src="/logo-bina-nusa.webp"
             alt="Bina Nusa"
-            className="h-10 sm:h-11 w-auto object-contain transition-transform duration-200 group-hover:scale-105"
+            className="h-12 sm:h-14 w-auto object-contain transition-transform duration-200 group-hover:scale-105"
           />
         </Link>
 
@@ -69,29 +60,14 @@ export default function Navbar({ onOpenProfile }: NavbarProps) {
           ))}
         </nav>
 
-        <div className="hidden md:flex items-center space-x-3">
-          {progress && (
-            <button
-              type="button"
-              onClick={onOpenProfile}
-              className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-[#11225E] hover:bg-[#162B75] border border-[#223C94] text-xs font-bold text-white transition-colors"
-            >
-              <span className="text-amber-300">{progress.xp} XP</span>
-              <span className="text-slate-500">•</span>
-              <span className="inline-flex items-center gap-1 text-emerald-300">
-                <Award className="w-3.5 h-3.5" />
-                <span>{progress.unlockedBadges.length}</span>
-              </span>
-            </button>
-          )}
-
+        <div className="hidden md:flex items-center">
           {onOpenProfile && (
             <button
               type="button"
               onClick={onOpenProfile}
               aria-label="Profil & Sertifikat"
               title="Profil & Sertifikat"
-              className="w-10 h-10 rounded-full bg-[#1DB954] hover:bg-[#189e47] text-white flex items-center justify-center shadow-[0_4px_12px_rgba(29,185,84,0.35)] transition-all"
+              className="w-10 h-10 rounded-full bg-[#1DB954] hover:bg-[#189e47] text-white flex items-center justify-center shadow-[0_4px_12px_rgba(29,185,84,0.35)] transition-all cursor-pointer"
             >
               <User className="w-4 h-4 stroke-[2.4]" />
             </button>
@@ -99,11 +75,6 @@ export default function Navbar({ onOpenProfile }: NavbarProps) {
         </div>
 
         <div className="flex md:hidden items-center space-x-2">
-          {progress && (
-            <span className="px-3 py-1 rounded-full bg-[#11225E] border border-[#223C94] text-[11px] font-bold text-amber-300">
-              {progress.xp} XP
-            </span>
-          )}
           {onOpenProfile && (
             <button
               type="button"
