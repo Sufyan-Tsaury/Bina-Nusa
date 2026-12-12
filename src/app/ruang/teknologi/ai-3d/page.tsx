@@ -15,6 +15,7 @@ import {
   ScanLine,
 } from 'lucide-react';
 import { completeRoomActivity, getProgress } from '@/lib/storage';
+import FloatingBookButton from '@/components/FloatingBookButton';
 
 type StudioTab = 'train' | 'params' | 'print';
 type SampleLabel = 'normal' | 'defect';
@@ -669,6 +670,12 @@ export default function Ai3dStudioPage() {
           )}
         </section>
       </main>
+
+      <FloatingBookButton
+        initialChapterId="tek-ai-3d"
+        label="Panduan AI & Koordinat 3D"
+        roomSlug="teknologi"
+      />
     </div>
   );
 }

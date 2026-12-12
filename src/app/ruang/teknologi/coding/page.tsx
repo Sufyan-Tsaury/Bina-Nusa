@@ -14,6 +14,7 @@ import {
   Terminal,
 } from 'lucide-react';
 import { completeRoomActivity, getProgress } from '@/lib/storage';
+import FloatingBookButton from '@/components/FloatingBookButton';
 
 type LangTab = 'html' | 'css' | 'js';
 
@@ -627,6 +628,12 @@ export default function CodingPuzzleBuilderPage() {
           </div>
         </section>
       </main>
+
+      <FloatingBookButton
+        initialChapterId="tek-html-dasar"
+        label="Panduan HTML, CSS & JS"
+        roomSlug="teknologi"
+      />
     </div>
   );
 }

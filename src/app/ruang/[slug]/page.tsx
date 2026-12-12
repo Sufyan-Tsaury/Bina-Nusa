@@ -30,6 +30,7 @@ import {
   BinaNusaProgress,
 } from '@/lib/storage';
 import RoomSimulatorPanel from '@/components/RoomSimulatorPanel';
+import FloatingBookButton from '@/components/FloatingBookButton';
 
 interface HotspotPosition {
   id: string;
@@ -874,6 +875,10 @@ function RoomCanvasContent() {
             </div>
           </div>
         </div>
+      )}
+
+      {!isEditMode && (
+        <FloatingBookButton label="Pustaka Materi Ruang" roomSlug={slug} />
       )}
     </div>
   );
