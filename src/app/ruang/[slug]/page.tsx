@@ -58,7 +58,7 @@ interface ResponsiveRoomConfig {
 
 const ROOM_CONFIGS: Record<Exclude<RoomSlug, 'literasi-nusantara'>, ResponsiveRoomConfig> = {
   teknologi: {
-        desktop: {
+    desktop: {
       stage: { x: -1.8, y: 11.3, scale: 1.54 },
       spots: [
         {
@@ -102,7 +102,7 @@ const ROOM_CONFIGS: Record<Exclude<RoomSlug, 'literasi-nusantara'>, ResponsiveRo
     },
   },
   sains: {
-        desktop: {
+    desktop: {
       stage: { x: 0, y: 0, scale: 1.32 },
       spots: [
         {
@@ -273,12 +273,12 @@ function RoomCanvasContent() {
 
   if (!room) {
     return (
-      <div className="min-h-dvh bg-white flex flex-col items-center justify-center p-4 text-center text-[#0B1741]">
+      <div className="min-h-dvh bg-[#081236] flex flex-col items-center justify-center p-4 text-center text-white">
         <p className="text-lg font-extrabold">Ruang belajar tidak ditemukan</p>
         <Link
           href="/"
           replace
-          className="mt-4 px-5 py-2.5 rounded-lg bg-[#1DB954] text-white text-xs font-bold"
+          className="mt-4 px-5 py-2.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-colors"
         >
           Kembali ke Beranda
         </Link>
@@ -391,14 +391,14 @@ function RoomCanvasContent() {
         setDraggingTarget(null);
         dragStartRef.current = null;
       }}
-      className="min-h-dvh w-full bg-white flex items-center justify-center overflow-hidden touch-none"
+      className="min-h-dvh w-full bg-[#081236] flex items-center justify-center overflow-hidden touch-none"
     >
-      {/* Tombol Kembali Langsung ke Beranda */}
+      {/* Tombol Kembali Merah Solid */}
       {!isEditMode && (
         <Link
           href="/"
           replace
-          className="fixed top-3 left-3 z-30 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#081236] hover:bg-[#1554B8] text-white text-xs font-extrabold border border-[#223C94] shadow-sm transition-colors"
+          className="fixed top-3 left-3 z-30 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold border border-rose-400/50 shadow-md transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Beranda</span>
@@ -407,7 +407,7 @@ function RoomCanvasContent() {
 
       {/* Panel Kontrol Editor Responsif Solid */}
       {isEditMode && room.slug !== 'literasi-nusantara' && (
-        <div className="fixed bottom-2 inset-x-2 md:bottom-auto md:top-3 md:left-3 md:inset-x-auto z-50 md:w-84 rounded-xl bg-[#081236] text-white p-3.5 shadow-xl border border-[#223C94] space-y-2.5 text-xs">
+        <div className="fixed bottom-2 inset-x-2 md:bottom-auto md:top-3 md:left-3 md:inset-x-auto z-50 md:w-84 rounded-xl bg-[#0B1741] text-white p-3.5 shadow-xl border border-[#223C94] space-y-2.5 text-xs">
           <div className="flex items-center justify-between">
             <span className="font-extrabold text-amber-300 flex items-center gap-1.5">
               <Move className="w-3.5 h-3.5" />
@@ -572,8 +572,8 @@ function RoomCanvasContent() {
         </div>
       )}
 
-      {/* Kanvas Ruangan 3D Persegi Presisi 1:1 (Konsisten di Chrome, Edge, & Mobile) */}
-      <main className="relative w-full h-dvh flex items-center justify-center bg-white select-none overflow-hidden">
+      {/* Kanvas Ruangan 3D Biru Tua Bina Nusa */}
+      <main className="relative w-full h-dvh flex items-center justify-center bg-[#081236] select-none overflow-hidden">
         <div
           ref={stageRef}
           onPointerDown={(e) => {
@@ -602,7 +602,7 @@ function RoomCanvasContent() {
             alt={room.title}
             draggable={false}
             className={`w-full h-full object-contain transition-all duration-300 ${
-              hasCustomObjects ? 'brightness-[0.76] contrast-[1.06]' : ''
+              hasCustomObjects ? 'brightness-[0.82] contrast-[1.06]' : ''
             }`}
           />
 
@@ -691,7 +691,7 @@ function RoomCanvasContent() {
                     </span>
                   </span>
 
-                  <span className="mt-1 px-2.5 py-1 rounded-md bg-[#081236] text-white text-[10px] sm:text-[11px] font-bold whitespace-nowrap shadow-md border border-[#223C94] group-hover:bg-[#1554B8] transition-colors">
+                  <span className="mt-1 px-2.5 py-1 rounded-md bg-[#0B1741] text-white text-[10px] sm:text-[11px] font-bold whitespace-nowrap shadow-md border border-[#223C94] group-hover:bg-[#1554B8] transition-colors">
                     {spot.label}
                   </span>
                 </button>
@@ -736,7 +736,7 @@ function RoomCanvasContent() {
                       <MapPin className="w-3.5 h-3.5" />
                     </span>
                   </span>
-                  <span className="mt-0.5 px-2 py-0.5 rounded bg-[#081236] text-white text-[9px] sm:text-[10px] font-bold whitespace-nowrap shadow">
+                  <span className="mt-0.5 px-2 py-0.5 rounded bg-[#0B1741] text-white text-[9px] sm:text-[10px] font-bold whitespace-nowrap shadow">
                     {spot.label}
                   </span>
                 </button>
@@ -752,7 +752,7 @@ function RoomCanvasContent() {
               type="button"
               onClick={() => setActiveComponentId(null)}
               aria-label="Tutup Simulasi"
-              className="absolute -top-3 -right-3 z-10 w-9 h-9 rounded-full bg-[#081236] hover:bg-rose-600 text-white border border-slate-300 flex items-center justify-center shadow-lg transition-colors"
+              className="absolute -top-3 -right-3 z-10 w-9 h-9 rounded-full bg-rose-600 hover:bg-rose-700 text-white border border-rose-400/50 flex items-center justify-center shadow-lg transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
@@ -860,7 +860,7 @@ function RoomCanvasContent() {
 
 export default function FullScreenInteractiveRoomPage() {
   return (
-    <Suspense fallback={<div className="min-h-dvh w-full bg-white" />}>
+    <Suspense fallback={<div className="min-h-dvh w-full bg-[#081236]" />}>
       <RoomCanvasContent />
     </Suspense>
   );
