@@ -102,24 +102,24 @@ const ROOM_CONFIGS: Record<Exclude<RoomSlug, 'literasi-nusantara'>, ResponsiveRo
     },
   },
   sains: {
-        desktop: {
+            desktop: {
       stage: { x: 0, y: 0, scale: 1.32 },
       spots: [
         {
           id: 'mikroskop-sel',
-          top: '50.2%',
-          left: '41.9%',
+          top: '50%',
+          left: '43.4%',
           label: 'Mikroskop Biologi Sel',
           imageSrc: '/images/ruang/sains/mikroskop.webp',
           widthPercent: 10,
         },
         {
           id: 'papan-atom',
-          top: '38.5%',
-          left: '65.2%',
+          top: '39.9%',
+          left: '65.5%',
           label: 'Lab Listrik Hukum Ohm',
           imageSrc: '/images/ruang/sains/listrik.webp',
-          widthPercent: 30,
+          widthPercent: 23,
         },
       ],
     },
