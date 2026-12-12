@@ -105,15 +105,43 @@ const ROOM_CONFIGS: Record<Exclude<RoomSlug, 'literasi-nusantara'>, ResponsiveRo
     desktop: {
       stage: { x: 0, y: 0, scale: 1.15 },
       spots: [
-        { id: 'mikroskop-sel', top: '47%', left: '41%', label: 'Mikroskop Biologi Sel', widthPercent: 10 },
-        { id: 'papan-atom', top: '34%', left: '68%', label: 'Papan Struktur Atom', widthPercent: 12 },
+        {
+          id: 'mikroskop-sel',
+          top: '47%',
+          left: '41%',
+          label: 'Mikroskop Biologi Sel',
+          imageSrc: '/images/ruang/sains/mikroskop.webp',
+          widthPercent: 10,
+        },
+        {
+          id: 'papan-atom',
+          top: '34%',
+          left: '68%',
+          label: 'Lab Listrik Hukum Ohm',
+          imageSrc: '/images/ruang/sains/listrik.webp',
+          widthPercent: 18,
+        },
       ],
     },
     mobile: {
       stage: { x: 0, y: 0, scale: 1.2 },
       spots: [
-        { id: 'mikroskop-sel', top: '47%', left: '41%', label: 'Mikroskop Biologi Sel', widthPercent: 11 },
-        { id: 'papan-atom', top: '34%', left: '68%', label: 'Papan Struktur Atom', widthPercent: 13 },
+        {
+          id: 'mikroskop-sel',
+          top: '47%',
+          left: '41%',
+          label: 'Mikroskop Biologi Sel',
+          imageSrc: '/images/ruang/sains/mikroskop.webp',
+          widthPercent: 11,
+        },
+        {
+          id: 'papan-atom',
+          top: '34%',
+          left: '68%',
+          label: 'Lab Listrik Hukum Ohm',
+          imageSrc: '/images/ruang/sains/listrik.webp',
+          widthPercent: 20,
+        },
       ],
     },
   },
@@ -349,6 +377,10 @@ function RoomCanvasContent() {
       router.replace('/ruang/teknologi/ai-3d');
       return;
     }
+    if (room.slug === 'sains' && spotId === 'papan-atom') {
+      router.replace('/ruang/sains/listrik');
+      return;
+    }
     setActiveComponentId(spotId);
   };
 
@@ -361,7 +393,7 @@ function RoomCanvasContent() {
       }}
       className="min-h-dvh w-full bg-white flex items-center justify-center overflow-hidden touch-none"
     >
-      {/* Tombol Kembali Langsung ke Beranda (Anti-Muter) */}
+      {/* Tombol Kembali Langsung ke Beranda */}
       {!isEditMode && (
         <Link
           href="/"
