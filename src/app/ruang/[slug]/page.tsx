@@ -58,24 +58,24 @@ interface ResponsiveRoomConfig {
 
 const ROOM_CONFIGS: Record<Exclude<RoomSlug, 'literasi-nusantara'>, ResponsiveRoomConfig> = {
   teknologi: {
-    desktop: {
-      stage: { x: -1.7, y: 10.9, scale: 1.42 },
+        desktop: {
+      stage: { x: -1.8, y: 11.3, scale: 1.54 },
       spots: [
         {
           id: 'monitor-python',
-          top: '38.1%',
-          left: '35.2%',
+          top: '39.5%',
+          left: '25.3%',
           label: 'Coding',
           imageSrc: '/images/ruang/teknologi/monitor.webp',
-          widthPercent: 11.2,
+          widthPercent: 16.6,
         },
         {
           id: 'printer-3d',
-          top: '30.1%',
-          left: '49.5%',
+          top: '31%',
+          left: '48.1%',
           label: 'AI & 3D',
           imageSrc: '/images/ruang/teknologi/printer-3d.webp',
-          widthPercent: 8.2,
+          widthPercent: 11,
         },
       ],
     },
@@ -102,24 +102,24 @@ const ROOM_CONFIGS: Record<Exclude<RoomSlug, 'literasi-nusantara'>, ResponsiveRo
     },
   },
   sains: {
-    desktop: {
+        desktop: {
       stage: { x: 0, y: 0, scale: 1.32 },
       spots: [
         {
           id: 'mikroskop-sel',
-          top: '50%',
-          left: '43.4%',
+          top: '49.4%',
+          left: '40.6%',
           label: 'Mikroskop Biologi Sel',
           imageSrc: '/images/ruang/sains/mikroskop.webp',
-          widthPercent: 10,
+          widthPercent: 14.4,
         },
         {
           id: 'papan-atom',
-          top: '39.9%',
-          left: '65.5%',
+          top: '38.9%',
+          left: '76.8%',
           label: 'Lab Listrik Hukum Ohm',
           imageSrc: '/images/ruang/sains/listrik.webp',
-          widthPercent: 23,
+          widthPercent: 30,
         },
       ],
     },
@@ -128,16 +128,16 @@ const ROOM_CONFIGS: Record<Exclude<RoomSlug, 'literasi-nusantara'>, ResponsiveRo
       spots: [
         {
           id: 'mikroskop-sel',
-          top: '50.4%',
-          left: '40.2%',
+          top: '48.8%',
+          left: '40.1%',
           label: 'Mikroskop Biologi Sel',
           imageSrc: '/images/ruang/sains/mikroskop.webp',
-          widthPercent: 11,
+          widthPercent: 14.4,
         },
         {
           id: 'papan-atom',
-          top: '36.3%',
-          left: '66%',
+          top: '38.6%',
+          left: '76.7%',
           label: 'Lab Listrik Hukum Ohm',
           imageSrc: '/images/ruang/sains/listrik.webp',
           widthPercent: 30,
