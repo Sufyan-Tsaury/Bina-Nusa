@@ -377,6 +377,10 @@ function RoomCanvasContent() {
       router.replace('/ruang/teknologi/ai-3d');
       return;
     }
+    if (room.slug === 'sains' && spotId === 'mikroskop-sel') {
+      router.replace('/ruang/sains/mikroskop');
+      return;
+    }
     if (room.slug === 'sains' && spotId === 'papan-atom') {
       router.replace('/ruang/sains/listrik');
       return;
@@ -835,20 +839,37 @@ function RoomCanvasContent() {
                       onClick={() => {
                         setRegionQuizChoice(idx);
                         if (idx === selectedRegion.correctIndex) {
-                          handleCompleteActivity(selectedRegion.id);
+                          const updated = completeRoomActivity(
+                            'literasi-nusantara',
+                            selectedRegion.id,
+                            30
+                          );
+                          setProgress(updated);
                         }
                       }}
-                      className={`p-3 rounded-lg border text-left text-xs transition-all ${style}`}
+                      className={`p-3 rounded-xl border text-left text-xs transition-all cursor-pointer disabled:cursor-default ${style}`}
                     >
                       {opt}
                     </button>
                   );
                 })}
               </div>
+
               {regionQuizChoice !== null && (
-                <p className="mt-3 p-3 rounded-lg bg-slate-100 border border-slate-300 text-xs text-slate-800">
-                  {selectedRegion.explanation}
-                </p>
+                <div
+                  className={`mt-3 p-3.5 rounded-xl border text-xs leading-relaxed ${
+                    regionQuizChoice === selectedRegion.correctIndex
+                      ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
+                      : 'bg-rose-50 border-rose-200 text-rose-950'
+                  }`}
+                >
+                  <p className="font-extrabold">
+                    {regionQuizChoice === selectedRegion.correctIndex
+                      ? 'Jawaban Tepat! (+30 XP)'
+                      : 'Belum Tepat'}
+                  </p>
+                  <p className="mt-1">{selectedRegion.explanation}</p>
+                </div>
               )}
             </div>
           </div>
@@ -858,9 +879,15 @@ function RoomCanvasContent() {
   );
 }
 
-export default function FullScreenInteractiveRoomPage() {
+export default function RoomPage() {
   return (
-    <Suspense fallback={<div className="min-h-dvh w-full bg-[#081236]" />}>
+    <Suspense
+      fallback={
+        <div className="min-h-dvh w-full bg-[#081236] flex items-center justify-center text-white text-xs font-bold">
+          Memuat ruang belajar...
+        </div>
+      }
+    >
       <RoomCanvasContent />
     </Suspense>
   );
