@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState, useEffect } from 'react';
+import React, { useMemo, useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
@@ -26,6 +26,8 @@ type MainSubjectTab = 'coding' | 'tkj';
 
 export default function TeknologiMateriPage() {
   const router = useRouter();
+  const articleRef = useRef<HTMLElement | null>(null);
+
   const [subjectTab, setSubjectTab] = useState<MainSubjectTab>('coding');
   const [codingTrack, setCodingTrack] = useState<CodingTrack>('html');
   const [searchQuery, setSearchQuery] = useState('');
@@ -73,6 +75,24 @@ export default function TeknologiMateriPage() {
     );
   }, [filteredChapters, selectedChapterId]);
 
+  const nextChapter = useMemo(() => {
+    if (!activeChapter) return null;
+    const currentIdx = filteredChapters.findIndex((c) => c.id === activeChapter.id);
+    if (currentIdx === -1 || currentIdx >= filteredChapters.length - 1) return null;
+    return filteredChapters[currentIdx + 1];
+  }, [filteredChapters, activeChapter]);
+
+  const scrollToArticle = () => {
+    requestAnimationFrame(() => {
+      articleRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  };
+
+  const handleSelectChapter = (chapterId: string) => {
+    setSelectedChapterId(chapterId);
+    scrollToArticle();
+  };
+
   const handleSwitchSubject = (nextSubject: MainSubjectTab) => {
     setSubjectTab(nextSubject);
     setSearchQuery('');
@@ -84,11 +104,14 @@ export default function TeknologiMateriPage() {
     }
   };
 
-  const handleSwitchCodingTrack = (nextTrack: CodingTrack) => {
+  const handleSwitchCodingTrack = (nextTrack: CodingTrack, jumpToContent = false) => {
     setCodingTrack(nextTrack);
     setSearchQuery('');
     const first = CODING_MATERI_LIST.find((m) => m.track === nextTrack);
     if (first) setSelectedChapterId(first.id);
+    if (jumpToContent) {
+      scrollToArticle();
+    }
   };
 
   const handleCopyCode = async (code: string, key: string) => {
@@ -188,7 +211,7 @@ export default function TeknologiMateriPage() {
                   <button
                     key={item.key}
                     type="button"
-                    onClick={() => handleSwitchCodingTrack(item.key)}
+                    onClick={() => handleSwitchCodingTrack(item.key, false)}
                     className={`px-3 py-2 rounded-lg text-xs font-extrabold whitespace-nowrap transition-all cursor-pointer ${
                       active
                         ? 'bg-[#1554B8] text-white shadow-2xs'
@@ -235,7 +258,7 @@ export default function TeknologiMateriPage() {
                     <button
                       key={chap.id}
                       type="button"
-                      onClick={() => setSelectedChapterId(chap.id)}
+                      onClick={() => handleSelectChapter(chap.id)}
                       className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left text-xs transition-all cursor-pointer ${
                         isSelected
                           ? 'bg-[#081236] text-white font-bold shadow-2xs'
@@ -265,7 +288,10 @@ export default function TeknologiMateriPage() {
           </aside>
 
           {/* Konten Bab Terpilih */}
-          <article className="lg:col-span-8 rounded-2xl bg-white border border-slate-200 p-5 sm:p-7 shadow-2xs space-y-5">
+          <article
+            ref={articleRef}
+            className="lg:col-span-8 scroll-mt-[72px] rounded-2xl bg-white border border-slate-200 p-5 sm:p-7 shadow-2xs space-y-5"
+          >
             {!activeChapter ? (
               <p className="text-sm text-slate-500">Pilih bab materi di samping untuk mulai membaca.</p>
             ) : (
@@ -417,24 +443,53 @@ export default function TeknologiMateriPage() {
                     </span>
                   </button>
 
-                  <button
-                    type="button"
-                    onClick={() =>
-                      router.replace(
-                        subjectTab === 'coding'
-                          ? '/ruang/teknologi/coding'
-                          : '/ruang/teknologi/tkj'
-                      )
-                    }
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1554B8] hover:bg-[#114496] text-white text-xs font-extrabold transition-colors cursor-pointer"
-                  >
-                    <span>
-                      {subjectTab === 'coding'
-                        ? 'Uji di Studio Coding'
-                        : 'Praktik di Lab TKJ'}
-                    </span>
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
+                  {nextChapter ? (
+                    <button
+                      type="button"
+                      onClick={() => handleSelectChapter(nextChapter.id)}
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1554B8] hover:bg-[#114496] text-white text-xs font-extrabold transition-colors cursor-pointer"
+                    >
+                      <span>Lanjut Bab Selanjutnya</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
+                  ) : subjectTab === 'coding' && codingTrack === 'html' ? (
+                    <button
+                      type="button"
+                      onClick={() => handleSwitchCodingTrack('css', true)}
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1554B8] hover:bg-[#114496] text-white text-xs font-extrabold transition-colors cursor-pointer"
+                    >
+                      <span>Lanjut Modul CSS3</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
+                  ) : subjectTab === 'coding' && codingTrack === 'css' ? (
+                    <button
+                      type="button"
+                      onClick={() => handleSwitchCodingTrack('js', true)}
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1554B8] hover:bg-[#114496] text-white text-xs font-extrabold transition-colors cursor-pointer"
+                    >
+                      <span>Lanjut Modul JavaScript</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        router.replace(
+                          subjectTab === 'coding'
+                            ? '/ruang/teknologi/coding'
+                            : '/ruang/teknologi/tkj'
+                        )
+                      }
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1554B8] hover:bg-[#114496] text-white text-xs font-extrabold transition-colors cursor-pointer"
+                    >
+                      <span>
+                        {subjectTab === 'coding'
+                          ? 'Praktik di Lab Coding'
+                          : 'Praktik di Lab TKJ'}
+                      </span>
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
+                  )}
                 </div>
               </>
             )}
