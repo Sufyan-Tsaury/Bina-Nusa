@@ -293,11 +293,11 @@ function RoomCanvasContent() {
       <div className="min-h-dvh bg-[#081236] flex flex-col items-center justify-center p-4 text-center text-white">
         <p className="text-lg font-extrabold">Ruang belajar tidak ditemukan</p>
         <Link
-          href="/"
+          href="/#jalur-belajar"
           replace
           className="mt-4 px-5 py-2.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-colors"
         >
-          Kembali ke Beranda
+          Kembali ke Pilihan Ruang
         </Link>
       </div>
     );
@@ -418,15 +418,15 @@ function RoomCanvasContent() {
       }}
       className="min-h-dvh w-full bg-[#081236] flex items-center justify-center overflow-hidden touch-none"
     >
-      {/* Tombol Kembali Merah Solid */}
+      {/* Tombol Kembali Merah Solid langsung ke Section Pilihan Ruang */}
       {!isEditMode && (
         <Link
-          href="/"
+          href="/#jalur-belajar"
           replace
           className="fixed top-3 left-3 z-30 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold border border-rose-400/50 shadow-md transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Beranda</span>
+          <span>Ruang Belajar</span>
         </Link>
       )}
 

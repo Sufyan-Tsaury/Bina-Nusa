@@ -6,7 +6,7 @@ import { LEARNING_ROOMS } from '@/data/roomsData';
 
 export default function RoomMenuGrid() {
   return (
-    <section id="jalur-belajar" className="py-14 sm:py-20 bg-[#EEF3F9]">
+    <section id="jalur-belajar" className="scroll-mt-16 py-14 sm:py-20 bg-[#EEF3F9]">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="mb-6">
           <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0B1741] tracking-tight">
@@ -26,7 +26,8 @@ export default function RoomMenuGrid() {
                   <img
                     src={room.menuIconSrc}
                     alt={room.shortTitle}
-                    className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-200"
+                    draggable={false}
+                    className="w-full h-full object-contain pointer-events-none select-none group-hover:scale-105 transition-transform duration-200"
                   />
                 </div>
 
