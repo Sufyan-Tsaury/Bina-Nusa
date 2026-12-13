@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   X,
@@ -28,6 +28,23 @@ interface BookReaderDrawerProps {
   currentPath?: string;
 }
 
+function renderFormattedText(text: string): React.ReactNode {
+  const parts = text.split(/(`[^`]+`)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
+      return (
+        <code
+          key={idx}
+          className="px-1.5 py-0.5 mx-0.5 rounded bg-slate-100 border border-slate-200/90 font-mono text-[12px] sm:text-[13px] font-semibold text-[#0B1741]"
+        >
+          {part.slice(1, -1)}
+        </code>
+      );
+    }
+    return <React.Fragment key={idx}>{part}</React.Fragment>;
+  });
+}
+
 export default function BookReaderDrawer({
   isOpen,
   onClose,
@@ -40,6 +57,7 @@ export default function BookReaderDrawer({
   const [readIds, setReadIds] = useState<string[]>([]);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
+  const articleRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     setReadIds(getReadChapterIds());
@@ -57,6 +75,9 @@ export default function BookReaderDrawer({
   useEffect(() => {
     setSelectedOption(null);
     setCopiedIndex(null);
+    if (articleRef.current) {
+      articleRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   }, [activeChapterId]);
 
   if (!isOpen || !book) return null;
@@ -149,7 +170,10 @@ export default function BookReaderDrawer({
         </div>
 
         {/* Isi Artikel */}
-        <article className="flex-1 overflow-y-auto px-5 sm:px-7 py-6 text-slate-800">
+        <article
+          ref={articleRef}
+          className="flex-1 overflow-y-auto px-5 sm:px-7 py-6 text-slate-800"
+        >
           {/* Tajuk Bab */}
           <div className="border-b border-slate-200 pb-5">
             <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 font-semibold">
@@ -193,7 +217,7 @@ export default function BookReaderDrawer({
                     key={index}
                     className="text-sm sm:text-[15px] text-slate-700 leading-7"
                   >
-                    {block.text}
+                    {renderFormattedText(block.text)}
                   </p>
                 );
               }
@@ -219,11 +243,11 @@ export default function BookReaderDrawer({
                     <p className="text-xs sm:text-sm font-extrabold text-sky-950 uppercase tracking-wide">
                       {block.title}
                     </p>
-                    <ul className="mt-2.5 space-y-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    <ul className="mt-2.5 space-y-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
                       {block.points.map((pt, pIdx) => (
                         <li key={pIdx} className="flex items-start gap-2">
                           <span className="w-1.5 h-1.5 rounded-full bg-sky-600 mt-2 shrink-0" />
-                          <span>{pt}</span>
+                          <span>{renderFormattedText(pt)}</span>
                         </li>
                       ))}
                     </ul>

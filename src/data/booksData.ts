@@ -59,287 +59,596 @@ export const BOOKS_DATA: Record<string, RoomBook> = {
   teknologi: {
     roomSlug: 'teknologi',
     roomTitle: 'Ruang Teknologi',
-    bookTitle: 'Pustaka Fundamental Kode, Web & 3D',
+    bookTitle: 'Pustaka Lengkap Fundamental Web & Mini Project',
     description:
-      'Pelajari cara kerja halaman web dari nol—mulai dari kerangka HTML, tata gaya CSS, logika JavaScript, hingga koordinat ruang tiga dimensi sebelum masuk ke lab praktik.',
+      'Referensi lengkap dan terstruktur mulai dari seluruh elemen HTML5, tata gaya CSS modern, logika pemrograman JavaScript, hingga perakitan Landing Page utuh.',
     chapters: [
       {
         id: 'tek-html-dasar',
         number: 1,
-        title: 'Mengenal HTML & Kerangka Dasar Web',
-        subtitle: 'Sejarah web, deklarasi dokumen, serta fungsi head, body, header, dan main',
-        readMinutes: 5,
+        title: 'HTML Dasar: Struktur Dokumen, Teks, Data, Form & Multimedia',
+        subtitle:
+          'Pembahasan rinci seluruh 17 topik HTML dari kerangka dasar hingga penyematan audio, video, dan tag semantik',
+        readMinutes: 12,
         xpReward: 30,
-        labLabel: 'Praktik di Web Puzzle Studio',
+        labLabel: 'Praktik HTML di Akademi Web',
         labRoute: '/ruang/teknologi/coding',
         blocks: [
           {
             type: 'heading',
-            text: 'Apa Itu HTML dan Sejak Kapan Digunakan?',
+            text: '1. Pengenalan HTML, Persiapan Lingkungan & Kerangka Wajib',
           },
           {
             type: 'paragraph',
-            text: 'HTML adalah singkatan dari HyperText Markup Language, yaitu bahasa markah standar untuk menyusun kerangka dan isi halaman web. Bahasa ini pertama kali diciptakan oleh ilmuwan komputer Tim Berners-Lee pada tahun 1991 agar dokumen penelitian antaruniversitas dapat saling terhubung melalui tautan hiperteks di internet.',
+            text: 'HTML (HyperText Markup Language) pertama kali dirancang oleh Tim Berners-Lee pada tahun 1991 sebagai bahasa penanda standar untuk menyusun struktur halaman web. HTML bukan bahasa pemrograman yang melakukan perhitungan logika, melainkan bahasa markup yang memberi tahu peramban bagian mana yang berfungsi sebagai judul, paragraf, tabel, tautan, formulir, maupun media.',
           },
           {
             type: 'paragraph',
-            text: 'Berbeda dari bahasa pemrograman yang menghitung logika, HTML bertugas memberi makna pada setiap bagian konten—mana yang menjadi judul utama, paragraf bacaan, gambar ilustrasi, hingga tombol navigasi.',
+            text: 'Untuk mulai menulis kode HTML, kamu hanya memerlukan penyunting kode (seperti Visual Studio Code) dan peramban web modern. Berkas utama halaman web selalu dinamai `index.html` karena server web secara otomatis mencari nama berkas tersebut pertama kali saat alamat situs dibuka.',
           },
           {
             type: 'image',
             src: '/images/books/html-struktur-dasar.webp',
             alt: 'Bagan Struktur Dasar Dokumen HTML',
-            caption: 'Gambar 1.1 — Susunan kerangka dokumen HTML dari deklarasi teratas hingga bagian isi halaman.',
+            caption:
+              'Gambar 1.1 — Susunan kerangka wajib HTML dari <!DOCTYPE html> hingga <head> dan <body>.',
             visualGuide:
-              'Bagan kotak bertingkat yang menampilkan <!DOCTYPE html> di paling atas, membungkus <html>, lalu terbagi menjadi kotak <head> dan <body> yang di dalamnya berisi <header>, <main>, dan <footer>.',
-          },
-          {
-            type: 'heading',
-            text: 'Mengapa Dokumen Harus Diawali <!DOCTYPE html>?',
-          },
-          {
-            type: 'paragraph',
-            text: 'Baris pertama setiap halaman web modern wajib dimulai dengan deklarasi <!DOCTYPE html>. Perintah singkat ini memberi tahu peramban seperti Chrome atau Edge bahwa dokumen tersebut memakai standar HTML5 terbaru sehingga tata letaknya ditampilkan secara seragam dan tidak masuk ke mode tampilan lawas.',
+              'Bagan kotak bertingkat menampilkan <!DOCTYPE html> di paling atas, membungkus <html>, lalu terbagi menjadi <head> (judul tab) dan <body> (<header>, <main>, <footer>).',
           },
           {
             type: 'callout',
-            title: 'Fungsi Bagian Utama di Dalam Kerangka HTML',
+            title: 'Fungsi Setiap Bagian Kerangka Utama HTML5',
             points: [
-              '<html> — Wadah induk paling luar yang membungkus seluruh kode halaman web.',
-              '<head> — Ruang informasi di balik layar, seperti judul tab peramban, pengaturan karakter huruf, dan tautan berkas gaya CSS.',
-              '<body> — Seluruh area visual yang tampil langsung di layar pengguna.',
-              '<header> — Bagian kepala halaman di dalam body yang umumnya memuat logo dan menu navigasi atas.',
-              '<main> — Area inti yang menampung konten utama halaman agar mudah dikenali mesin pencari dan pembaca layar.',
-              '<footer> — Bagian kaki halaman di paling bawah untuk informasi hak cipta dan tautan pendukung.',
+              '`<!DOCTYPE html>` — Deklarasi di baris pertama agar peramban merender halaman memakai standar HTML5 terbaru tanpa mode kompatibilitas lama.',
+              '`<html lang="id">` — Elemen akar (root) pembungkus seluruh dokumen; atribut `lang="id"` membantu mesin pencari dan pembaca layar mengenali bahasa Indonesia.',
+              '`<head>` — Ruang metadata di balik layar: memuat `<meta charset="UTF-8" />` agar simbol dan aksara tampil normal, `<meta name="viewport" ...>` untuk layar ponsel, serta `<title>` untuk nama tab peramban.',
+              '`<body>` — Kanvas utama tempat seluruh konten visual diletakkan agar tampil di layar pengunjung.',
             ],
           },
           {
             type: 'heading',
-            text: 'Cara Kerja Tag Pembuka, Atribut, dan Tag Penutup',
+            text: '2. Anatomi Tag, Atribut, dan Elemen Kosong (Void Elements)',
           },
           {
             type: 'paragraph',
-            text: 'Sebagian besar elemen HTML ditulis berpasangan: diawali tag pembuka seperti <h1>, diisi konten di tengahnya, lalu ditutup dengan garis miring seperti </h1>. Pada tag pembuka, kita bisa menyisipkan atribut sebagai informasi tambahan, misalnya atribut class untuk memberi nama kelompok gaya atau src untuk menentukan alamat gambar.',
+            text: 'Sebagian besar elemen HTML terdiri atas tag pembuka, isi konten, dan tag penutup yang diawali garis miring (`/`). Di dalam tag pembuka dapat ditambahkan atribut berpasangan `nama="nilai"` seperti `id` (identitas unik satu elemen) atau `class` (penanda kelompok elemen). Namun, beberapa tag seperti `<br>` (pindah baris), `<hr>` (garis pemisah horizontal), dan `<img>` (gambar) bersifat tunggal tanpa tag penutup karena tidak membungkus teks.',
           },
           {
             type: 'image',
             src: '/images/books/html-anatomi-tag.webp',
-            alt: 'Anatomi Elemen dan Tag HTML',
-            caption: 'Gambar 1.2 — Bagian penyusun satu elemen HTML lengkap beserta atributnya.',
+            alt: 'Anatomi Tag Pembuka, Atribut, dan Tag Penutup',
+            caption:
+              'Gambar 1.2 — Bagian penyusun elemen HTML lengkap dengan atribut id dan class.',
             visualGuide:
-              'Ilustrasi membedah baris <h1 class="judul-utama">Halo Nusantara</h1> dengan panah penunjuk ke tag pembuka, nama atribut, nilai atribut, isi teks, dan tag penutup.',
+              'Ilustrasi membedah baris <h1 id="judul" class="utama">Halo Nusantara</h1> dengan panah penunjuk tag pembuka, atribut, isi konten, dan tag penutup.',
+          },
+          {
+            type: 'heading',
+            text: '3. Hirarki Heading, Paragraf, dan Pemformatan Teks Lengkap',
+          },
+          {
+            type: 'paragraph',
+            text: 'HTML menyediakan enam tingkat judul dari `<h1>` (judul utama paling penting, idealnya hanya satu per halaman) hingga `<h6>` (subjudul terkecil), sementara teks isi dibungkus dalam `<p>`. Peramban otomatis menggabungkan spasi atau baris kosong berlebih di dalam kode menjadi satu spasi tunggal, sehingga perpindahan baris paksa di dalam paragraf memakai `<br>` dan pemisah antar-bagian memakai `<hr>`.',
+          },
+          {
+            type: 'callout',
+            title: 'Panduan Lengkap Tag Pemformatan & Kutipan Teks',
+            points: [
+              'Penekanan & Gaya: `<strong>` menebalkan teks yang bermakna penting, `<em>` memiringkan teks untuk penekanan intonasi, dan `<u>` memberi garis bawah.',
+              'Notasi Ilmiah & Matematika: `<sub>` menurunkan teks ke bawah (subscript) seperti pada rumus air `H<sub>2</sub>O`, sedangkan `<sup>` menaikkan teks ke atas (superscript) seperti `10 m<sup>2</sup>`.',
+              'Kutipan & Referensi: `<blockquote>` digunakan untuk blok kutipan panjang yang menjorok ke dalam, `<q>` untuk kutipan pendek di dalam kalimat, dan `<cite>` untuk menandai judul buku, artikel, atau karya.',
+              'Istilah & Revisi Dokumen: `<abbr title="...">` menampilkan kepanjangan singkatan saat kursor diarahkan, `<dfn>` menandai istilah baru yang sedang dijelaskan, `<del>` mencoret teks yang dihapus, dan `<ins>` menandai teks sisipan baru.',
+            ],
+          },
+          {
+            type: 'heading',
+            text: '4. Daftar (List), Tautan (Link), dan Jalur Berkas (Path)',
+          },
+          {
+            type: 'paragraph',
+            text: 'Untuk menyusun daftar, gunakan `<ol>` (Ordered List) jika urutan langkahnya berpengaruh (otomatis bernomor 1, 2, 3), atau `<ul>` (Unordered List) jika berupa poin tanpa urutan; setiap butir di dalamnya wajib dibungkus `<li>`. Untuk daftar istilah beserta penjelasannya, gunakan `<dl>` (Description List) yang berisi pasangan `<dt>` (istilah) dan `<dd>` (uraian definisi).',
+          },
+          {
+            type: 'paragraph',
+            text: 'Navigasi antarhalaman dibuat dengan tag `<a href="tujuan">Teks Tautan</a>`. Jalur tujuan bisa berupa URL penuh (`https://...`), jalur relatif menuju berkas di folder proyek (`./profil.html` untuk folder yang sama atau `../index.html` untuk naik satu tingkat folder), maupun lompatan ke bagian tertentu di halaman yang sama memakai tanda pagar (`href="#kontak"`). Tambahkan `target="_blank" rel="noopener noreferrer"` bila tautan eksternal ingin dibuka di tab baru secara aman.',
+          },
+          {
+            type: 'heading',
+            text: '5. Gambar, Tabel Data, Formulir Interaktif, Semantik & Multimedia',
+          },
+          {
+            type: 'callout',
+            title: 'Rincian Elemen Gambar, Tabel, Form, Semantik & Media',
+            points: [
+              'Gambar (`<img>`): Wajib menyertakan `src` (lokasi berkas gambar) dan `alt` (deskripsi teks apabila gambar gagal dimuat atau dibaca oleh tunanetra melalui screen reader).',
+              'Tabel Data (`<table>`): Dibangun per baris menggunakan `<tr>`, berisi sel kepala kolom `<th>` (tebal & rata tengah otomatis) dan sel isi data `<td>`. Atribut `colspan` menggabungkan kolom ke samping, sedangkan `rowspan` menggabungkan baris ke bawah.',
+              'Formulir (`<form>`): Menghimpun masukan pengguna lewat `<label>` yang terhubung dengan `<input>` berbagai tipe (`text`, `email`, `password`, `number`, `radio`, `checkbox`), pilihan dropdown `<select>` + `<option>`, teks panjang `<textarea>`, serta tombol kirim `<button type="submit">`.',
+              'HTML Semantik: Menggantikan kotak generik `<div>` dengan tag bermakna jelas seperti `<header>`, `<nav>`, `<main>`, `<section>`, `<article>`, `<aside>`, dan `<footer>` agar struktur kode mudah dibaca manusia maupun mesin pencari.',
+              'Suara & Video: `<audio controls>` memutar berkas MP3/OGG dan `<video controls poster="...">` memutar video MP4/WebM. Atribut `controls` wajib ditulis agar tombol putar, jeda, dan volume muncul di layar; di dalamnya dapat diletakkan tag `<source src="..." type="...">`.',
+            ],
           },
           {
             type: 'code',
             language: 'html',
-            filename: 'index.html',
+            filename: 'struktur-lengkap.html',
             snippet: `<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <title>Profil Bina Nusa</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modul HTML5 Lengkap</title>
 </head>
 <body>
   <header>
-    <h1>Bina Nusa</h1>
+    <h1>Portal Edukasi Web</h1>
+    <nav>
+      <a href="#materi">Materi</a> | <a href="#jadwal">Jadwal</a> | <a href="#daftar">Daftar</a>
+    </nav>
   </header>
 
   <main>
-    <p>Belajar membangun halaman web dari kerangka dasarnya.</p>
+    <article id="materi">
+      <h2>Ringkasan Kimia &amp; Kutipan</h2>
+      <p>Rumus molekul air adalah <strong>H<sub>2</sub>O</strong> dengan luas 100 m<sup>2</sup>.</p>
+      <p>Standar web dikelola oleh <abbr title="World Wide Web Consortium">W3C</abbr>.</p>
+      <blockquote>"Struktur dokumen yang baik adalah fondasi utama aksesibilitas web."</blockquote>
+    </article>
+
+    <section id="jadwal">
+      <h2>Jadwal Kelas</h2>
+      <table border="1">
+        <tr>
+          <th>Hari</th>
+          <th>Topik</th>
+        </tr>
+        <tr>
+          <td>Senin</td>
+          <td>HTML5 &amp; Semantik</td>
+        </tr>
+      </table>
+    </section>
+
+    <section id="daftar">
+      <h2>Formulir Pendaftaran</h2>
+      <form>
+        <label for="nama">Nama Lengkap:</label>
+        <input id="nama" type="text" placeholder="Tulis nama..." required />
+        <button type="submit">Kirim Data</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>Media Pembelajaran</h2>
+      <audio controls>
+        <source src="narasi-materi.mp3" type="audio/mpeg" />
+      </audio>
+    </section>
   </main>
 
   <footer>
-    <small>Hak Cipta 2026 Bina Nusa</small>
+    <p>&copy; 2026 Akademi Web Nusantara</p>
   </footer>
 </body>
 </html>`,
             explanation:
-              'Perhatikan bagaimana elemen <header>, <main>, dan <footer> berada rapi di dalam <body>, sedangkan <title> berada di dalam <head>.',
+              'Contoh dokumen HTML5 utuh yang menggabungkan kerangka kepala, navigasi anchor, pemformatan teks ilmiah, tabel, formulir, tag semantik, dan pemutar audio.',
           },
         ],
         quiz: {
           question:
-            'Bagian manakah dalam dokumen HTML yang berfungsi menampung logo, judul situs, dan bilah menu navigasi bagian atas di dalam body?',
-          options: ['<head>', '<header>', '<!DOCTYPE html>', '<footer>'],
+            'Tag HTML manakah yang wajib ditambahkan pada elemen <audio> atau <video> agar tombol putar, jeda, dan pengatur volume terlihat oleh pengunjung?',
+          options: ['autoplay', 'controls', 'source', 'poster'],
           correctIndex: 1,
           explanation:
-            'Elemen <header> diletakkan di dalam <body> untuk menyusun bagian kepala halaman yang terlihat pengguna, sedangkan <head> menyimpan metadata di balik layar.',
+            'Tanpa atribut controls, pemutar audio atau video akan tersembunyi di halaman web sehingga pengguna tidak memiliki tombol untuk menjalankannya.',
         },
       },
       {
         id: 'tek-css-dasar',
         number: 2,
-        title: 'CSS Dasar untuk Mengatur Tampilan',
-        subtitle: 'Selektor, pewarnaan, tipografi, dan konsep jarak kotak Box Model',
-        readMinutes: 4,
+        title: 'CSS Dasar: Selector, Cascade, Box Model, Flexbox & Responsif',
+        subtitle:
+          'Pembahasan lengkap seluruh 22 topik CSS dari sistem warna, prioritas selector, tata letak modern, hingga media query',
+        readMinutes: 13,
         xpReward: 30,
-        labLabel: 'Terapkan Gaya di Web Puzzle Studio',
+        labLabel: 'Praktik CSS di Akademi Web',
         labRoute: '/ruang/teknologi/coding',
         blocks: [
           {
             type: 'heading',
-            text: 'Peran CSS sebagai Penata Gaya Halaman',
+            text: '1. Cara Menghubungkan CSS, Anatomi Aturan & Sistem Selector',
           },
           {
             type: 'paragraph',
-            text: 'Jika HTML adalah kerangka bangunan, maka CSS atau Cascading Style Sheets adalah cat dinding, ukuran ruangan, dan pencahayaannya. Tanpa CSS, seluruh teks dan gambar pada halaman HTML hanya tampil berurutan ke bawah dengan latar putih polos.',
+            text: 'CSS (Cascading Style Sheets) mengatur seluruh tampilan visual halaman web: mulai dari palet warna, jenis huruf, jarak antar-elemen, hingga penyusunan kolom di layar komputer maupun ponsel. Satu aturan CSS selalu terdiri atas Selector (target elemen HTML) dan blok deklarasi `{ property: value; }`.',
+          },
+          {
+            type: 'callout',
+            title: 'Tiga Metode Penulisan & Ragam Selector CSS',
+            points: [
+              'Metode Penulisan: (1) Inline CSS langsung di atribut `style="..."` pada tag HTML; (2) Internal CSS di dalam tag `<style>` pada bagian `<head>`; dan (3) External CSS di berkas `.css` terpisah yang ditautkan memakai `<link rel="stylesheet" href="style.css" />` (paling rapi untuk proyek besar).',
+              'Selector Dasar: Tag (`p`) menargetkan semua elemen sejenis; Class (`.kartu`) menargetkan banyak elemen yang memakai atribut `class="kartu"`; ID (`#utama`) menargetkan satu elemen unik dengan `id="utama"`; Universal (`*`) memilih seluruh elemen.',
+              'Selector Kombinasi: Grouping (`h1, h2`) memberi gaya sama ke beberapa target; Descendant (`nav a`) memilih semua `<a>` di dalam `<nav>`; Child (`ul > li`) memilih anak langsung; Adjacent (`h2 + p`) memilih `<p>` tepat setelah `<h2>`.',
+              'Urutan Prioritas Cascade: Jika dua aturan bertabrakan pada elemen yang sama, prioritas tertinggi dimenangkan oleh Inline CSS, diikuti ID (`#`), lalu Class/Pseudo-class (`.`), kemudian Tag biasa, dan terakhir sifat warisan (inheritance) dari induknya.',
+            ],
+          },
+          {
+            type: 'heading',
+            text: '2. Pewarnaan, Gradien, Tipografi & Satuan Ukuran',
           },
           {
             type: 'paragraph',
-            text: 'Aturan CSS bekerja dengan memilih elemen HTML terlebih dahulu menggunakan selektor, lalu menetapkan pasangan properti dan nilai di dalam tanda kurung kurawal.',
+            text: 'Warna dalam CSS dapat ditulis menggunakan nama standar (`navy`, `white`), kode Heksadesimal 6 digit (`#0B1741`), format `rgb(11, 23, 65)`, atau `rgba(11, 23, 65, 0.85)` serta `hsla()` ketika membutuhkan tingkat transparansi (nilai alpha dari `0` bening hingga `1` pekat). Untuk latar belakang modern, properti `background: linear-gradient(135deg, #081236, #1554B8)` menciptakan gradasi mulus tanpa memerlukan berkas gambar.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Pada pengaturan tipografi, `font-family` selalu ditulis berurutan sebagai cadangan (misalnya `\'Inter\', system-ui, sans-serif`). Gunakan satuan tetap `px` untuk garis tepi tipis, dan satuan relatif `rem` (mengacu ukuran huruf akar dokumen, default `16px`), `%`, `vw` (lebar layar), atau `vh` (tinggi layar) agar ukuran teks dan tata letak mudah menyesuaikan berbagai perangkat.',
+          },
+          {
+            type: 'heading',
+            text: '3. CSS Box Model, Display, Position & Interaksi Pseudo-Class',
+          },
+          {
+            type: 'paragraph',
+            text: 'Peramban memperlakukan setiap elemen HTML sebagai kotak persegi panjang yang tersusun atas empat lapisan konsentris dari dalam ke luar. Menambahkan aturan global `* { box-sizing: border-box; }` sangat dianjurkan agar nilai `padding` dan `border` dihitung di dalam total `width`, sehingga kotak tidak melebar melebihi batas layar.',
           },
           {
             type: 'image',
             src: '/images/books/css-box-model.webp',
-            alt: 'Diagram CSS Box Model',
-            caption: 'Gambar 2.1 — Empat lapisan kotak pada setiap elemen HTML: konten, padding, border, dan margin.',
+            alt: 'Diagram Empat Lapisan CSS Box Model',
+            caption:
+              'Gambar 2.1 — Susunan lapisan kotak CSS dari dalam ke luar: Content, Padding, Border, dan Margin.',
             visualGuide:
-              'Diagram empat kotak bersarang dengan warna berbeda: kotak terdalam untuk isi teks, lapisan kedua untuk padding, garis tepi untuk border, dan ruang luar untuk margin.',
+              'Diagram empat kotak bersarang dengan warna berbeda: kotak terdalam untuk isi konten, lapisan kedua padding, garis tepi border, dan ruang luar margin.',
           },
           {
             type: 'callout',
-            title: 'Tiga Jenis Selektor yang Paling Sering Dipakai',
+            title: 'Kontrol Perilaku Kotak, Posisi & Interaksi Pengguna',
             points: [
-              'Selektor Elemen — Menulis langsung nama tag seperti h1 atau p untuk mengatur semua tag sejenis sekaligus.',
-              'Selektor Kelas — Diawali tanda titik seperti .kartu-materi untuk memberi gaya pada beberapa elemen pilihan.',
-              'Selektor Identitas — Diawali tanda pagar seperti #tombol-mulai untuk satu elemen khusus yang unik di halaman.',
+              'Display: `block` memenuhi satu baris penuh ke samping (`div`, `p`, `h1`); `inline` hanya selebar isinya dan tidak bisa diatur tingginya (`span`, `a`); `inline-block` sejajar ke samping tetapi tetap menerima `width`, `height`, dan `padding`; `none` menyembunyikan elemen sepenuhnya.',
+              'Border & Bayangan: `border: 2px solid #1DB954` memberi garis tepi, `border-radius: 12px` melengkungkan sudut kartu (`50%` menghasilkan lingkaran), dan `box-shadow` memberi efek kedalaman.',
+              'Position & Z-Index: `static` adalah posisi normal; `relative` menggeser elemen dari posisi asalnya sekaligus menjadi patokan bagi elemen anak `absolute`; `fixed` menempel tetap di layar meski digulir; `sticky` menempel saat mencapai batas gulir tertentu; `z-index` mengatur urutan tumpukan depan-belakang.',
+              'Pseudo-Class Interaktif: `:hover` aktif saat kursor melintas di atas tombol/tautan, `:active` saat tombol sedang ditekan, `:focus` saat kolom formulir sedang diketik, dan `:nth-child(even)` berguna mewarnai baris tabel selang-seling.',
             ],
+          },
+          {
+            type: 'heading',
+            text: '4. Tata Letak Modern: Flexbox, CSS Grid, Transisi & Media Query',
+          },
+          {
+            type: 'paragraph',
+            text: 'Untuk menyusun komponen satu arah (baris atau kolom) seperti bilah navigasi, gunakan `display: flex` bersama `justify-content: space-between` (merenggangkan item ke ujung kiri dan kanan), `align-items: center` (meratakan vertikal di tengah), serta `gap` untuk jarak antar-item. Sementara untuk kisi dua dimensi (baris dan kolom sekaligus) seperti galeri kartu, gunakan `display: grid` dengan `grid-template-columns: repeat(3, 1fr)`.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Agar perubahan warna atau gerakan kartu terasa halus, tambahkan `transition: all 0.25s ease` dan `transform: translateY(-3px)`. Terakhir, gunakan `@media (max-width: 768px)` (Media Query) untuk mengubah susunan kolom berdampingan menjadi satu kolom vertikal saat halaman dibuka di layar ponsel.',
           },
           {
             type: 'code',
             language: 'css',
-            filename: 'gaya.css',
-            snippet: `.kartu-materi {
-  background-color: #0B1741;
-  color: #FFFFFF;
+            filename: 'style.css',
+            snippet: `* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  background-color: #f4f7fc;
+  color: #0b1741;
+  line-height: 1.6;
+}
+
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 24px;
+  background: #081236;
+  color: #ffffff;
+}
+
+.grid-kartu {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  padding: 24px;
+}
+
+.kartu {
+  background: #ffffff;
   padding: 20px;
-  border: 2px solid #1DB954;
-  border-radius: 12px;
-  margin-bottom: 16px;
+  border: 1px solid #cbd5e1;
+  border-radius: 14px;
+  box-shadow: 0 4px 12px rgba(8, 18, 54, 0.06);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.kartu:hover {
+  transform: translateY(-3px);
+  border-color: #1db954;
+}
+
+@media (max-width: 640px) {
+  .grid-kartu {
+    grid-template-columns: 1fr;
+  }
 }`,
             explanation:
-              'Properti padding memberi ruang napas di dalam bingkai kartu, sedangkan margin-bottom mendorong elemen lain di bawahnya sejauh 16 piksel.',
+              'Lembar gaya lengkap yang menggabungkan reset box-sizing, navbar sticky dengan Flexbox, tata letak kartu CSS Grid, efek hover halus, dan aturan responsif ponsel.',
           },
         ],
         quiz: {
           question:
-            'Properti CSS manakah yang digunakan untuk menambah ruang jarak di bagian dalam antara teks dan garis tepi kotak?',
-          options: ['margin', 'padding', 'border-radius', 'color'],
+            'Properti CSS manakah yang memastikan nilai padding dan border ikut dihitung di dalam total lebar (width) elemen sehingga kotak tidak melebar keluar batas?',
+          options: [
+            'display: inline-block;',
+            'box-sizing: border-box;',
+            'overflow: hidden;',
+            'position: relative;',
+          ],
           correctIndex: 1,
           explanation:
-            'Properti padding mengatur jarak di bagian dalam kotak antara konten dan garis tepi, sedangkan margin mengatur jarak di luar garis tepi.',
+            'box-sizing: border-box menjaga lebar total elemen tetap sesuai nilai width yang ditetapkan meskipun diberi padding dan border.',
         },
       },
       {
         id: 'tek-js-dasar',
         number: 3,
-        title: 'JavaScript Dasar & Interaktivitas',
-        subtitle: 'Variabel, fungsi, logika percabangan, dan merespons klik pengguna',
-        readMinutes: 5,
+        title: 'JavaScript Dasar: Variabel, Logika, Array, Fungsi & DOM',
+        subtitle:
+          'Pembahasan menyeluruh seluruh 29 topik JavaScript dari tipe data, percabangan, perulangan, hingga manipulasi halaman langsung',
+        readMinutes: 14,
         xpReward: 35,
-        labLabel: 'Uji Logika di Web Puzzle Studio',
+        labLabel: 'Praktik JS di Akademi Web',
         labRoute: '/ruang/teknologi/coding',
         blocks: [
           {
             type: 'heading',
-            text: 'Menghidupkan Halaman Web dengan JavaScript',
+            text: '1. Menghubungkan JavaScript, Variabel & Tipe Data Dasar',
           },
           {
             type: 'paragraph',
-            text: 'JavaScript adalah bahasa pemrograman yang berjalan langsung di dalam peramban untuk membuat halaman web bereaksi terhadap tindakan pengguna. Saat kamu menekan tombol kuis, membuka menu navigasi, atau menghitung skor otomatis, JavaScript yang bekerja di balik layar.',
+            text: 'JavaScript adalah bahasa pemrograman yang berjalan langsung di peramban untuk mengolah data, memeriksa validitas formulir, dan memperbarui tampilan halaman secara real-time tanpa memuat ulang halaman. Skrip eksternal ditautkan lewat `<script src="app.js" defer></script>`—atribut `defer` memastikan skrip dijalankan tepat setelah seluruh kerangka HTML selesai dimuat.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Gunakan `const` untuk menyimpan nilai tetap yang tidak akan ditimpa ulang (pilihan utama secara default), dan gunakan `let` hanya untuk variabel yang nilainya memang berubah seperti penghitung skor. Hindari `var` karena cakupan bloknya rawan menimbulkan bug.',
           },
           {
             type: 'image',
             src: '/images/books/js-alur-interaksi.webp',
-            alt: 'Alur Interaksi JavaScript pada Halaman Web',
-            caption: 'Gambar 3.1 — Alur kejadian klik tombol diproses fungsi JavaScript hingga mengubah tampilan layar.',
+            alt: 'Alur Eksekusi Logika JavaScript',
+            caption:
+              'Gambar 3.1 — Alur data masukan diproses fungsi JavaScript lalu mengubah tampilan halaman.',
             visualGuide:
-              'Diagram tiga langkah berurutan: ikon kursor mengklik tombol, kotak mesin fungsi JavaScript mengecek kondisi, lalu teks skor di layar berubah.',
+              'Diagram tiga langkah berurutan: kejadian klik atau input data, kotak fungsi JavaScript mengecek percabangan if-else, lalu hasil tampil di konsol dan layar.',
           },
           {
             type: 'callout',
-            title: 'Tiga Pondasi Dasar JavaScript',
+            title: 'Tipe Data & Operator Penting dalam JavaScript',
             points: [
-              'Variabel — Wadah penyimpan data memakai kata kunci const untuk nilai tetap dan let untuk nilai yang bisa berubah seperti skor.',
-              'Fungsi — Kumpulan perintah terbungkus yang baru dijalankan ketika dipanggil atau dipicu oleh kejadian klik.',
-              'Percabangan Logika — Keputusan if dan else untuk membedakan tindakan saat kondisi benar atau salah.',
+              'Tipe Data Primitif: `String` (teks dalam tanda kutip atau backtick `` `Halo ${nama}` `` untuk template literal), `Number` (bilangan bulat maupun desimal), `Boolean` (`true` atau `false`), `undefined` (variabel belum diisi nilai), dan `null` (nilai kosong yang disengaja). Jika operasi matematika gagal (misalnya teks dikali angka), hasilnya adalah `NaN` (Not a Number).',
+              'Operator Aritmetika & Penugasan: `+`, `-`, `*`, `/`, sisa bagi modulus `%`, pangkat `**`, serta penyingkat seperti `skor += 10` atau `hitung++`.',
+              'Perbandingan Ketat: Selalu gunakan `===` (sama nilai sekaligus sama tipe data) dan `!==`, bukan `==` yang dapat memicu konversi tipe otomatis yang membingungkan.',
+              'Operator Logika: `&&` (DAN — bernilai benar hanya jika kedua syarat terpenuhi), `||` (ATAU — bernilai benar jika salah satu syarat terpenuhi), dan `!` (NOT — membalik nilai boolean).',
             ],
+          },
+          {
+            type: 'heading',
+            text: '2. Percabangan Keputusan & Perulangan Otomatis',
+          },
+          {
+            type: 'paragraph',
+            text: 'Untuk membuat program mengambil keputusan berdasarkan kondisi tertentu, gunakan struktur `if (syarat) { ... } else if (syaratLain) { ... } else { ... }`. Jika memeriksa banyak nilai pasti dari satu variabel yang sama (seperti kode hari atau status menu), `switch (nilai) { case ...: break; default: ... }` membuat kode lebih terstruktur. Untuk pilihan singkat dua cabang, gunakan operator ternary: `const status = nilai >= 75 ? "Lulus" : "Remedial";`.',
+          },
+          {
+            type: 'paragraph',
+            text: 'Perulangan mengeksekusi blok kode berkali-kali secara otomatis: `for (let i = 0; i < 5; i++)` dipakai saat jumlah putarannya sudah diketahui, `while (kondisi)` berjalan selama syarat bernilai benar, dan `do...while` menjamin kode dijalankan minimal satu kali sebelum memeriksa syarat. Di dalam perulangan, `break` menghentikan loop sepenuhnya, sedangkan `continue` melompati satu putaran saat ini dan langsung lanjut ke putaran berikutnya.',
+          },
+          {
+            type: 'heading',
+            text: '3. Array, Objek & Fungsi Modular',
+          },
+          {
+            type: 'callout',
+            title: 'Mengolah Kumpulan Data & Membungkus Logika',
+            points: [
+              'Array & Indeks Nol: `const daftar = ["HTML", "CSS", "JS"]` menyimpan daftar berurutan dengan indeks pertama selalu `0` (`daftar[0]` bernilai `"HTML"`). Method `.push()` menambah item di akhir, `.pop()` menghapus item terakhir, `.join(", ")` menggabungkan array menjadi string, `.slice()` menyalin sebagian irisan array, dan `.splice()` menyisipkan atau menghapus item di posisi tertentu.',
+              'Method Array Modern: `.map()` mengubah setiap item menjadi array baru, `.filter()` menyaring item yang lolos syarat tertentu, dan `.find()` mencari satu item pertama yang cocok.',
+              'Objek (`{ key: value }`): Menyimpan data terstruktur berpasangan kunci-nilai, misalnya `const peserta = { nama: "Budi", skor: 90 }`, yang diakses memakai titik (`peserta.nama`).',
+              'Fungsi & Scope: Fungsi dapat ditulis dengan deklarasi `function hitungTotal(harga, qty) { return harga * qty; }` maupun arrow function `const hitungTotal = (harga, qty) => harga * qty;`. Variabel yang dibuat di dalam fungsi atau blok `{ }` bersifat lokal dan tidak mencemari variabel global di luarnya.',
+            ],
+          },
+          {
+            type: 'heading',
+            text: '4. Manipulasi DOM & Event Listener pada Halaman Web',
+          },
+          {
+            type: 'paragraph',
+            text: 'DOM (Document Object Model) adalah representasi pohon elemen HTML yang dapat dikendalikan JavaScript. Gunakan `document.getElementById("id-elemen")` atau `document.querySelector(".class-elemen")` untuk memilih elemen, ubah teksnya lewat `.textContent`, baca isian kotak input lewat `.value`, ubah kelas gayanya lewat `.classList.toggle("aktif")`, dan dengarkan aksi pengguna dengan `tombol.addEventListener("click", () => { ... })`.',
           },
           {
             type: 'code',
             language: 'javascript',
-            filename: 'interaksi.js',
-            snippet: `let skorBelajar = 0;
+            filename: 'app.js',
+            snippet: `const pesertaKelas = [
+  { nama: 'Ayu', nilai: 88 },
+  { nama: 'Bagas', nilai: 70 },
+  { nama: 'Citra', nilai: 94 },
+];
 
-function tambahPoin() {
-  skorBelajar = skorBelajar + 10;
-  const labelSkor = document.getElementById('tampilan-skor');
-  labelSkor.textContent = 'Poin Kamu: ' + skorBelajar;
+function ringkasKelulusan(daftar, kkm = 75) {
+  const yangLulus = daftar.filter((siswa) => siswa.nilai >= kkm);
+  const daftarNama = yangLulus.map((siswa) => siswa.nama).join(', ');
+  return \`Lulus (\${yangLulus.length}/\${daftar.length}): \${daftarNama}\`;
+}
+
+console.log(ringkasKelulusan(pesertaKelas));
+
+// Contoh koneksi ke elemen DOM saat tombol diklik
+const tombolCek = document.querySelector('#btn-cek');
+const outputTeks = document.querySelector('#hasil-cek');
+
+if (tombolCek && outputTeks) {
+  tombolCek.addEventListener('click', () => {
+    outputTeks.textContent = ringkasKelulusan(pesertaKelas);
+  });
 }`,
             explanation:
-              'Setiap kali fungsi tambahPoin dijalankan, nilai variabel skorBelajar bertambah 10 lalu teks pada elemen HTML diperbarui seketika.',
+              'Skrip lengkap yang memadukan array of objects, fungsi dengan parameter default, method filter dan map, template literal, serta DOM event listener.',
           },
         ],
         quiz: {
           question:
-            'Kata kunci manakah di JavaScript yang tepat dipakai untuk menyimpan data skor yang nilainya akan terus bertambah?',
-          options: ['const', 'let', 'html', 'style'],
+            'Method array JavaScript manakah yang digunakan untuk menyaring elemen-elemen yang memenuhi syarat tertentu dan mengembalikannya sebagai array baru?',
+          options: ['.join()', '.filter()', '.pop()', '.slice()'],
           correctIndex: 1,
           explanation:
-            'Kata kunci let digunakan untuk variabel yang nilainya dapat diubah kembali selama program berjalan, seperti penghitung skor.',
+            'Method .filter() mengevaluasi setiap elemen terhadap fungsi kondisi dan mengembalikan array baru berisi elemen yang bernilai true.',
         },
       },
       {
-        id: 'tek-ai-3d',
+        id: 'tek-landing-project',
         number: 4,
-        title: 'Merancang Perintah AI & Koordinat 3D',
-        subtitle: 'Struktur instruksi AI yang presisi dan sistem tiga sumbu X, Y, Z',
-        readMinutes: 4,
-        xpReward: 30,
-        labLabel: 'Masuk ke Studio AI & Cetak 3D',
-        labRoute: '/ruang/teknologi/ai-3d',
+        title: 'Mini Project: Merakit Landing Page Website Utuh',
+        subtitle:
+          'Panduan arsitektur penuh menggabungkan struktur HTML, tata gaya CSS, dan interaksi JavaScript menjadi satu halaman siap pakai',
+        readMinutes: 10,
+        xpReward: 40,
+        labLabel: 'Buka Mini Project di Akademi Web',
+        labRoute: '/ruang/teknologi/coding',
         blocks: [
           {
             type: 'heading',
-            text: 'Menyusun Instruksi Terstruktur untuk Kecerdasan Buatan',
+            text: '1. Arsitektur Tiga Lapisan dalam Satu Halaman Web',
           },
           {
             type: 'paragraph',
-            text: 'Model kecerdasan buatan menghasilkan keluaran yang jauh lebih akurat apabila diberi instruksi spesifik. Daripada menulis perintah singkat yang kabur, susun perintah dengan empat unsur: objek utama, gaya visual, material permukaan, dan tujuan penggunaannya.',
-          },
-          {
-            type: 'heading',
-            text: 'Memahami Tiga Sumbu Ruang X, Y, dan Z',
-          },
-          {
-            type: 'paragraph',
-            text: 'Pada pemodelan benda tiga dimensi dan mesin cetak 3D, setiap titik sudut objek ditentukan oleh tiga garis sumbu yang saling tegak lurus. Menguasai arah ketiga sumbu ini mencegah benda melayang atau bertabrakan saat dicetak.',
+            text: 'Sebuah halaman web utuh selalu bekerja melalui kolaborasi tiga berkas terpisah dengan tanggung jawab jelas: HTML menyusun kerangka dan konten semantik, CSS membentuk identitas visual dan tata letak responsif, sedangkan JavaScript menghidupkan kalkulasi dan respons interaktif saat pengguna menekan tombol.',
           },
           {
             type: 'image',
-            src: '/images/books/koordinat-3d-xyz.webp',
-            alt: 'Sistem Koordinat Tiga Sumbu X Y Z',
-            caption: 'Gambar 4.1 — Arah pergerakan lebar X, tinggi Y, dan kedalaman Z pada ruang pemodelan 3D.',
+            src: '/images/books/landing-page-wireframe.webp',
+            alt: 'Struktur Tata Letak Landing Page Website',
+            caption:
+              'Gambar 4.1 — Susunan bagian Landing Page dari Navbar, Hero Section, Konten & Tabel, hingga Formulir Reservasi.',
             visualGuide:
-              'Ilustrasi kubus 3D di tengah bidang grid dengan panah merah sumbu X mendatar, panah hijau sumbu Y tegak ke atas, dan panah biru sumbu Z ke arah depan-belakang.',
+              'Skema kerangka halaman web vertikal dari atas ke bawah: bilah Navbar, kotak Hero Banner lebar, kartu daftar & tabel jadwal, serta kotak formulir reservasi dengan tombol hijau.',
           },
           {
             type: 'callout',
-            title: 'Rumus Cepat Mengingat Arah Sumbu',
+            title: 'Lima Tahap Perakitan Landing Page Jelajah Nusantara',
             points: [
-              'Sumbu X — Mengatur posisi dan ukuran mendatar ke kiri dan ke kanan.',
-              'Sumbu Y — Mengatur ketinggian objek dari alas ke puncak.',
-              'Sumbu Z — Mengatur kedalaman objek dari depan ke belakang.',
+              'Tahap 1 — Bilah Navigasi & Hero Section (HTML): Membuat `<nav class="navbar">` berisi merek dan menu, diikuti `<header class="hero">` dengan judul utama `<h1>` serta kalimat penawaran singkat.',
+              'Tahap 2 — Daftar Fasilitas & Tabel Paket (HTML): Menyajikan keunggulan layanan dengan `<ul>` dan rincian harga destinasi menggunakan `<table>`, `<th>`, dan `<td>`.',
+              'Tahap 3 — Formulir Reservasi Wisata (HTML): Menyediakan kolom `<input id="input-nama">`, `<input id="input-tiket" type="number">`, tombol aksi `<button id="btn-pesan">`, dan wadah keluaran `<div id="hasil-pesanan">`.',
+              'Tahap 4 — Tata Gaya Visual & Responsif (CSS): Menerapkan `display: flex` pada navbar, gradasi biru laut pada hero, kartu putih ber-`border-radius`, serta tombol hijau kontras.',
+              'Tahap 5 — Logika Kalkulasi Otomatis (JavaScript): Membaca nilai masukan nama dan jumlah tiket saat tombol diklik, mengalikan dengan harga satuan Rp 1.500.000, lalu menampilkan konfirmasi total biaya ke layar.',
             ],
+          },
+          {
+            type: 'heading',
+            text: '2. Kode Sumber Lengkap & Terintegrasi',
+          },
+          {
+            type: 'code',
+            language: 'html',
+            filename: 'landing-page-utuh.html',
+            snippet: `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jelajah Nusantara — Paket Wisata Edukasi</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, sans-serif; background: #f1f5f9; color: #0f172a; }
+    .navbar { display: flex; justify-content: space-between; align-items: center; background: #081236; color: #fff; padding: 14px 20px; }
+    .hero { background: linear-gradient(135deg, #0b1741, #1554b8); color: #fff; padding: 32px 20px; }
+    .hero h1 { font-size: 24px; margin-bottom: 8px; }
+    .kartu { background: #fff; margin: 16px; padding: 20px; border-radius: 12px; border: 1px solid #cbd5e1; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th { background: #0b1741; color: #fff; padding: 8px; text-align: left; }
+    td { border: 1px solid #cbd5e1; padding: 8px; }
+    input { padding: 8px 12px; border: 1px solid #94a3b8; border-radius: 8px; margin-right: 8px; }
+    #btn-pesan { background: #1db954; color: #fff; border: none; padding: 9px 16px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+    #hasil-pesanan { margin-top: 12px; font-weight: bold; color: #065f46; }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <strong>Jelajah Nusantara</strong>
+    <span>Paket • Jadwal • Reservasi</span>
+  </nav>
+
+  <header class="hero">
+    <h1>Eksplorasi Keindahan Raja Ampat &amp; Bromo</h1>
+    <p>Paket perjalanan edukasi dan budaya Nusantara bersama pemandu lokal berpengalaman.</p>
+  </header>
+
+  <main>
+    <section class="kartu">
+      <h2>Fasilitas &amp; Jadwal Keberangkatan</h2>
+      <ul>
+        <li>Transportasi Lokal &amp; Penginapan Nyaman</li>
+        <li>Dokumentasi Perjalanan &amp; Pemandu Budaya</li>
+      </ul>
+      <table>
+        <tr>
+          <th>Destinasi</th>
+          <th>Durasi</th>
+          <th>Biaya / Orang</th>
+        </tr>
+        <tr>
+          <td>Raja Ampat</td>
+          <td>4 Hari 3 Malam</td>
+          <td>Rp 1.500.000</td>
+        </tr>
+      </table>
+    </section>
+
+    <section class="kartu">
+      <h2>Formulir Reservasi Wisata</h2>
+      <input id="input-nama" type="text" placeholder="Nama Pemesan" />
+      <input id="input-tiket" type="number" value="2" min="1" style="width: 75px;" />
+      <button id="btn-pesan" type="button">Hitung &amp; Pesan</button>
+      <div id="hasil-pesanan"></div>
+    </section>
+  </main>
+
+  <script>
+    const tombolPesan = document.getElementById('btn-pesan');
+    tombolPesan.addEventListener('click', () => {
+      const nama = document.getElementById('input-nama').value.trim() || 'Tamu Nusantara';
+      const jumlah = Math.max(1, Number(document.getElementById('input-tiket').value) || 1);
+      const total = jumlah * 1500000;
+      document.getElementById('hasil-pesanan').textContent =
+        \`Terima kasih \${nama}! Total \${jumlah} tiket: Rp \${total.toLocaleString('id-ID')}\`;
+    });
+  </script>
+</body>
+</html>`,
+            explanation:
+              'Berkas HTML mandiri yang sudah menggabungkan seluruh komponen struktur HTML5, gaya CSS, dan logika JavaScript sehingga langsung berjalan saat dibuka di peramban.',
           },
         ],
         quiz: {
           question:
-            'Jika sebuah model bangun 3D tampak melayang di atas meja cetak, sumbu koordinat manakah yang perlu diturunkan nilainya?',
-          options: ['Sumbu X', 'Sumbu Y', 'Sumbu Z', 'Warna Tekstur'],
+            'Saat membangun interaksi tombol pesan di JavaScript, pasangan perintah DOM manakah yang digunakan untuk menangkap aksi klik dan menampilkan teks total biaya ke layar?',
+          options: [
+            'querySelectorAll dan console.log',
+            'addEventListener("click", ...) dan textContent',
+            'classList.remove dan border-collapse',
+            'Math.random dan display: flex',
+          ],
           correctIndex: 1,
           explanation:
-            'Sumbu Y mengatur posisi vertikal ketinggian objek sehingga menurunkan nilai Y akan menempelkan alas objek ke permukaan meja.',
+            'addEventListener("click", ...) menjalankan fungsi ketika tombol ditekan, sedangkan properti textContent memperbarui isi teks pada elemen hasil di layar.',
         },
       },
     ],
