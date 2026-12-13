@@ -74,9 +74,17 @@ const ROOM_CONFIGS: Record<Exclude<RoomSlug, 'literasi-nusantara'>, ResponsiveRo
           id: 'printer-3d',
           top: '31%',
           left: '48.1%',
-          label: 'AI & 3D',
+          label: 'TKJ',
           imageSrc: '/images/ruang/teknologi/printer-3d.webp',
           widthPercent: 11,
+        },
+        {
+          id: 'buku-materi',
+          top: '55.5%',
+          left: '62.5%',
+          label: 'Buku Materi',
+          imageSrc: '/images/ruang/teknologi/buku.webp',
+          widthPercent: 11.5,
         },
       ],
     },
@@ -95,9 +103,17 @@ const ROOM_CONFIGS: Record<Exclude<RoomSlug, 'literasi-nusantara'>, ResponsiveRo
           id: 'printer-3d',
           top: '30.8%',
           left: '48.7%',
-          label: 'AI & 3D',
+          label: 'TKJ',
           imageSrc: '/images/ruang/teknologi/printer-3d.webp',
           widthPercent: 10.2,
+        },
+        {
+          id: 'buku-materi',
+          top: '54.5%',
+          left: '61.5%',
+          label: 'Buku Materi',
+          imageSrc: '/images/ruang/teknologi/buku.webp',
+          widthPercent: 11,
         },
       ],
     },
@@ -375,7 +391,11 @@ function RoomCanvasContent() {
       return;
     }
     if (room.slug === 'teknologi' && spotId === 'printer-3d') {
-      router.replace('/ruang/teknologi/ai-3d');
+      router.replace('/ruang/teknologi/tkj');
+      return;
+    }
+    if (room.slug === 'teknologi' && spotId === 'buku-materi') {
+      router.replace('/ruang/teknologi/materi');
       return;
     }
     if (room.slug === 'sains' && spotId === 'mikroskop-sel') {
@@ -877,7 +897,7 @@ function RoomCanvasContent() {
         </div>
       )}
 
-      {!isEditMode && (
+      {!isEditMode && slug !== 'teknologi' && (
         <FloatingBookButton label="Pustaka Materi Ruang" roomSlug={slug} />
       )}
     </div>
