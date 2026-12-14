@@ -21,6 +21,9 @@ import {
   MateriChapterItem,
 } from '@/data/teknologiMateriData';
 import { getProgress, completeRoomActivity } from '@/lib/storage';
+import { playSfx } from '@/lib/soundEngine';
+import SoundToggleButton from '@/components/SoundToggleButton';
+import MentorAudioPlayer from '@/components/MentorAudioPlayer';
 
 type MainSubjectTab = 'coding' | 'tkj';
 
@@ -89,11 +92,13 @@ export default function TeknologiMateriPage() {
   };
 
   const handleSelectChapter = (chapterId: string) => {
+    playSfx('tab');
     setSelectedChapterId(chapterId);
     scrollToArticle();
   };
 
   const handleSwitchSubject = (nextSubject: MainSubjectTab) => {
+    playSfx('tab');
     setSubjectTab(nextSubject);
     setSearchQuery('');
     if (nextSubject === 'coding') {
@@ -105,6 +110,7 @@ export default function TeknologiMateriPage() {
   };
 
   const handleSwitchCodingTrack = (nextTrack: CodingTrack, jumpToContent = false) => {
+    playSfx('tab');
     setCodingTrack(nextTrack);
     setSearchQuery('');
     const first = CODING_MATERI_LIST.find((m) => m.track === nextTrack);
@@ -117,6 +123,7 @@ export default function TeknologiMateriPage() {
   const handleCopyCode = async (code: string, key: string) => {
     try {
       await navigator.clipboard.writeText(code);
+      playSfx('click');
       setCopiedKey(key);
       setTimeout(() => setCopiedKey(null), 1800);
     } catch {
@@ -125,6 +132,7 @@ export default function TeknologiMateriPage() {
   };
 
   const handleMarkRead = (chapterId: string) => {
+    playSfx('success');
     const updated = completeRoomActivity('teknologi', `materi-${chapterId}`, 20);
     setCompletedIds(updated.completedActivities['teknologi'] || []);
   };
@@ -139,7 +147,10 @@ export default function TeknologiMateriPage() {
       <header className="sticky top-0 z-30 bg-[#081236] text-white px-3 sm:px-6 h-14 flex items-center justify-between border-b border-[#162766] shrink-0">
         <button
           type="button"
-          onClick={() => router.replace('/ruang/teknologi')}
+          onClick={() => {
+            playSfx('click');
+            router.replace('/ruang/teknologi');
+          }}
           className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-200 hover:text-white transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
@@ -151,18 +162,22 @@ export default function TeknologiMateriPage() {
           <span>Buku Materi Teknologi</span>
         </div>
 
-        <button
-          type="button"
-          onClick={() =>
-            router.replace(
-              subjectTab === 'coding' ? '/ruang/teknologi/coding' : '/ruang/teknologi/tkj'
-            )
-          }
-          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#1DB954] hover:bg-[#189e47] text-white text-[11px] font-extrabold transition-colors cursor-pointer"
-        >
-          <span>{subjectTab === 'coding' ? 'Lab Coding' : 'Lab TKJ'}</span>
-          <ArrowRight className="w-3.5 h-3.5" />
-        </button>
+        <div className="flex items-center gap-2">
+          <SoundToggleButton />
+          <button
+            type="button"
+            onClick={() => {
+              playSfx('enterRoom');
+              router.replace(
+                subjectTab === 'coding' ? '/ruang/teknologi/coding' : '/ruang/teknologi/tkj'
+              );
+            }}
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#1DB954] hover:bg-[#189e47] text-white text-[11px] font-extrabold transition-colors cursor-pointer"
+          >
+            <span>{subjectTab === 'coding' ? 'Lab Coding' : 'Lab TKJ'}</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
       </header>
 
       <main className="flex-1 w-full max-w-6xl mx-auto p-3 sm:p-5 space-y-4">
@@ -317,6 +332,12 @@ export default function TeknologiMateriPage() {
                     {activeChapter.summary}
                   </p>
                 </div>
+
+                {/* Pemutar Audio Penjelasan Mentor */}
+                <MentorAudioPlayer
+                  audioSrc={`/audio/materi/${activeChapter.id}.mp3`}
+                  label={`Audio Mentor • Bab ${activeChapter.number}`}
+                />
 
                 {/* Paragraf Penjelasan */}
                 <div className="space-y-3 text-sm text-slate-700 leading-7">
@@ -473,13 +494,14 @@ export default function TeknologiMateriPage() {
                   ) : (
                     <button
                       type="button"
-                      onClick={() =>
+                      onClick={() => {
+                        playSfx('enterRoom');
                         router.replace(
                           subjectTab === 'coding'
                             ? '/ruang/teknologi/coding'
                             : '/ruang/teknologi/tkj'
-                        )
-                      }
+                        );
+                      }}
                       className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1554B8] hover:bg-[#114496] text-white text-xs font-extrabold transition-colors cursor-pointer"
                     >
                       <span>

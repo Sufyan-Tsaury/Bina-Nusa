@@ -24,6 +24,8 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { completeRoomActivity } from '@/lib/storage';
+import { playSfx } from '@/lib/soundEngine';
+import SoundToggleButton from '@/components/SoundToggleButton';
 
 type LabModuleTab = 'topologi' | 'crimping' | 'subnetting' | 'linux';
 type MissionId = 'misi-1' | 'misi-2' | 'misi-3';
@@ -594,6 +596,7 @@ export default function TkjLabPage() {
     isMobileView ? dev.mobile : dev.desktop;
 
   const loadMission = (nextId: MissionId) => {
+    playSfx('tab');
     const nextScenario = MISSIONS[nextId];
     setMissionId(nextId);
     setCables(nextScenario.initialCables.map((c) => ({ ...c })));
@@ -643,11 +646,13 @@ export default function TkjLabPage() {
 
   const handlePortClick = (deviceId: string, portId: string) => {
     if (!wiringMode) {
+      playSfx('click');
       setOpenDeviceId(deviceId);
       return;
     }
 
     if (isPortUsed(deviceId, portId)) {
+      playSfx('error');
       setCanvasNotice({
         ok: false,
         text: `Port ${portId} sudah terpasang kabel. Ketuk label kabel pada kanvas jika ingin melepasnya.`,
@@ -656,6 +661,7 @@ export default function TkjLabPage() {
     }
 
     if (!pendingPort) {
+      playSfx('click');
       setPendingPort({ deviceId, portId });
       const dev = scenario.devices.find((d) => d.id === deviceId);
       setCanvasNotice({
@@ -666,6 +672,7 @@ export default function TkjLabPage() {
     }
 
     if (pendingPort.deviceId === deviceId) {
+      playSfx('error');
       setCanvasNotice({
         ok: false,
         text: 'Tidak bisa menyambungkan kabel ke perangkat yang sama.',
@@ -684,6 +691,7 @@ export default function TkjLabPage() {
     };
 
     const health = evaluateCableHealth(newCable);
+    playSfx(health.valid ? 'cablePlug' : 'error');
     setCables((prev) => [...prev, newCable]);
     setPendingPort(null);
     setWiringMode(null);
@@ -696,6 +704,7 @@ export default function TkjLabPage() {
   };
 
   const handleRemoveCable = (cableId: string) => {
+    playSfx('cableUnplug');
     setCables((prev) => prev.filter((c) => c.id !== cableId));
     setCanvasNotice({ ok: true, text: 'Kabel dilepas dari port.' });
   };
@@ -738,10 +747,12 @@ export default function TkjLabPage() {
   const handleRequestDhcp = (pcId: string) => {
     const pcLink = findConnectedNeighbor(pcId, 'eth0');
     if (!pcLink) {
+      playSfx('error');
       setCanvasNotice({ ok: false, text: 'Kabel jaringan PC belum terpasang!' });
       return;
     }
     if (!pcLink.valid) {
+      playSfx('error');
       setCanvasNotice({ ok: false, text: pcLink.reason });
       return;
     }
@@ -757,6 +768,7 @@ export default function TkjLabPage() {
     }
 
     if (!reachesMikrotikLan || !mikrotik.dhcpEnabled || !parseIpv4(mikrotik.ether2Ip)) {
+      playSfx('error');
       setPcConfigs((prev) => ({
         ...prev,
         [pcId]: {
@@ -779,6 +791,7 @@ export default function TkjLabPage() {
     const assignedLastOctet = pcId === 'pc1' ? 101 : 102;
     const assignedIp = `${mtOctets[0]}.${mtOctets[1]}.${mtOctets[2]}.${assignedLastOctet}`;
 
+    playSfx('success');
     setPcConfigs((prev) => ({
       ...prev,
       [pcId]: {
@@ -808,11 +821,13 @@ export default function TkjLabPage() {
     };
 
     if (lower === 'cls' || lower === 'clear') {
+      playSfx('click');
       setCmdHistory((prev) => ({ ...prev, [pcId]: [] }));
       return;
     }
 
     if (lower === 'ipconfig') {
+      playSfx('click');
       appendLines([
         'Ethernet adapter Ethernet0:',
         `   DHCP Enabled. . . . . . . . . . . : ${cfg.mode === 'dhcp' ? 'Yes' : 'No'}`,
@@ -827,16 +842,19 @@ export default function TkjLabPage() {
     if (lower.startsWith('ping ')) {
       const target = lower.replace('ping ', '').trim();
       if (!parseIpv4(cfg.ip)) {
+        playSfx('error');
         appendLines(['PING: transmit failed. IPv4 Address pada PC ini belum diatur.']);
         return;
       }
 
       const pcLink = findConnectedNeighbor(pcId, 'eth0');
       if (!pcLink) {
+        playSfx('error');
         appendLines(['PING: transmit failed. Kabel LAN pada eth0 belum terpasang.']);
         return;
       }
       if (!pcLink.valid) {
+        playSfx('error');
         appendLines([`PING: transmit failed. ${pcLink.reason}`]);
         return;
       }
@@ -847,6 +865,7 @@ export default function TkjLabPage() {
       if (otherPcId) {
         const otherCfg = pcConfigs[otherPcId];
         if (!isSameSubnet(cfg.ip, otherCfg.ip, cfg.mask)) {
+          playSfx('error');
           appendLines([
             `Pinging ${target} with 32 bytes of data:`,
             'Destination host unreachable. (IP kedua PC tidak berada dalam satu subnet yang sama)',
@@ -861,6 +880,7 @@ export default function TkjLabPage() {
           findConnectedNeighbor(otherPcId, 'eth0')?.valid;
 
         if (directPeer || viaSwitch) {
+          playSfx('success');
           appendLines([
             `Pinging ${target} with 32 bytes of data:`,
             `Reply from ${target}: bytes=32 time<1ms TTL=128`,
@@ -881,6 +901,7 @@ export default function TkjLabPage() {
       } else if (pcLink.neighborId === 'switch') {
         const swToMt = findConnectedNeighbor('mikrotik', 'ether2');
         if (!swToMt || swToMt.neighborId !== 'switch') {
+          playSfx('error');
           appendLines([
             `Pinging ${target} with 32 bytes of data:`,
             'Request timed out. (Switch belum terhubung ke port ether2 MikroTik)',
@@ -888,6 +909,7 @@ export default function TkjLabPage() {
           return;
         }
         if (!swToMt.valid) {
+          playSfx('error');
           appendLines([`PING: transmit failed. ${swToMt.reason}`]);
           return;
         }
@@ -896,12 +918,14 @@ export default function TkjLabPage() {
 
       if (reachesMikrotikLan && target === mikrotik.ether2Ip) {
         if (!isSameSubnet(cfg.ip, mikrotik.ether2Ip, cfg.mask)) {
+          playSfx('error');
           appendLines([
             `Pinging ${target} with 32 bytes of data:`,
             'Destination host unreachable. (IP PC dan IP ether2 MikroTik beda subnet)',
           ]);
           return;
         }
+        playSfx('success');
         appendLines([
           `Pinging ${target} with 32 bytes of data:`,
           `Reply from ${target}: bytes=32 time=1ms TTL=64`,
@@ -913,6 +937,7 @@ export default function TkjLabPage() {
 
       if (target === '8.8.8.8' || target === '1.1.1.1' || target === ISP_IP) {
         if (!reachesMikrotikLan) {
+          playSfx('error');
           appendLines([
             `Pinging ${target} with 32 bytes of data:`,
             'Request timed out. (PC belum terhubung ke jalur LAN MikroTik)',
@@ -920,6 +945,7 @@ export default function TkjLabPage() {
           return;
         }
         if (!isSameSubnet(cfg.ip, mikrotik.ether2Ip, cfg.mask)) {
+          playSfx('error');
           appendLines([
             `Pinging ${target} with 32 bytes of data:`,
             'Destination host unreachable. (IP PC tidak satu jaringan dengan ether2 MikroTik)',
@@ -927,6 +953,7 @@ export default function TkjLabPage() {
           return;
         }
         if (cfg.gateway.trim() !== mikrotik.ether2Ip.trim()) {
+          playSfx('error');
           appendLines([
             `Pinging ${target} with 32 bytes of data:`,
             `Request timed out. (Default Gateway PC "${cfg.gateway || 'kosong'}" tidak mengarah ke IP ether2 MikroTik "${mikrotik.ether2Ip}")`,
@@ -935,6 +962,7 @@ export default function TkjLabPage() {
         }
         const mtToIsp = findConnectedNeighbor('mikrotik', 'ether1');
         if (!mtToIsp || mtToIsp.neighborId !== 'isp') {
+          playSfx('error');
           appendLines([
             `Pinging ${target} with 32 bytes of data:`,
             'Destination net unreachable. (Port ether1 MikroTik belum terhubung ke Modem ISP)',
@@ -942,10 +970,12 @@ export default function TkjLabPage() {
           return;
         }
         if (!mtToIsp.valid) {
+          playSfx('error');
           appendLines([`PING: transmit failed. ${mtToIsp.reason}`]);
           return;
         }
         if (!isSameSubnet(mikrotik.ether1Ip, ISP_IP, mikrotik.ether1Mask)) {
+          playSfx('error');
           appendLines([
             `Pinging ${target} with 32 bytes of data:`,
             'Destination net unreachable. (IP ether1 MikroTik belum satu segmen dengan ISP 202.150.10.1/30)',
@@ -953,6 +983,7 @@ export default function TkjLabPage() {
           return;
         }
         if (!mikrotik.natMasquerade) {
+          playSfx('error');
           appendLines([
             `Pinging ${target} with 32 bytes of data:`,
             'Request timed out. (Paket sampai ke ISP tetapi balasan hilang karena Firewall NAT Masquerade di MikroTik belum aktif!)',
@@ -960,6 +991,7 @@ export default function TkjLabPage() {
           return;
         }
 
+        playSfx('success');
         appendLines([
           `Pinging ${target} with 32 bytes of data:`,
           `Reply from ${target}: bytes=32 time=14ms TTL=56`,
@@ -973,10 +1005,12 @@ export default function TkjLabPage() {
         return;
       }
 
+      playSfx('error');
       appendLines([`Pinging ${target} with 32 bytes of data:`, 'Request timed out.']);
       return;
     }
 
+    playSfx('error');
     appendLines([`'${cmd}' tidak dikenali. Gunakan: ipconfig, ping <ip>, atau cls.`]);
   };
 
@@ -987,6 +1021,7 @@ export default function TkjLabPage() {
     if (activeConnector === 'A') {
       const nextEmpty = pinsA.findIndex((p) => p === null);
       if (nextEmpty !== -1) {
+        playSfx('cablePlug');
         const updated = [...pinsA];
         updated[nextEmpty] = color;
         setPinsA(updated);
@@ -994,6 +1029,7 @@ export default function TkjLabPage() {
     } else {
       const nextEmpty = pinsB.findIndex((p) => p === null);
       if (nextEmpty !== -1) {
+        playSfx('cablePlug');
         const updated = [...pinsB];
         updated[nextEmpty] = color;
         setPinsB(updated);
@@ -1002,6 +1038,7 @@ export default function TkjLabPage() {
   };
 
   const handleClearPin = (side: 'A' | 'B', idx: number) => {
+    playSfx('cableUnplug');
     setCrimpingResult(null);
     setTesterStep(null);
     if (side === 'A') {
@@ -1016,6 +1053,7 @@ export default function TkjLabPage() {
   };
 
   const handleResetCrimping = () => {
+    playSfx('click');
     setPinsA(Array(8).fill(null));
     setPinsB(Array(8).fill(null));
     setCrimpingResult(null);
@@ -1024,6 +1062,7 @@ export default function TkjLabPage() {
 
   const handleRunLanTester = () => {
     if (pinsA.some((p) => p === null) || pinsB.some((p) => p === null)) {
+      playSfx('error');
       setCrimpingResult({
         ok: false,
         message: 'Lengkapi seluruh 8 pin pada Konektor A dan Konektor B terlebih dahulu!',
@@ -1052,6 +1091,7 @@ export default function TkjLabPage() {
         pinsB.every((w, i) => w === T568A_PINOUT[i]);
 
       if (matchB || matchA) {
+        playSfx('success');
         setCrimpingResult({
           ok: true,
           message: `Lampu LED 1–8 menyala berurutan! Susunan kabel Straight-Through (${
@@ -1060,6 +1100,7 @@ export default function TkjLabPage() {
         });
         completeRoomActivity('teknologi', 'tkj-crimping', 25);
       } else {
+        playSfx('error');
         const wrongPins = pinsA
           .map((_, i) =>
             pinsA[i] !== T568B_PINOUT[i] || pinsB[i] !== T568B_PINOUT[i] ? i + 1 : null
@@ -1078,6 +1119,7 @@ export default function TkjLabPage() {
           pinsB.every((w, i) => w === T568A_PINOUT[i]));
 
       if (validCross) {
+        playSfx('success');
         setCrimpingResult({
           ok: true,
           message:
@@ -1085,6 +1127,7 @@ export default function TkjLabPage() {
         });
         completeRoomActivity('teknologi', 'tkj-crimping', 25);
       } else {
+        playSfx('error');
         setCrimpingResult({
           ok: false,
           message:
@@ -1096,6 +1139,7 @@ export default function TkjLabPage() {
 
   /* ==================== LOGIKA TAB 3: SUBNETTING ==================== */
   const handleSelectSubnetChallenge = (idx: number) => {
+    playSfx('tab');
     setSubnetIdx(idx);
     setSubMaskIn('');
     setSubNetIn('');
@@ -1113,7 +1157,10 @@ export default function TkjLabPage() {
     setSubnetFeedback({ checked: true, maskOk, netOk, bcastOk, hostOk });
 
     if (maskOk && netOk && bcastOk && hostOk) {
+      playSfx('success');
       completeRoomActivity('teknologi', `tkj-subnet-${currentSubnet.id}`, 25);
+    } else {
+      playSfx('error');
     }
   };
 
@@ -1125,11 +1172,13 @@ export default function TkjLabPage() {
     const promptPrefix = `teknisi@ubuntu-srv:~$ ${cmd}`;
 
     if (lower === 'clear') {
+      playSfx('click');
       setLinuxLog([]);
       return;
     }
 
     if (lower === 'help') {
+      playSfx('click');
       setLinuxLog((prev) => [
         ...prev,
         promptPrefix,
@@ -1146,6 +1195,7 @@ export default function TkjLabPage() {
     }
 
     if (lower === 'ip a' || lower === 'ifconfig') {
+      playSfx('click');
       setLinuxLog((prev) => [
         ...prev,
         promptPrefix,
@@ -1160,6 +1210,7 @@ export default function TkjLabPage() {
     }
 
     if (lower === 'sudo netplan apply' || lower === 'netplan apply') {
+      playSfx('success');
       setLinuxIpConfigured(true);
       completeRoomActivity('teknologi', 'tkj-linux-netplan', 20);
       setLinuxLog((prev) => [
@@ -1172,6 +1223,7 @@ export default function TkjLabPage() {
     }
 
     if (lower.includes('mkdir') && lower.includes('/var/www/sekolah')) {
+      playSfx('success');
       setLinuxWebFolderReady(true);
       setLinuxLog((prev) => [
         ...prev,
@@ -1183,6 +1235,7 @@ export default function TkjLabPage() {
 
     if (lower.includes('chmod 755') && lower.includes('/var/www/sekolah')) {
       if (!linuxWebFolderReady) {
+        playSfx('error');
         setLinuxLog((prev) => [
           ...prev,
           promptPrefix,
@@ -1190,6 +1243,7 @@ export default function TkjLabPage() {
         ]);
         return;
       }
+      playSfx('success');
       setLinuxChmodDone(true);
       completeRoomActivity('teknologi', 'tkj-linux-chmod', 20);
       setLinuxLog((prev) => [
@@ -1201,6 +1255,7 @@ export default function TkjLabPage() {
     }
 
     if (lower.includes('apt install bind9')) {
+      playSfx('success');
       setLinuxBindInstalled(true);
       completeRoomActivity('teknologi', 'tkj-linux-bind9', 20);
       setLinuxLog((prev) => [
@@ -1215,6 +1270,7 @@ export default function TkjLabPage() {
 
     if (lower.includes('systemctl status bind9')) {
       if (!linuxBindInstalled) {
+        playSfx('error');
         setLinuxLog((prev) => [
           ...prev,
           promptPrefix,
@@ -1222,6 +1278,7 @@ export default function TkjLabPage() {
         ]);
         return;
       }
+      playSfx('success');
       setLinuxLog((prev) => [
         ...prev,
         promptPrefix,
@@ -1232,6 +1289,7 @@ export default function TkjLabPage() {
       return;
     }
 
+    playSfx('error');
     setLinuxLog((prev) => [
       ...prev,
       promptPrefix,
@@ -1271,7 +1329,10 @@ export default function TkjLabPage() {
       <header className="sticky top-0 z-30 bg-[#081236] text-white px-3 sm:px-6 h-14 flex items-center justify-between border-b border-[#162766] shrink-0">
         <button
           type="button"
-          onClick={() => router.replace('/ruang/teknologi')}
+          onClick={() => {
+            playSfx('click');
+            router.replace('/ruang/teknologi');
+          }}
           className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-200 hover:text-white transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
@@ -1285,13 +1346,19 @@ export default function TkjLabPage() {
           </span>
         </div>
 
-        <button
-          type="button"
-          onClick={() => router.replace('/ruang/teknologi/materi')}
-          className="text-xs font-bold text-sky-300 hover:text-white cursor-pointer"
-        >
-          Buku Materi
-        </button>
+        <div className="flex items-center gap-2">
+          <SoundToggleButton />
+          <button
+            type="button"
+            onClick={() => {
+              playSfx('click');
+              router.replace('/ruang/teknologi/materi');
+            }}
+            className="text-xs font-bold text-sky-300 hover:text-white cursor-pointer"
+          >
+            Buku Materi
+          </button>
+        </div>
       </header>
 
       <main className="flex-1 w-full max-w-6xl mx-auto p-3 sm:p-5 space-y-4">
@@ -1311,7 +1378,10 @@ export default function TkjLabPage() {
               <button
                 key={tab.key}
                 type="button"
-                onClick={() => setActiveLabTab(tab.key)}
+                onClick={() => {
+                  playSfx('tab');
+                  setActiveLabTab(tab.key);
+                }}
                 className={`flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
                   active
                     ? 'bg-[#081236] text-white shadow-xs'
@@ -1411,6 +1481,7 @@ export default function TkjLabPage() {
                   <button
                     type="button"
                     onClick={() => {
+                      playSfx('click');
                       setWiringMode(null);
                       setPendingPort(null);
                     }}
@@ -1427,6 +1498,7 @@ export default function TkjLabPage() {
                   <button
                     type="button"
                     onClick={() => {
+                      playSfx('click');
                       setWiringMode('straight');
                       setPendingPort(null);
                       setCanvasNotice({
@@ -1447,6 +1519,7 @@ export default function TkjLabPage() {
                   <button
                     type="button"
                     onClick={() => {
+                      playSfx('click');
                       setWiringMode('crossover');
                       setPendingPort(null);
                       setCanvasNotice({
@@ -1483,7 +1556,10 @@ export default function TkjLabPage() {
                   <span>{canvasNotice.text}</span>
                   <button
                     type="button"
-                    onClick={() => setCanvasNotice(null)}
+                    onClick={() => {
+                      playSfx('click');
+                      setCanvasNotice(null);
+                    }}
                     className="text-slate-500 hover:text-slate-800 cursor-pointer shrink-0"
                   >
                     <X className="w-3.5 h-3.5" />
@@ -1558,6 +1634,7 @@ export default function TkjLabPage() {
                         type="button"
                         onClick={() => {
                           if (!wiringMode) {
+                            playSfx('click');
                             setOpenDeviceId(dev.id);
                           } else if (dev.ports.length === 1) {
                             handlePortClick(dev.id, dev.ports[0].id);
@@ -1637,7 +1714,10 @@ export default function TkjLabPage() {
                   </div>
                   <button
                     type="button"
-                    onClick={() => setOpenDeviceId(null)}
+                    onClick={() => {
+                      playSfx('click');
+                      setOpenDeviceId(null);
+                    }}
                     className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 cursor-pointer shrink-0"
                   >
                     <X className="w-4 h-4" />
@@ -1680,7 +1760,10 @@ export default function TkjLabPage() {
                         <button
                           key={t.key}
                           type="button"
-                          onClick={() => setMikrotikTab(t.key)}
+                          onClick={() => {
+                            playSfx('tab');
+                            setMikrotikTab(t.key);
+                          }}
                           className={`py-2 rounded-lg text-xs font-extrabold cursor-pointer ${
                             mikrotikTab === t.key
                               ? 'bg-[#081236] text-white'
@@ -1775,9 +1858,10 @@ export default function TkjLabPage() {
                         </div>
                         <button
                           type="button"
-                          onClick={() =>
-                            setMikrotik((prev) => ({ ...prev, dhcpEnabled: !prev.dhcpEnabled }))
-                          }
+                          onClick={() => {
+                            playSfx(!mikrotik.dhcpEnabled ? 'success' : 'click');
+                            setMikrotik((prev) => ({ ...prev, dhcpEnabled: !prev.dhcpEnabled }));
+                          }}
                           className={`px-4 py-2 rounded-xl text-xs font-extrabold cursor-pointer shrink-0 ${
                             mikrotik.dhcpEnabled
                               ? 'bg-[#1DB954] text-white'
@@ -1802,12 +1886,13 @@ export default function TkjLabPage() {
                         </div>
                         <button
                           type="button"
-                          onClick={() =>
+                          onClick={() => {
+                            playSfx(!mikrotik.natMasquerade ? 'success' : 'click');
                             setMikrotik((prev) => ({
                               ...prev,
                               natMasquerade: !prev.natMasquerade,
-                            }))
-                          }
+                            }));
+                          }}
                           className={`px-4 py-2 rounded-xl text-xs font-extrabold cursor-pointer shrink-0 ${
                             mikrotik.natMasquerade
                               ? 'bg-[#1DB954] text-white'
@@ -1826,7 +1911,10 @@ export default function TkjLabPage() {
                     <div className="grid grid-cols-2 p-1 rounded-xl bg-slate-100 border border-slate-200">
                       <button
                         type="button"
-                        onClick={() => setPcTab('adapter')}
+                        onClick={() => {
+                          playSfx('tab');
+                          setPcTab('adapter');
+                        }}
                         className={`py-2 rounded-lg text-xs font-extrabold cursor-pointer ${
                           pcTab === 'adapter'
                             ? 'bg-[#081236] text-white'
@@ -1837,7 +1925,10 @@ export default function TkjLabPage() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => setPcTab('cmd')}
+                        onClick={() => {
+                          playSfx('tab');
+                          setPcTab('cmd');
+                        }}
                         className={`py-2 rounded-lg text-xs font-extrabold cursor-pointer ${
                           pcTab === 'cmd'
                             ? 'bg-[#081236] text-white'
@@ -1853,12 +1944,13 @@ export default function TkjLabPage() {
                         <div className="flex flex-wrap items-center gap-2">
                           <button
                             type="button"
-                            onClick={() =>
+                            onClick={() => {
+                              playSfx('click');
                               setPcConfigs((prev) => ({
                                 ...prev,
                                 [activeDevice.id]: { ...prev[activeDevice.id], mode: 'static' },
-                              }))
-                            }
+                              }));
+                            }}
                             className={`px-3.5 py-2 rounded-lg font-extrabold border cursor-pointer ${
                               pcConfigs[activeDevice.id].mode === 'static'
                                 ? 'bg-[#1554B8] text-white border-[#1554B8]'
@@ -2058,6 +2150,7 @@ export default function TkjLabPage() {
                 <button
                   type="button"
                   onClick={() => {
+                    playSfx('tab');
                     setCrimpingTarget('straight');
                     handleResetCrimping();
                   }}
@@ -2072,6 +2165,7 @@ export default function TkjLabPage() {
                 <button
                   type="button"
                   onClick={() => {
+                    playSfx('tab');
                     setCrimpingTarget('crossover');
                     handleResetCrimping();
                   }}
@@ -2133,7 +2227,10 @@ export default function TkjLabPage() {
                 return (
                   <div
                     key={side}
-                    onClick={() => setActiveConnector(side)}
+                    onClick={() => {
+                      playSfx('click');
+                      setActiveConnector(side);
+                    }}
                     className={`rounded-2xl p-4 border-2 transition-all cursor-pointer space-y-3 ${
                       isSelectedSide
                         ? 'bg-[#081236] text-white border-[#1DB954]'

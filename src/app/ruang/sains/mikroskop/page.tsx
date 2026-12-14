@@ -16,6 +16,8 @@ import {
   Move,
 } from 'lucide-react';
 import { completeRoomActivity, getProgress } from '@/lib/storage';
+import { playSfx } from '@/lib/soundEngine';
+import SoundToggleButton from '@/components/SoundToggleButton';
 
 type LabTab = 'slides' | 'organelles' | 'mission';
 type ZoomLevel = '40x' | '100x' | '400x';
@@ -341,6 +343,7 @@ export default function MicroscopeBiologyLabPage() {
       : 'none';
 
   const handleSelectSpecimen = (nextId: SpecimenId) => {
+    playSfx('tab');
     setSpecimenId(nextId);
     setPanOffset({ x: 0, y: 0 });
     const firstOrg = SPECIMENS[nextId].organelles[0].id;
@@ -349,11 +352,13 @@ export default function MicroscopeBiologyLabPage() {
   };
 
   const handleSelectOrganelle = (orgId: string) => {
+    playSfx('click');
     setSelectedOrganelleId(orgId);
     setInspectedIds((prev) => (prev.includes(orgId) ? prev : [...prev, orgId]));
   };
 
   const handleNudgePan = (dx: number, dy: number) => {
+    playSfx('click');
     setPanOffset((prev) => ({
       x: Math.max(-45, Math.min(45, prev.x + dx)),
       y: Math.max(-45, Math.min(45, prev.y + dy)),
@@ -365,6 +370,7 @@ export default function MicroscopeBiologyLabPage() {
 
   const handleVerifyMission = () => {
     if (!lampOn) {
+      playSfx('error');
       setMissionFeedback({
         type: 'error',
         title: 'Lampu Kondensor Mati',
@@ -374,6 +380,7 @@ export default function MicroscopeBiologyLabPage() {
     }
 
     if (specimenId !== currentMission.targetSpecimen) {
+      playSfx('error');
       setMissionFeedback({
         type: 'error',
         title: 'Preparat Kaca Belum Sesuai',
@@ -383,6 +390,7 @@ export default function MicroscopeBiologyLabPage() {
     }
 
     if (zoom !== currentMission.requiredZoom) {
+      playSfx('error');
       setMissionFeedback({
         type: 'error',
         title: `Perbesaran Saat Ini ${zoom} (Target: ${currentMission.requiredZoom})`,
@@ -392,6 +400,7 @@ export default function MicroscopeBiologyLabPage() {
     }
 
     if (!isSharp) {
+      playSfx('error');
       setMissionFeedback({
         type: 'error',
         title: 'Bayangan Lensa Masih Kabur',
@@ -401,6 +410,7 @@ export default function MicroscopeBiologyLabPage() {
     }
 
     if (selectedOrganelleId !== currentMission.targetOrganelleId) {
+      playSfx('error');
       const targetOrgName =
         currentSpecimen.organelles.find((o) => o.id === currentMission.targetOrganelleId)?.name ||
         'organel target';
@@ -412,6 +422,7 @@ export default function MicroscopeBiologyLabPage() {
       return;
     }
 
+    playSfx('success');
     setSolvedMissions((prev) => (prev.includes(selectedMissionId) ? prev : [...prev, selectedMissionId]));
     setMissionFeedback({
       type: 'success',
@@ -426,6 +437,7 @@ export default function MicroscopeBiologyLabPage() {
   };
 
   const handleResetLab = () => {
+    playSfx('click');
     setSpecimenId('tumbuhan');
     setZoom('100x');
     setFocusValue(76);
@@ -447,7 +459,10 @@ export default function MicroscopeBiologyLabPage() {
       <header className="sticky top-0 z-30 bg-[#081236] text-white px-3 sm:px-6 h-14 flex items-center justify-between border-b border-[#162766] shrink-0">
         <button
           type="button"
-          onClick={() => router.replace('/ruang/sains')}
+          onClick={() => {
+            playSfx('click');
+            router.replace('/ruang/sains');
+          }}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-xs font-extrabold text-white transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
@@ -459,15 +474,18 @@ export default function MicroscopeBiologyLabPage() {
           <span>Lab Mikroskop Biologi Sel</span>
         </div>
 
-        <span
-          className={`px-2.5 py-1 rounded-md text-[10px] sm:text-xs font-extrabold ${
-            isCompleted
-              ? 'bg-[#1DB954] text-white'
-              : 'bg-[#11225E] text-slate-200 border border-[#223C94]'
-          }`}
-        >
-          {isCompleted ? 'Selesai' : 'Biologi SMP/SMA'}
-        </span>
+        <div className="flex items-center gap-2">
+          <SoundToggleButton />
+          <span
+            className={`px-2.5 py-1 rounded-md text-[10px] sm:text-xs font-extrabold ${
+              isCompleted
+                ? 'bg-[#1DB954] text-white'
+                : 'bg-[#11225E] text-slate-200 border border-[#223C94]'
+            }`}
+          >
+            {isCompleted ? 'Selesai' : 'Biologi SMP/SMA'}
+          </span>
+        </div>
       </header>
 
       <main className="flex-1 w-full max-w-4xl mx-auto p-3 sm:p-5 flex flex-col gap-3.5 sm:gap-4">
@@ -484,7 +502,12 @@ export default function MicroscopeBiologyLabPage() {
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => setLampOn((prev) => !prev)}
+                onClick={() => {
+                  setLampOn((prev) => {
+                    playSfx(!prev ? 'cablePlug' : 'cableUnplug');
+                    return !prev;
+                  });
+                }}
                 className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded font-extrabold text-[10px] transition-colors cursor-pointer ${
                   lampOn ? 'bg-[#1DB954] text-white' : 'bg-rose-600 text-white'
                 }`}
@@ -605,7 +628,10 @@ export default function MicroscopeBiologyLabPage() {
                 {(panOffset.x !== 0 || panOffset.y !== 0) && (
                   <button
                     type="button"
-                    onClick={() => setPanOffset({ x: 0, y: 0 })}
+                    onClick={() => {
+                      playSfx('click');
+                      setPanOffset({ x: 0, y: 0 });
+                    }}
                     className="px-2 py-0.5 rounded bg-[#1554B8] text-white cursor-pointer"
                   >
                     Tengah
@@ -629,7 +655,10 @@ export default function MicroscopeBiologyLabPage() {
                     <button
                       key={level}
                       type="button"
-                      onClick={() => setZoom(level)}
+                      onClick={() => {
+                        playSfx('tab');
+                        setZoom(level);
+                      }}
                       className={`py-1.5 rounded-md font-extrabold text-xs transition-colors cursor-pointer ${
                         zoom === level
                           ? 'bg-[#1554B8] text-white'
@@ -676,7 +705,10 @@ export default function MicroscopeBiologyLabPage() {
                       <button
                         key={f.id}
                         type="button"
-                        onClick={() => setStainFilter(f.id)}
+                        onClick={() => {
+                          playSfx('tab');
+                          setStainFilter(f.id);
+                        }}
                         className={`px-2 py-0.5 rounded text-[10px] font-bold cursor-pointer ${
                           stainFilter === f.id
                             ? 'bg-[#081236] text-white'
@@ -719,7 +751,10 @@ export default function MicroscopeBiologyLabPage() {
                 <button
                   key={tab.key}
                   type="button"
-                  onClick={() => setActiveTab(tab.key)}
+                  onClick={() => {
+                    playSfx('tab');
+                    setActiveTab(tab.key);
+                  }}
                   className={`py-2 px-2 rounded-md text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                     isActive
                       ? 'bg-[#081236] text-white shadow-xs'
@@ -813,7 +848,10 @@ export default function MicroscopeBiologyLabPage() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => setActiveTab('organelles')}
+                  onClick={() => {
+                    playSfx('tab');
+                    setActiveTab('organelles');
+                  }}
                   className="px-3.5 py-1.5 rounded-lg bg-[#1554B8] hover:bg-[#114394] text-white font-extrabold cursor-pointer"
                 >
                   Bedah Struktur Organel
@@ -883,6 +921,7 @@ export default function MicroscopeBiologyLabPage() {
                       key={m.id}
                       type="button"
                       onClick={() => {
+                        playSfx('tab');
                         setSelectedMissionId(m.id);
                         setMissionFeedback(null);
                       }}

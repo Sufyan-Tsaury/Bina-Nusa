@@ -31,6 +31,8 @@ import {
 } from '@/lib/storage';
 import RoomSimulatorPanel from '@/components/RoomSimulatorPanel';
 import FloatingBookButton from '@/components/FloatingBookButton';
+import { playSfx } from '@/lib/soundEngine';
+import SoundToggleButton from '@/components/SoundToggleButton';
 
 interface HotspotPosition {
   id: string;
@@ -295,6 +297,7 @@ function RoomCanvasContent() {
         <Link
           href="/#jalur-belajar"
           replace
+          onClick={() => playSfx('click')}
           className="mt-4 px-5 py-2.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-colors"
         >
           Kembali ke Pilihan Ruang
@@ -326,6 +329,7 @@ function RoomCanvasContent() {
   const hasCustomObjects = currentSpots.some((spot) => Boolean(spot.imageSrc));
 
   const handleCompleteActivity = (activityId: string) => {
+    playSfx('success');
     const updated = completeRoomActivity(room.slug, activityId, 30);
     setProgress(updated);
   };
@@ -379,6 +383,7 @@ function RoomCanvasContent() {
       : '';
 
   const handleCopySnippet = () => {
+    playSfx('click');
     navigator.clipboard.writeText(generatedSnippet);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -386,6 +391,7 @@ function RoomCanvasContent() {
 
   const handleSpotClick = (spotId: string) => {
     if (isEditMode) return;
+    playSfx('enterRoom');
     if (room.slug === 'teknologi' && spotId === 'monitor-python') {
       router.replace('/ruang/teknologi/coding');
       return;
@@ -423,12 +429,16 @@ function RoomCanvasContent() {
         <Link
           href="/#jalur-belajar"
           replace
+          onClick={() => playSfx('click')}
           className="fixed top-3 left-3 z-30 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold border border-rose-400/50 shadow-md transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Ruang Belajar</span>
         </Link>
       )}
+
+      {/* Tombol Mute Global Melayang */}
+      {!isEditMode && <SoundToggleButton variant="floating" />}
 
       {/* Panel Kontrol Editor Responsif Solid */}
       {isEditMode && room.slug !== 'literasi-nusantara' && (
@@ -740,6 +750,7 @@ function RoomCanvasContent() {
                   type="button"
                   onClick={() => {
                     if (regObj) {
+                      playSfx('enterRoom');
                       setSelectedRegion(regObj);
                       setRegionQuizChoice(null);
                     }
@@ -775,7 +786,10 @@ function RoomCanvasContent() {
           <div className="relative w-full max-w-3xl my-auto">
             <button
               type="button"
-              onClick={() => setActiveComponentId(null)}
+              onClick={() => {
+                playSfx('click');
+                setActiveComponentId(null);
+              }}
               aria-label="Tutup Simulasi"
               className="absolute -top-3 -right-3 z-10 w-9 h-9 rounded-full bg-rose-600 hover:bg-rose-700 text-white border border-rose-400/50 flex items-center justify-center shadow-lg transition-colors"
             >
@@ -795,7 +809,10 @@ function RoomCanvasContent() {
           <div className="relative w-full max-w-2xl bg-white rounded-2xl p-6 sm:p-7 border border-slate-300 shadow-2xl space-y-4 my-auto">
             <button
               type="button"
-              onClick={() => setSelectedRegion(null)}
+              onClick={() => {
+                playSfx('click');
+                setSelectedRegion(null);
+              }}
               aria-label="Tutup Wilayah"
               className="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center"
             >
@@ -860,12 +877,15 @@ function RoomCanvasContent() {
                       onClick={() => {
                         setRegionQuizChoice(idx);
                         if (idx === selectedRegion.correctIndex) {
+                          playSfx('success');
                           const updated = completeRoomActivity(
                             'literasi-nusantara',
                             selectedRegion.id,
                             30
                           );
                           setProgress(updated);
+                        } else {
+                          playSfx('error');
                         }
                       }}
                       className={`p-3 rounded-xl border text-left text-xs transition-all cursor-pointer disabled:cursor-default ${style}`}

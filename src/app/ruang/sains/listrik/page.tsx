@@ -15,6 +15,8 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { completeRoomActivity, getProgress } from '@/lib/storage';
+import { playSfx } from '@/lib/soundEngine';
+import SoundToggleButton from '@/components/SoundToggleButton';
 
 type LabTab = 'assemble' | 'ohm' | 'challenge';
 type CircuitTopology = 'seri' | 'paralel';
@@ -147,7 +149,9 @@ export default function OhmCircuitLabPage() {
 
   const handleTogglePart = (partId: ComponentSlot['id']) => {
     setInstalledParts((prev) => {
-      const next = { ...prev, [partId]: !prev[partId] };
+      const willInstall = !prev[partId];
+      playSfx(willInstall ? 'cablePlug' : 'cableUnplug');
+      const next = { ...prev, [partId]: willInstall };
       if (!next.battery || !next.switch || !next.resistor || !next.lamp) {
         setSwitchClosed(false);
       }
@@ -155,20 +159,38 @@ export default function OhmCircuitLabPage() {
     });
   };
 
+  const handleToggleSwitch = () => {
+    setSwitchClosed((prev) => {
+      const nextClosed = !prev;
+      const nextCurrent = nextClosed ? Number((voltage / rTotal).toFixed(2)) : 0;
+      if (!nextClosed) {
+        playSfx('cableUnplug');
+      } else if (nextCurrent > 1.5) {
+        playSfx('error');
+      } else {
+        playSfx('cablePlug');
+      }
+      return nextClosed;
+    });
+  };
+
   const applyPreset = (preset: 'seri-dasar' | 'paralel-optimal' | 'overload-test') => {
     setInstalledParts({ battery: true, switch: true, resistor: true, lamp: true });
     setSwitchClosed(true);
     if (preset === 'seri-dasar') {
+      playSfx('success');
       setTopology('seri');
       setVoltage(12);
       setR1(10);
       setR2(10);
     } else if (preset === 'paralel-optimal') {
+      playSfx('success');
       setTopology('paralel');
       setVoltage(12);
       setR1(20);
       setR2(20);
     } else {
+      playSfx('error');
       setTopology('paralel');
       setVoltage(24);
       setR1(10);
@@ -181,6 +203,7 @@ export default function OhmCircuitLabPage() {
 
   const handleVerifyChallenge = () => {
     if (!allPartsInstalled) {
+      playSfx('error');
       setChallengeFeedback({
         type: 'error',
         title: 'Sirkuit Belum Terpasang Lengkap',
@@ -190,6 +213,7 @@ export default function OhmCircuitLabPage() {
     }
 
     if (!switchClosed) {
+      playSfx('error');
       setChallengeFeedback({
         type: 'error',
         title: 'Saklar Masih Terbuka (OFF)',
@@ -199,6 +223,7 @@ export default function OhmCircuitLabPage() {
     }
 
     if (isOverload) {
+      playSfx('error');
       setChallengeFeedback({
         type: 'error',
         title: `Arus Berlebih (${currentAmpere.toFixed(2)} A > 1.50 A)`,
@@ -209,6 +234,7 @@ export default function OhmCircuitLabPage() {
 
     if (selectedMissionId === 1) {
       if (topology !== 'seri') {
+        playSfx('error');
         setChallengeFeedback({
           type: 'error',
           title: 'Topologi Harus SERI',
@@ -217,6 +243,7 @@ export default function OhmCircuitLabPage() {
         return;
       }
       if (Math.abs(currentAmpere - 0.6) > 0.05) {
+        playSfx('error');
         setChallengeFeedback({
           type: 'error',
           title: `Arus Terukur ${currentAmpere.toFixed(2)} A (Target: 0.60 A)`,
@@ -226,6 +253,7 @@ export default function OhmCircuitLabPage() {
       }
     } else if (selectedMissionId === 2) {
       if (topology !== 'paralel') {
+        playSfx('error');
         setChallengeFeedback({
           type: 'error',
           title: 'Topologi Harus PARALEL',
@@ -234,6 +262,7 @@ export default function OhmCircuitLabPage() {
         return;
       }
       if (Math.abs(currentAmpere - 1.2) > 0.05) {
+        playSfx('error');
         setChallengeFeedback({
           type: 'error',
           title: `Arus Terukur ${currentAmpere.toFixed(2)} A (Target: 1.20 A)`,
@@ -243,6 +272,7 @@ export default function OhmCircuitLabPage() {
       }
     } else if (selectedMissionId === 3) {
       if (voltage !== 18) {
+        playSfx('error');
         setChallengeFeedback({
           type: 'error',
           title: `Tegangan Saat Ini ${voltage} V (Target: 18 V)`,
@@ -251,6 +281,7 @@ export default function OhmCircuitLabPage() {
         return;
       }
       if (powerWatt < 20 || powerWatt > 25) {
+        playSfx('error');
         setChallengeFeedback({
           type: 'error',
           title: `Daya Terukur ${powerWatt.toFixed(1)} W (Target: 20.0 W – 25.0 W)`,
@@ -260,6 +291,7 @@ export default function OhmCircuitLabPage() {
       }
     }
 
+    playSfx('success');
     setSolvedMissions((prev) => (prev.includes(selectedMissionId) ? prev : [...prev, selectedMissionId]));
     setChallengeFeedback({
       type: 'success',
@@ -274,6 +306,7 @@ export default function OhmCircuitLabPage() {
   };
 
   const handleResetLab = () => {
+    playSfx('click');
     setInstalledParts({ battery: false, switch: false, resistor: false, lamp: false });
     setSwitchClosed(false);
     setTopology('seri');
@@ -303,7 +336,10 @@ export default function OhmCircuitLabPage() {
       <header className="sticky top-0 z-30 bg-[#081236] text-white px-3 sm:px-6 h-14 flex items-center justify-between border-b border-[#162766] shrink-0">
         <button
           type="button"
-          onClick={() => router.replace('/ruang/sains')}
+          onClick={() => {
+            playSfx('click');
+            router.replace('/ruang/sains');
+          }}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-xs font-extrabold text-white transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
@@ -315,15 +351,18 @@ export default function OhmCircuitLabPage() {
           <span>Lab Listrik &amp; Hukum Ohm</span>
         </div>
 
-        <span
-          className={`px-2.5 py-1 rounded-md text-[10px] sm:text-xs font-extrabold ${
-            isCompleted
-              ? 'bg-[#1DB954] text-white'
-              : 'bg-[#11225E] text-slate-200 border border-[#223C94]'
-          }`}
-        >
-          {isCompleted ? 'Selesai' : 'Fisika SMP/SMA'}
-        </span>
+        <div className="flex items-center gap-2">
+          <SoundToggleButton />
+          <span
+            className={`px-2.5 py-1 rounded-md text-[10px] sm:text-xs font-extrabold ${
+              isCompleted
+                ? 'bg-[#1DB954] text-white'
+                : 'bg-[#11225E] text-slate-200 border border-[#223C94]'
+            }`}
+          >
+            {isCompleted ? 'Selesai' : 'Fisika SMP/SMA'}
+          </span>
+        </div>
       </header>
 
       <main className="flex-1 w-full max-w-4xl mx-auto p-3 sm:p-5 flex flex-col gap-3.5 sm:gap-4">
@@ -340,6 +379,7 @@ export default function OhmCircuitLabPage() {
                 <button
                   type="button"
                   onClick={() => {
+                    playSfx('cablePlug');
                     setR1(20);
                     setR2(20);
                     setVoltage(12);
@@ -353,7 +393,7 @@ export default function OhmCircuitLabPage() {
               <button
                 type="button"
                 disabled={!allPartsInstalled}
-                onClick={() => setSwitchClosed((prev) => !prev)}
+                onClick={handleToggleSwitch}
                 className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded font-extrabold text-[10px] transition-colors ${
                   !allPartsInstalled
                     ? 'bg-slate-700 text-slate-400 cursor-not-allowed'
@@ -469,7 +509,7 @@ export default function OhmCircuitLabPage() {
                     if (!installedParts.switch) {
                       handleTogglePart('switch');
                     } else if (allPartsInstalled) {
-                      setSwitchClosed((prev) => !prev);
+                      handleToggleSwitch();
                     } else {
                       handleTogglePart('switch');
                     }
@@ -655,7 +695,10 @@ export default function OhmCircuitLabPage() {
                 <button
                   key={tab.key}
                   type="button"
-                  onClick={() => setActiveTab(tab.key)}
+                  onClick={() => {
+                    playSfx('tab');
+                    setActiveTab(tab.key);
+                  }}
                   className={`py-2 px-2 rounded-md text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                     isActive
                       ? 'bg-[#081236] text-white shadow-xs'
@@ -681,6 +724,7 @@ export default function OhmCircuitLabPage() {
                     <button
                       type="button"
                       onClick={() => {
+                        playSfx('cablePlug');
                         setInstalledParts({ battery: true, switch: true, resistor: true, lamp: true });
                       }}
                       className="text-[11px] font-extrabold text-[#1554B8] hover:underline cursor-pointer"
@@ -742,6 +786,8 @@ export default function OhmCircuitLabPage() {
                   <button
                     type="button"
                     onClick={() => {
+                      const nextCurrent = Number((voltage / rTotal).toFixed(2));
+                      playSfx(nextCurrent > 1.5 ? 'error' : 'success');
                       setSwitchClosed(true);
                       setActiveTab('ohm');
                     }}
@@ -762,7 +808,10 @@ export default function OhmCircuitLabPage() {
                 <div className="inline-flex rounded-lg bg-slate-200 p-1 gap-1">
                   <button
                     type="button"
-                    onClick={() => setTopology('seri')}
+                    onClick={() => {
+                      playSfx('tab');
+                      setTopology('seri');
+                    }}
                     className={`px-3 py-1 rounded text-xs font-extrabold cursor-pointer ${
                       topology === 'seri'
                         ? 'bg-[#1554B8] text-white'
@@ -773,7 +822,10 @@ export default function OhmCircuitLabPage() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => setTopology('paralel')}
+                    onClick={() => {
+                      playSfx('tab');
+                      setTopology('paralel');
+                    }}
                     className={`px-3 py-1 rounded text-xs font-extrabold cursor-pointer ${
                       topology === 'paralel'
                         ? 'bg-[#1554B8] text-white'
@@ -904,6 +956,7 @@ export default function OhmCircuitLabPage() {
                       key={m.id}
                       type="button"
                       onClick={() => {
+                        playSfx('tab');
                         setSelectedMissionId(m.id);
                         setChallengeFeedback(null);
                       }}

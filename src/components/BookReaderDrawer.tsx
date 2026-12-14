@@ -18,6 +18,8 @@ import {
   getReadChapterIds,
   markChapterAsRead,
 } from '@/data/booksData';
+import MentorAudioPlayer from '@/components/MentorAudioPlayer';
+import { playSfx } from '@/lib/soundEngine';
 import BookArticleImage from './BookArticleImage';
 
 interface BookReaderDrawerProps {
@@ -27,6 +29,14 @@ interface BookReaderDrawerProps {
   initialChapterId?: string;
   currentPath?: string;
 }
+
+const NARRATED_ROOM_SLUGS = new Set([
+  'teknologi',
+  'sains',
+  'matematika',
+  'literasi-digital',
+  'literasi-nusantara',
+]);
 
 function renderFormattedText(text: string): React.ReactNode {
   const parts = text.split(/(`[^`]+`)/g);
@@ -82,12 +92,25 @@ export default function BookReaderDrawer({
 
   if (!isOpen || !book) return null;
 
+  const effectiveChapterId =
+    activeChapterId ||
+    (initialChapterId && book.chapters.some((c) => c.id === initialChapterId)
+      ? initialChapterId
+      : book.chapters[0]?.id ?? '');
+
   const activeChapter =
-    book.chapters.find((c) => c.id === activeChapterId) ?? book.chapters[0];
+    book.chapters.find((c) => c.id === effectiveChapterId) ?? book.chapters[0];
   const isChapterRead = readIds.includes(activeChapter.id);
   const completedCount = book.chapters.filter((c) => readIds.includes(c.id)).length;
+  const hasNarration = NARRATED_ROOM_SLUGS.has(roomSlug);
+
+  const handleCloseDrawer = () => {
+    playSfx('click');
+    onClose();
+  };
 
   const handleCopyCode = async (snippet: string, idx: number) => {
+    playSfx('click');
     try {
       await navigator.clipboard.writeText(snippet);
       setCopiedIndex(idx);
@@ -97,7 +120,10 @@ export default function BookReaderDrawer({
     }
   };
 
-  const handleCompleteChapter = () => {
+  const handleCompleteChapter = (silent = false) => {
+    if (!silent) {
+      playSfx('success');
+    }
     const updated = markChapterAsRead(activeChapter.id);
     setReadIds(updated);
   };
@@ -109,8 +135,13 @@ export default function BookReaderDrawer({
       aria-modal="true"
       aria-label={book.bookTitle}
     >
+      {/* Pemutar Narasi Otomatis untuk 5 Bidang Materi */}
+      {hasNarration && activeChapter?.id && (
+        <MentorAudioPlayer audioSrc={`/audio/materi/${activeChapter.id}.mp3`} />
+      )}
+
       {/* Area klik luar untuk menutup */}
-      <div className="flex-1" onClick={onClose} />
+      <div className="flex-1" onClick={handleCloseDrawer} />
 
       {/* Panel Artikel */}
       <div className="relative w-full max-w-2xl bg-white h-full shadow-2xl flex flex-col overflow-hidden border-l border-slate-200">
@@ -132,7 +163,7 @@ export default function BookReaderDrawer({
 
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleCloseDrawer}
             aria-label="Tutup Buku"
             className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
           >
@@ -149,7 +180,12 @@ export default function BookReaderDrawer({
               <button
                 key={chap.id}
                 type="button"
-                onClick={() => setActiveChapterId(chap.id)}
+                onClick={() => {
+                  if (chap.id !== activeChapter.id) {
+                    playSfx('tab');
+                    setActiveChapterId(chap.id);
+                  }
+                }}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
                   active
                     ? 'bg-[#081236] text-white shadow-xs'
@@ -335,7 +371,9 @@ export default function BookReaderDrawer({
                     onClick={() => {
                       setSelectedOption(idx);
                       if (idx === activeChapter.quiz.correctIndex) {
-                        handleCompleteChapter();
+                        handleCompleteChapter(false);
+                      } else {
+                        playSfx('error');
                       }
                     }}
                     className={`text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-mono transition-all cursor-pointer ${style}`}
@@ -358,7 +396,7 @@ export default function BookReaderDrawer({
         <div className="bg-white border-t border-slate-200 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 shrink-0">
           <button
             type="button"
-            onClick={handleCompleteChapter}
+            onClick={() => handleCompleteChapter(false)}
             className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               isChapterRead
                 ? 'bg-emerald-100 text-emerald-900'
@@ -373,8 +411,8 @@ export default function BookReaderDrawer({
             <button
               type="button"
               onClick={() => {
-                handleCompleteChapter();
-                onClose();
+                handleCompleteChapter(true);
+                handleCloseDrawer();
               }}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#1DB954] hover:bg-[#189e47] text-white text-xs font-bold shadow-sm transition-all cursor-pointer"
             >
@@ -385,8 +423,8 @@ export default function BookReaderDrawer({
             <Link
               href={activeChapter.labRoute}
               onClick={() => {
-                handleCompleteChapter();
-                onClose();
+                handleCompleteChapter(true);
+                handleCloseDrawer();
               }}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#1DB954] hover:bg-[#189e47] text-white text-xs font-bold shadow-sm transition-all"
             >

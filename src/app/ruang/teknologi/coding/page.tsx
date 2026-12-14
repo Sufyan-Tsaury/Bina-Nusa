@@ -26,6 +26,8 @@ import {
   JS_LESSONS,
   shufflePiecesDeterministic,
 } from '@/data/codingCurriculum';
+import { playSfx } from '@/lib/soundEngine';
+import SoundToggleButton from '@/components/SoundToggleButton';
 
 interface PieceItem {
   uid: string;
@@ -229,6 +231,7 @@ export default function CodingAcademyPage() {
   const currentNotice = noticeMap[activeItemId] ?? null;
 
   const handleSelectIndex = (idx: number) => {
+    playSfx('tab');
     const clamped = Math.max(0, Math.min(totalItemsInStage - 1, idx));
     if (activeStage === 'project') {
       setSelectedProjectFileIdx(clamped);
@@ -242,6 +245,7 @@ export default function CodingAcademyPage() {
   };
 
   const handleSelectPiece = (piece: PieceItem) => {
+    playSfx('click');
     const baseBank = bankMap[activeItemId] ?? getInitialBank(activeItemId, targetPieces);
     setBankMap((prev) => ({
       ...prev,
@@ -255,6 +259,7 @@ export default function CodingAcademyPage() {
   };
 
   const handleRemovePiece = (piece: PieceItem) => {
+    playSfx('click');
     const baseBank = bankMap[activeItemId] ?? getInitialBank(activeItemId, targetPieces);
     setAssembledMap((prev) => ({
       ...prev,
@@ -268,6 +273,7 @@ export default function CodingAcademyPage() {
   };
 
   const handleResetPuzzle = () => {
+    playSfx('click');
     setAssembledMap((prev) => ({ ...prev, [activeItemId]: [] }));
     setBankMap((prev) => ({
       ...prev,
@@ -279,6 +285,7 @@ export default function CodingAcademyPage() {
 
   const handleDropReorder = (targetIdx: number) => {
     if (draggedIdx === null || draggedIdx === targetIdx) return;
+    playSfx('click');
     setAssembledMap((prev) => {
       const list = [...(prev[activeItemId] ?? [])];
       const [moved] = list.splice(draggedIdx, 1);
@@ -291,6 +298,7 @@ export default function CodingAcademyPage() {
 
   const handleRunAndCheck = () => {
     if (currentAssembled.length === 0) {
+      playSfx('error');
       setNoticeMap((prev) => ({
         ...prev,
         [activeItemId]: {
@@ -303,6 +311,7 @@ export default function CodingAcademyPage() {
     }
 
     if (currentAssembled.length < targetPieces.length) {
+      playSfx('error');
       setNoticeMap((prev) => ({
         ...prev,
         [activeItemId]: {
@@ -318,6 +327,7 @@ export default function CodingAcademyPage() {
     const expectedSequence = targetPieces.map((c) => c.trim()).join('\n');
 
     if (userSequence !== expectedSequence) {
+      playSfx('error');
       const firstWrongIdx = currentAssembled.findIndex(
         (p, idx) => p.code.trim() !== targetPieces[idx].trim()
       );
@@ -332,6 +342,7 @@ export default function CodingAcademyPage() {
       return;
     }
 
+    playSfx('success');
     setSolvedMap((prev) => ({ ...prev, [activeItemId]: true }));
     setNoticeMap((prev) => ({
       ...prev,
@@ -456,7 +467,10 @@ export default function CodingAcademyPage() {
       <header className="sticky top-0 z-30 bg-[#081236] text-white px-3 sm:px-6 h-13 flex items-center justify-between border-b border-[#162766] shrink-0">
         <button
           type="button"
-          onClick={() => router.replace('/ruang/teknologi')}
+          onClick={() => {
+            playSfx('click');
+            router.replace('/ruang/teknologi');
+          }}
           className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-200 hover:text-white transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
@@ -468,7 +482,7 @@ export default function CodingAcademyPage() {
           <span>Akademi Web</span>
         </div>
 
-        <span className="w-24 hidden sm:block" />
+        <SoundToggleButton />
       </header>
 
       <main className="flex-1 w-full max-w-5xl mx-auto p-3 sm:p-5 flex flex-col gap-3.5">
@@ -482,6 +496,7 @@ export default function CodingAcademyPage() {
                   key={tab.key}
                   type="button"
                   onClick={() => {
+                    playSfx('tab');
                     setActiveStage(tab.key);
                     setIsTopicMenuOpen(false);
                   }}
@@ -511,7 +526,10 @@ export default function CodingAcademyPage() {
 
               <button
                 type="button"
-                onClick={() => setIsTopicMenuOpen((prev) => !prev)}
+                onClick={() => {
+                  playSfx('click');
+                  setIsTopicMenuOpen((prev) => !prev);
+                }}
                 className="flex-1 flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-left transition-colors cursor-pointer"
               >
                 <span className="text-xs sm:text-sm font-extrabold text-[#0B1741] truncate">
@@ -587,7 +605,10 @@ export default function CodingAcademyPage() {
                         <button
                           key={file.id}
                           type="button"
-                          onClick={() => setSelectedProjectFileIdx(idx)}
+                          onClick={() => {
+                            playSfx('tab');
+                            setSelectedProjectFileIdx(idx);
+                          }}
                           className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs font-mono transition-colors cursor-pointer ${
                             isSelected
                               ? 'bg-[#1554B8] text-white font-bold'
