@@ -653,6 +653,231 @@ if (tombolCek && outputTeks) {
       },
     ],
   },
+
+  sains: {
+    roomSlug: 'sains',
+    roomTitle: 'Ruang Sains',
+    bookTitle: 'Pustaka Lengkap Biologi Sel & Listrik Dinamis',
+    description:
+      'Panduan lengkap mengamati struktur sel dengan mikroskop cahaya serta memahami rangkaian listrik seri-paralel, Hukum Ohm, konduktor-isolator, dan energi terbarukan.',
+    chapters: [
+      {
+        id: 'sains-biologi-sel',
+        number: 1,
+        title: 'Mikroskop Cahaya, Sel Prokariotik-Eukariotik & Organel Sel',
+        subtitle:
+          'Mengenal cara kerja lensa mikroskop serta membedakan struktur sel tumbuhan, sel hewan, bakteri, dan protista',
+        readMinutes: 10,
+        xpReward: 30,
+        labLabel: 'Praktik di Lab Mikroskop Sel',
+        labRoute: '/ruang/sains',
+        blocks: [
+          {
+            type: 'heading',
+            text: '1. Mengenal Sel dan Cara Kerja Mikroskop Cahaya',
+          },
+          {
+            type: 'paragraph',
+            text: 'Bayangkan sebuah rumah yang tersusun dari ribuan batu bata. Tubuh tumbuhan, hewan, dan manusia juga tersusun dari unit penyusun terkecil yang disebut `sel`. Karena ukuran rata-rata sel hanya sekitar 1 hingga 100 mikrometer, kita membutuhkan mikroskop cahaya yang menggabungkan `lensa objektif` di dekat kaca preparat dan `lensa okuler` di dekat mata untuk memperbesar bayangan hingga 400 kali.',
+          },
+          {
+            type: 'callout',
+            title: 'Bagian Utama Mikroskop & Tingkat Perbesaran',
+            points: [
+              'Perbesaran `40x` (Okuler 10x × Objektif 4x) — Melihat area preparat secara luas untuk mencari posisi sel dan menggesernya ke tengah bidang pandang.',
+              'Perbesaran `100x` (Okuler 10x × Objektif 10x) — Mengamati susunan antarsel serta bentuk keseluruhan organisme bersel satu.',
+              'Perbesaran `400x` (Okuler 10x × Objektif 40x) — Melihat organel di dalam sel secara rinci seperti butiran hijau kloroplas, nukleus, dan vakuola.',
+              'Lampu Kondensor & Sekrup Fokus — Kondensor menyinari spesimen dari bawah agar tampak terang, sedangkan sekrup fokus menggeser jarak lensa hingga bayangan sel terlihat tajam.',
+              'Pewarnaan & Kontras Fase — Pewarna `Metilen Biru` memperjelas inti sel yang bening, sedangkan filter kontras fase menonjolkan tepian membran sel.',
+            ],
+          },
+          {
+            type: 'heading',
+            text: '2. Perbedaan Sel Prokariotik dan Sel Eukariotik',
+          },
+          {
+            type: 'paragraph',
+            text: 'Perbedaan paling mendasar antara sel bakteri dengan sel tumbuhan maupun hewan terletak pada ada tidaknya selubung membran yang membungkus inti sel. Sel `prokariotik` belum memiliki membran inti sehingga materi genetiknya berkumpul bebas di daerah `nukleoid`, sedangkan sel `eukariotik` sudah memiliki inti sejati (`nukleus`) dan organel bermembran yang lengkap.',
+          },
+          {
+            type: 'heading',
+            text: '3. Bagian-Bagian Sel (Organel) dan Fungsinya',
+          },
+          {
+            type: 'callout',
+            title: 'Perbandingan Organel Pada Setiap Spesimen Uji',
+            points: [
+              'Sel Tumbuhan (`Daun Elodea`) — Berbentuk kaku seperti kotak karena dilindungi `Dinding Sel` selulosa, memiliki `Kloroplas` hijau untuk fotosintesis, serta `Vakuola Tengah` besar penyimpan cadangan air.',
+              'Sel Hewan (`Sel Epitel Pipi`) — Berbentuk lentur karena tidak memiliki dinding sel dan hanya dibungkus `Membran Plasma`; memiliki `Nukleus` sebagai pusat kendali genetik dan `Mitokondria` penghasil energi ATP.',
+              'Sel Prokariotik (`Bakteri Bacillus subtilis`) — Berukuran sangat kecil (0,5 – 5 µm), tidak memiliki membran inti maupun mitokondria, dan memakai `Flagela` untuk bergerak.',
+              'Protista Air Tawar (`Paramecium caudatum`) — Bergerak memakai rambut getar `Silia` dan memiliki `Vakuola Kontraktil` yang memompa kelebihan air keluar agar sel tidak pecah di air tawar.',
+            ],
+          },
+        ],
+        quiz: {
+          question:
+            'Organel pada Paramecium caudatum yang berfungsi memompa kelebihan air keluar dari tubuh sel agar tidak pecah di lingkungan air tawar adalah...',
+          options: [
+            'Kloroplas',
+            'Vakuola kontraktil',
+            'Dinding sel selulosa',
+            'Nukleoid',
+          ],
+          correctIndex: 1,
+          explanation:
+            'Vakuola kontraktil bekerja seperti pompa air otomatis pada protista air tawar untuk menjaga keseimbangan tekanan osmosis di dalam sel.',
+        },
+      },
+      {
+        id: 'sains-rangkaian-listrik',
+        number: 2,
+        title: 'Rangkaian Listrik Dasar, Seri & Paralel',
+        subtitle:
+          'Memahami syarat mengalirnya arus listrik, fungsi sakelar, serta perbedaan pembagian tegangan pada rangkaian seri dan paralel',
+        readMinutes: 9,
+        xpReward: 30,
+        labLabel: 'Praktik di Lab Listrik & Energi',
+        labRoute: '/ruang/sains',
+        blocks: [
+          {
+            type: 'heading',
+            text: '1. Syarat Mengalirnya Arus Listrik & Peran Sakelar',
+          },
+          {
+            type: 'paragraph',
+            text: 'Arus listrik adalah aliran muatan listrik dari kutub positif baterai (`+`) menuju kutub negatif (`-`) melalui kabel penghantar. Lampu indikator hanya akan menyala apabila seluruh kabel dan komponen terhubung membentuk `rangkaian tertutup` tanpa ada jalur yang terputus.',
+          },
+          {
+            type: 'paragraph',
+            text: '`Sakelar` berperan sebagai jembatan penghubung dan pemutus aliran arus. Ketika sakelar ditutup (`ON`), rangkaian menjadi tertutup sehingga arus mengalir dan lampu menyala; ketika sakelar dibuka (`OFF`), aliran terputus dan lampu padam.',
+          },
+          {
+            type: 'heading',
+            text: '2. Perbandingan Rangkaian Seri dan Rangkaian Paralel',
+          },
+          {
+            type: 'callout',
+            title: 'Ciri Utama Susunan Seri vs Susunan Paralel',
+            points: [
+              'Jalur Kabel — Rangkaian `Seri` hanya memiliki satu jalur tunggal tanpa cabang, sedangkan rangkaian `Paralel` memiliki dua atau lebih jalur bercabang.',
+              'Nyala Lampu & Pembagian Tegangan — Pada rangkaian seri, tegangan baterai terbagi ke setiap lampu sehingga nyalanya lebih redup. Pada rangkaian paralel, setiap cabang menerima tegangan penuh baterai sehingga semua lampu menyala terang.',
+              'Pengaruh Sakelar & Komponen Putus — Pada susunan seri, satu sakelar mengendalikan seluruh lampu sekaligus dan jika satu lampu putus maka semua lampu ikut padam. Pada susunan paralel, tiap cabang dapat memakai sakelar sendiri sehingga instalasi listrik rumah dipasang secara paralel.',
+            ],
+          },
+        ],
+        quiz: {
+          question:
+            'Mengapa instalasi lampu di setiap ruangan rumah dipasang menggunakan rangkaian paralel dibandingkan rangkaian seri?',
+          options: [
+            'Agar tegangan listrik turun setengahnya di setiap ruangan',
+            'Agar setiap lampu menyala terang dan dapat dinyalakan atau dimatikan secara terpisah',
+            'Karena rangkaian paralel hanya memakai satu jalur kabel tanpa cabang',
+            'Supaya semua lampu rumah padam bersamaan saat satu bohlam putus',
+          ],
+          correctIndex: 1,
+          explanation:
+            'Pada rangkaian paralel, setiap cabang memperoleh tegangan penuh dari sumber listrik dan memiliki jalur masing-masing sehingga sakelar tiap ruangan bekerja mandiri.',
+        },
+      },
+      {
+        id: 'sains-hukum-ohm',
+        number: 3,
+        title: 'Hukum Ohm, Daya Listrik & Batas Aman Arus (Overload)',
+        subtitle:
+          'Menghitung kuat arus I = V / R dan daya P = V × I serta mencegah kerusakan komponen akibat arus berlebih',
+        readMinutes: 11,
+        xpReward: 35,
+        labLabel: 'Uji Hukum Ohm di Lab Listrik',
+        labRoute: '/ruang/sains',
+        blocks: [
+          {
+            type: 'heading',
+            text: '1. Hubungan Tegangan (V), Hambatan (R) dan Kuat Arus (I)',
+          },
+          {
+            type: 'paragraph',
+            text: 'Di dalam rangkaian listrik terdapat tiga besaran utama yang saling berkaitan: `Tegangan Listrik (V)` dalam satuan Volt sebagai dorongan dari sumber baterai, `Hambatan Listrik (R)` dalam satuan Ohm (`Ω`) sebagai penahan laju elektron, dan `Kuat Arus Listrik (I)` dalam satuan Ampere (`A`).',
+          },
+          {
+            type: 'paragraph',
+            text: 'Sesuai `Hukum Ohm`, kuat arus berbanding lurus dengan tegangan dan berbanding terbalik dengan hambatan: `I = V / R`. Sebagai contoh, baterai `12 V` yang dihubungkan ke hambatan total `20 Ω` menghasilkan kuat arus `I = 12 / 20 = 0,60 A`. Sementara besar daya listrik dihitung memakai rumus `P = V × I` (satuan Watt).',
+          },
+          {
+            type: 'heading',
+            text: '2. Fungsi Resistor & Bahaya Arus Berlebih (Overload)',
+          },
+          {
+            type: 'callout',
+            title: 'Batas Arus Aman Komponen Beban (Hambatan Dalam 10 Ω)',
+            points: [
+              'Bohlam Pijar — Batas arus aman maksimal `1,5 A`; jika melebihi batas, filamen kawat terlalu panas lalu putus sehingga lampu padam.',
+              'Motor Kipas DC — Batas arus aman maksimal `2,0 A`; jika kelebihan beban, kumparan motor panas dan berhenti berputar.',
+              'Buzzer Alarm — Batas arus aman maksimal `1,1 A`; arus berlebih merusak elemen penghasil suara.',
+              'Peran Resistor — Pemasangan `resistor` memperbesar hambatan total rangkaian sehingga kuat arus `I` turun ke zona aman.',
+            ],
+          },
+        ],
+        quiz: {
+          question:
+            'Sebuah sumber baterai 12 Volt dihubungkan ke rangkaian dengan hambatan total 24 Ohm. Berapakah kuat arus listrik yang mengalir menurut Hukum Ohm?',
+          options: ['0,5 Ampere', '2,0 Ampere', '12 Ampere', '288 Ampere'],
+          correctIndex: 0,
+          explanation:
+            'Menggunakan rumus Hukum Ohm I = V / R, diperoleh I = 12 V / 24 Ω = 0,5 Ampere.',
+        },
+      },
+      {
+        id: 'sains-konduktor-energi',
+        number: 4,
+        title: 'Konduktor-Isolator, Energi Terbarukan & Sel Volta Jeruk',
+        subtitle:
+          'Menguji daya hantar listrik berbagai benda di sekitar kita serta membangkitkan listrik dari surya, angin, dan buah jeruk',
+        readMinutes: 10,
+        xpReward: 35,
+        labLabel: 'Eksperimen Bahan & Energi di Lab',
+        labRoute: '/ruang/sains',
+        blocks: [
+          {
+            type: 'heading',
+            text: '1. Konduktor Baik, Konduktor Lemah, dan Isolator',
+          },
+          {
+            type: 'paragraph',
+            text: 'Kemampuan suatu benda menghantarkan arus listrik bergantung pada susunan partikel di dalamnya. Logam memiliki banyak elektron bebas sehingga mudah dialiri arus, sedangkan plastik dan karet mengikat elektronnya dengan kuat sehingga menghambat arus.',
+          },
+          {
+            type: 'callout',
+            title: 'Hasil Pengujian Daya Hantar Bahan Sehari-hari',
+            points: [
+              'Konduktor Baik (`Koin Tembaga 0,5 Ω` & `Kunci Besi 2 Ω`) — Hambatan sangat kecil sehingga arus mengalir deras dan lampu indikator menyala terang.',
+              'Konduktor Lemah / Elektrolit (`Isi Pensil Grafit 18 Ω` & `Air Garam 25 Ω`) — Mampu menghantarkan listrik lewat karbon grafit atau ion garam terlarut, tetapi hambatannya cukup besar sehingga lampu menyala redup.',
+              'Isolator (`Air Murni 5 kΩ`, `Karet Penghapus 100 kΩ` & `Penggaris Plastik 100 kΩ`) — Hambatan sangat besar sehingga arus tertahan dan lampu tetap padam; dipakai sebagai pembungkus kabel agar aman disentuh.',
+            ],
+          },
+          {
+            type: 'heading',
+            text: '2. Pembangkit Energi Terbarukan & Baterai Buah Jeruk (Sel Volta)',
+          },
+          {
+            type: 'paragraph',
+            text: 'Energi listrik dapat dibangkitkan secara bersih dari alam memakai `Panel Surya` (sel fotovoltaik yang mengubah cahaya matahari langsung menjadi listrik) maupun `Turbin Angin` (tiupan angin memutar baling-baling untuk menggerakkan generator).',
+          },
+          {
+            type: 'paragraph',
+            text: 'Kita juga dapat merakit `Sel Volta` sederhana dari buah jeruk: cairan asam sitrat bertindak sebagai larutan `elektrolit` yang bereaksi dengan lempeng seng (`-`) dan tembaga (`+`). Satu buah jeruk menghasilkan tegangan sekitar `0,9 V`, sehingga untuk menyalakan lampu LED hijau yang membutuhkan minimal `2,5 V`, diperlukan sedikitnya `3 buah jeruk` yang dirangkai seri (`3 × 0,9 V = 2,7 V`).',
+          },
+        ],
+        quiz: {
+          question:
+            'Satu sel baterai buah jeruk menghasilkan tegangan 0,9 Volt. Berapa jumlah minimal buah jeruk yang harus dirangkai seri agar mampu menyalakan lampu LED hijau yang membutuhkan tegangan minimal 2,5 Volt?',
+          options: ['1 buah jeruk', '2 buah jeruk', '3 buah jeruk', '5 buah jeruk'],
+          correctIndex: 2,
+          explanation:
+            'Dengan 3 buah jeruk dirangkai seri, tegangan totalnya menjadi 3 × 0,9 V = 2,7 Volt, sehingga sudah melampaui ambang minimal 2,5 Volt untuk menyalakan LED hijau.',
+        },
+      },
+    ],
+  },
 };
 
 const READ_CHAPTERS_KEY = 'bina_nusa_read_chapters_v1';

@@ -60,7 +60,6 @@ export default function MentorAudioPlayer({ audioSrc }: MentorAudioPlayerProps) 
     window.addEventListener('bina-nusa-sound-change', syncMuteState);
     window.addEventListener('storage', syncMuteState);
 
-    // Pastikan sinkron dengan tombol Mute global meski nama event berbeda
     const muteWatcher = window.setInterval(syncMuteState, 300);
 
     tryPlay();

@@ -11,7 +11,6 @@ import {
   Sun,
   Focus,
   Eye,
-  Layers,
   Award,
   Move,
 } from 'lucide-react';
@@ -19,7 +18,7 @@ import { completeRoomActivity, getProgress } from '@/lib/storage';
 import { playSfx } from '@/lib/soundEngine';
 import SoundToggleButton from '@/components/SoundToggleButton';
 
-type LabTab = 'slides' | 'organelles' | 'mission';
+type LabTab = 'explore' | 'mission';
 type ZoomLevel = '40x' | '100x' | '400x';
 type StainFilter = 'normal' | 'methylene' | 'phase';
 type SpecimenId = 'tumbuhan' | 'hewan' | 'bakteri' | 'protista';
@@ -36,71 +35,61 @@ interface OrganellePin {
 interface SpecimenData {
   id: SpecimenId;
   name: string;
-  latinName: string;
-  category: 'Eukariotik • Tumbuhan' | 'Eukariotik • Hewan' | 'Prokariotik • Monera' | 'Eukariotik • Protista';
+  category: string;
   imageSrc: string;
   optimalFocus: number;
-  summary: string;
   keyTraits: string[];
   organelles: OrganellePin[];
 }
 
 interface ObservationMission {
   id: number;
-  level: string;
+  tag: string;
   title: string;
   targetSpecimen: SpecimenId;
   targetOrganelleId: string;
   requiredZoom: ZoomLevel;
   instruction: string;
-  hint: string;
 }
 
 const SPECIMENS: Record<SpecimenId, SpecimenData> = {
   tumbuhan: {
     id: 'tumbuhan',
     name: 'Sel Tumbuhan (Elodea)',
-    latinName: 'Elodea canadensis',
     category: 'Eukariotik • Tumbuhan',
     imageSrc: '/images/ruang/sains/sel-tumbuhan.webp',
     optimalFocus: 76,
-    summary:
-      'Sel eukariotik berdinding selulosa kaku dengan kloroplas hijau untuk fotosintesis dan vakuola tengah besar.',
-    keyTraits: ['Memiliki dinding sel selulosa', 'Memiliki kloroplas', 'Vakuola tengah berukuran besar'],
+    keyTraits: ['Dinding selulosa kaku', 'Punya kloroplas', 'Vakuola besar'],
     organelles: [
       {
         id: 'dinding-sel',
         name: 'Dinding Sel',
-        role: 'Pelindung & Penopang Kaku',
-        detail:
-          'Lapisan luar tersusun dari serat selulosa yang memberi bentuk geometris tetap dan melindungi sel dari tekanan turgor.',
+        role: 'Pelindung Kaku',
+        detail: 'Lapisan selulosa terluar yang menjaga bentuk sel tumbuhan tetap kokoh.',
         xPercent: 24,
         yPercent: 32,
       },
       {
         id: 'kloroplas',
         name: 'Kloroplas',
-        role: 'Tempat Fotosintesis',
-        detail:
-          'Organel bermembran ganda yang mengandung pigmen klorofil untuk menangkap energi cahaya matahari menjadi glukosa.',
+        role: 'Fotosintesis',
+        detail: 'Organel hijau berisi klorofil untuk mengubah cahaya matahari jadi energi.',
         xPercent: 68,
         yPercent: 38,
       },
       {
         id: 'nukleus-tumbuhan',
         name: 'Inti Sel (Nukleus)',
-        role: 'Pusat Kendali Genetik',
-        detail:
-          'Menyimpan kromosom (DNA) dan mengatur seluruh metabolisme serta ekspresi gen sel tumbuhan.',
+        role: 'Kendali Genetik',
+        detail: 'Menyimpan DNA dan mengatur seluruh aktivitas metabolisme sel.',
         xPercent: 42,
         yPercent: 58,
       },
       {
         id: 'vakuola',
         name: 'Vakuola Tengah',
-        role: 'Cadangan Air & Turgor',
-        detail:
-          'Kantung berisi cairan sel yang menjaga tekanan dinding sel agar jaringan daun tetap segar.',
+        role: 'Cadangan Air',
+        detail: 'Kantung cairan besar yang menjaga tekanan turgor agar daun tetap segar.',
         xPercent: 62,
         yPercent: 68,
       },
@@ -109,47 +98,40 @@ const SPECIMENS: Record<SpecimenId, SpecimenData> = {
   hewan: {
     id: 'hewan',
     name: 'Sel Hewan (Epitel Pipi)',
-    latinName: 'Homo sapiens (Mukosa)',
     category: 'Eukariotik • Hewan',
     imageSrc: '/images/ruang/sains/sel-hewan.webp',
     optimalFocus: 82,
-    summary:
-      'Sel eukariotik tanpa dinding sel sehingga bentuknya lentur, memiliki membran plasma tipis dan nukleus jelas di tengah.',
-    keyTraits: ['Tidak memiliki dinding sel', 'Tidak memiliki kloroplas', 'Memiliki lisosom & sentriol'],
+    keyTraits: ['Tanpa dinding sel', 'Bentuk lentur', 'Nukleus di tengah'],
     organelles: [
       {
         id: 'membran-plasma',
         name: 'Membran Plasma',
-        role: 'Pengatur Transportasi Zat',
-        detail:
-          'Lapisan fosfolipid bilayer selektif permeabel yang mengontrol keluar-masuknya ion dan molekul.',
+        role: 'Pintu Keluar-Masuk Zat',
+        detail: 'Lapisan tipis selektif permeabel yang menyaring ion dan molekul ke dalam sel.',
         xPercent: 26,
         yPercent: 44,
       },
       {
         id: 'nukleus-hewan',
         name: 'Inti Sel (Nukleus)',
-        role: 'Pusat Informasi Genetik',
-        detail:
-          'Terletak di bagian tengah sel epitel, tampak pekat saat diberi pewarna metilen biru.',
+        role: 'Pusat Genetik',
+        detail: 'Berada di tengah sel epitel dan tampak pekat saat diberi metilen biru.',
         xPercent: 50,
         yPercent: 50,
       },
       {
         id: 'mitokondria',
         name: 'Mitokondria',
-        role: 'Pembangkit Energi (ATP)',
-        detail:
-          'Tempat berlangsungnya respirasi aerob untuk menghasilkan molekul energi ATP bagi aktivitas sel.',
+        role: 'Pembangkit Energi',
+        detail: 'Tempat respirasi sel untuk menghasilkan molekul energi ATP.',
         xPercent: 68,
         yPercent: 36,
       },
       {
         id: 'sitoplasma-hewan',
         name: 'Sitoplasma',
-        role: 'Media Reaksi Metabolisme',
-        detail:
-          'Cairan sitosol tempat berlangsungnya glikolisis dan terlarutnya berbagai enzim seluler.',
+        role: 'Cairan Sel',
+        detail: 'Media cair tempat terlarutnya enzim dan berlangsungnya reaksi kimia sel.',
         xPercent: 64,
         yPercent: 66,
       },
@@ -158,47 +140,40 @@ const SPECIMENS: Record<SpecimenId, SpecimenData> = {
   bakteri: {
     id: 'bakteri',
     name: 'Bakteri Prokariotik',
-    latinName: 'Bacillus subtilis',
     category: 'Prokariotik • Monera',
     imageSrc: '/images/ruang/sains/bakteri.webp',
     optimalFocus: 68,
-    summary:
-      'Organisme uniseluler prokariotik yang tidak memiliki membran inti sel; materi genetiknya terkumpul di daerah nukleoid.',
-    keyTraits: ['Tanpa membran inti (Prokariotik)', 'Dinding sel peptidoglikan', 'Alat gerak berupa flagela'],
+    keyTraits: ['Tanpa membran inti', 'Dinding peptidoglikan', 'Bergerak dengan flagela'],
     organelles: [
       {
         id: 'nukleoid',
         name: 'Daerah Nukleoid',
-        role: 'DNA Sirkuler Tanpa Membran Inti',
-        detail:
-          'Ciri utama sel prokariotik: kromosom sirkuler berada langsung di dalam sitoplasma tanpa selubung nukleus.',
+        role: 'DNA Tanpa Selubung',
+        detail: 'Kromosom sirkuler bakteri yang berada langsung di sitoplasma tanpa membran inti.',
         xPercent: 48,
         yPercent: 48,
       },
       {
         id: 'peptidoglikan',
         name: 'Dinding Peptidoglikan',
-        role: 'Pelindung Tekanan Osmotik',
-        detail:
-          'Struktur polimer gula dan asam amino yang melindungi sel bakteri dari lisis.',
+        role: 'Pelindung Sel',
+        detail: 'Lapisan polimer pelindung agar sel bakteri tidak pecah akibat tekanan osmosis.',
         xPercent: 32,
         yPercent: 36,
       },
       {
         id: 'flagela',
         name: 'Flagela',
-        role: 'Alat Gerak Bakteri',
-        detail:
-          'Struktur cambuk protein yang berputar seperti baling-baling untuk mendorong bakteri bergerak di medium cair.',
+        role: 'Alat Gerak',
+        detail: 'Ekor cambuk protein yang berputar untuk mendorong bakteri berenang.',
         xPercent: 74,
         yPercent: 62,
       },
       {
         id: 'ribosom-bakteri',
         name: 'Ribosom 70S',
-        role: 'Sintesis Protein',
-        detail:
-          'Organel non-membran yang menerjemahkan kode mRNA menjadi rantai polipeptida/protein.',
+        role: 'Pembuat Protein',
+        detail: 'Butiran halus yang menerjemahkan kode genetik menjadi protein sel.',
         xPercent: 38,
         yPercent: 66,
       },
@@ -207,47 +182,40 @@ const SPECIMENS: Record<SpecimenId, SpecimenData> = {
   protista: {
     id: 'protista',
     name: 'Protista Air Tawar',
-    latinName: 'Paramecium caudatum',
     category: 'Eukariotik • Protista',
     imageSrc: '/images/ruang/sains/protista.webp',
     optimalFocus: 74,
-    summary:
-      'Mikroorganisme eukariotik bersel satu yang hidup di air tawar, bergerak cepat menggunakan ribuan rambut getar (silia).',
-    keyTraits: ['Eukariotik uniseluler', 'Bergerak dengan silia', 'Memiliki vakuola kontraktil'],
+    keyTraits: ['Bersel satu', 'Rambut getar silia', 'Vakuola kontraktil'],
     organelles: [
       {
         id: 'silia',
         name: 'Silia (Rambut Getar)',
-        role: 'Alat Gerak & Penangkap Makanan',
-        detail:
-          'Ribuan tonjolan halus di permukaan tubuh yang bergetar ritmis untuk berenang dan mengarahkan bakteri ke celah mulut.',
+        role: 'Alat Gerak & Makan',
+        detail: 'Ribuan rambut halus di tepi sel yang bergetar untuk berenang di air tawar.',
         xPercent: 25,
         yPercent: 40,
       },
       {
         id: 'vakuola-kontraktil',
         name: 'Vakuola Kontraktil',
-        role: 'Osmoregulasi (Pompa Air)',
-        detail:
-          'Memompa kelebihan air yang masuk secara osmosis dari lingkungan air tawar agar sel tidak pecah.',
+        role: 'Pompa Air Sel',
+        detail: 'Memompa kelebihan air keluar dari sel agar Paramecium tidak menggembung pecah.',
         xPercent: 66,
         yPercent: 34,
       },
       {
         id: 'makronukleus',
         name: 'Makronukleus',
-        role: 'Pengatur Metabolisme Harian',
-        detail:
-          'Inti sel berukuran besar yang mengendalikan fungsi vegetatif dan sintesis RNA pada Paramecium.',
+        role: 'Inti Metabolisme',
+        detail: 'Inti sel utama berukuran besar yang mengatur fungsi harian organisme.',
         xPercent: 50,
         yPercent: 52,
       },
       {
         id: 'vakuola-makanan',
         name: 'Vakuola Makanan',
-        role: 'Pencernaan Intraseluler',
-        detail:
-          'Kantung pencernaan yang beredar di sitoplasma untuk mencerna mikroorganisme yang masuk.',
+        role: 'Pencernaan Sel',
+        detail: 'Kantung yang mencerna bakteri dan partikel makanan di dalam sitoplasma.',
         xPercent: 62,
         yPercent: 68,
       },
@@ -258,45 +226,38 @@ const SPECIMENS: Record<SpecimenId, SpecimenData> = {
 const OBSERVATION_MISSIONS: ObservationMission[] = [
   {
     id: 1,
-    level: 'Level 1 • Botani',
-    title: 'Identifikasi Kloroplas Sel Tumbuhan',
+    tag: 'Kloroplas',
+    title: 'Temukan Kloroplas Sel Tumbuhan',
     targetSpecimen: 'tumbuhan',
     targetOrganelleId: 'kloroplas',
     requiredZoom: '400x',
-    instruction:
-      'Pasang preparat Sel Tumbuhan (Elodea), atur perbesaran lensa ke 400x, pertajam fokus lensa, lalu klik pin Kloroplas.',
-    hint: 'Pilih Sel Tumbuhan pada Tab 1, ubah perbesaran ke 400x, geser fokus mikrometer ke sekitar 76%, lalu klik Kloroplas.',
+    instruction: 'Pasang Sel Tumbuhan, atur zoom 400x dengan fokus tajam, lalu klik pin Kloroplas.',
   },
   {
     id: 2,
-    level: 'Level 2 • Mikrobiologi',
-    title: 'Amati Daerah Nukleoid Bakteri',
+    tag: 'Nukleoid',
+    title: 'Amati Nukleoid Bakteri',
     targetSpecimen: 'bakteri',
     targetOrganelleId: 'nukleoid',
     requiredZoom: '400x',
-    instruction:
-      'Ganti preparat ke Bakteri Prokariotik, perbesar hingga 400x dengan fokus tajam, lalu periksa Daerah Nukleoid.',
-    hint: 'Bakteri tidak memiliki membran inti sejati; fokus optimalnya berada di kisaran 68%.',
+    instruction: 'Ganti ke Bakteri Prokariotik, setel zoom 400x dan fokus tajam, lalu pilih Daerah Nukleoid.',
   },
   {
     id: 3,
-    level: 'Level 3 • Protista',
-    title: 'Temukan Vakuola Kontraktil Paramecium',
+    tag: 'Vakuola',
+    title: 'Cek Vakuola Kontraktil Protista',
     targetSpecimen: 'protista',
     targetOrganelleId: 'vakuola-kontraktil',
     requiredZoom: '400x',
-    instruction:
-      'Amati Protista Air Tawar pada perbesaran 400x dalam kondisi fokus tajam dan identifikasi organel pengatur kadar airnya.',
-    hint: 'Pilih Protista Air Tawar, setel perbesaran 400x, atur fokus sekitar 74%, lalu klik Vakuola Kontraktil.',
+    instruction: 'Buka Protista Air Tawar pada zoom 400x dengan fokus tajam, lalu klik Vakuola Kontraktil.',
   },
 ];
 
 export default function MicroscopeBiologyLabPage() {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<LabTab>('slides');
+  const [activeTab, setActiveTab] = useState<LabTab>('explore');
   const [isCompleted, setIsCompleted] = useState(false);
 
-  // State Optik Mikroskop
   const [specimenId, setSpecimenId] = useState<SpecimenId>('tumbuhan');
   const [zoom, setZoom] = useState<ZoomLevel>('100x');
   const [focusValue, setFocusValue] = useState<number>(76);
@@ -305,15 +266,12 @@ export default function MicroscopeBiologyLabPage() {
   const [panOffset, setPanOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [imgErrorMap, setImgErrorMap] = useState<Record<string, boolean>>({});
 
-  // State Organel & Misi
   const [selectedOrganelleId, setSelectedOrganelleId] = useState<string>('dinding-sel');
-  const [inspectedIds, setInspectedIds] = useState<string[]>(['dinding-sel']);
   const [selectedMissionId, setSelectedMissionId] = useState<number>(1);
   const [solvedMissions, setSolvedMissions] = useState<number[]>([]);
   const [missionFeedback, setMissionFeedback] = useState<{
     type: 'error' | 'success';
-    title: string;
-    detail: string;
+    text: string;
   } | null>(null);
 
   useEffect(() => {
@@ -328,11 +286,9 @@ export default function MicroscopeBiologyLabPage() {
     currentSpecimen.organelles.find((o) => o.id === selectedOrganelleId) ||
     currentSpecimen.organelles[0];
 
-  // Kalkulasi ketajaman fokus lensa
   const focusDiff = Math.abs(focusValue - currentSpecimen.optimalFocus);
   const blurPx = focusDiff <= 7 ? 0 : Math.min(6, Number(((focusDiff - 7) * 0.1).toFixed(2)));
   const isSharp = blurPx === 0 && lampOn;
-
   const zoomScale = zoom === '40x' ? 1 : zoom === '100x' ? 1.45 : 2.15;
 
   const filterCss =
@@ -346,15 +302,13 @@ export default function MicroscopeBiologyLabPage() {
     playSfx('tab');
     setSpecimenId(nextId);
     setPanOffset({ x: 0, y: 0 });
-    const firstOrg = SPECIMENS[nextId].organelles[0].id;
-    setSelectedOrganelleId(firstOrg);
+    setSelectedOrganelleId(SPECIMENS[nextId].organelles[0].id);
     setMissionFeedback(null);
   };
 
   const handleSelectOrganelle = (orgId: string) => {
     playSfx('click');
     setSelectedOrganelleId(orgId);
-    setInspectedIds((prev) => (prev.includes(orgId) ? prev : [...prev, orgId]));
   };
 
   const handleNudgePan = (dx: number, dy: number) => {
@@ -368,56 +322,48 @@ export default function MicroscopeBiologyLabPage() {
   const currentMission =
     OBSERVATION_MISSIONS.find((m) => m.id === selectedMissionId) || OBSERVATION_MISSIONS[0];
 
+  const isSpecimenReady = specimenId === currentMission.targetSpecimen;
+  const isZoomReady = zoom === currentMission.requiredZoom;
+  const isOrganelleReady = selectedOrganelleId === currentMission.targetOrganelleId;
+
   const handleVerifyMission = () => {
     if (!lampOn) {
       playSfx('error');
-      setMissionFeedback({
-        type: 'error',
-        title: 'Lampu Kondensor Mati',
-        detail: 'Nyalakan lampu kondensor mikroskop terlebih dahulu agar preparat terlihat.',
-      });
+      setMissionFeedback({ type: 'error', text: 'Nyalakan lampu kondensor mikroskop dulu.' });
       return;
     }
-
-    if (specimenId !== currentMission.targetSpecimen) {
+    if (!isSpecimenReady) {
       playSfx('error');
       setMissionFeedback({
         type: 'error',
-        title: 'Preparat Kaca Belum Sesuai',
-        detail: `Misi ini membutuhkan preparat ${SPECIMENS[currentMission.targetSpecimen].name}. Ganti preparat pada Tab 1.`,
+        text: `Ganti preparat ke ${SPECIMENS[currentMission.targetSpecimen].name}.`,
       });
       return;
     }
-
-    if (zoom !== currentMission.requiredZoom) {
+    if (!isZoomReady) {
       playSfx('error');
       setMissionFeedback({
         type: 'error',
-        title: `Perbesaran Saat Ini ${zoom} (Target: ${currentMission.requiredZoom})`,
-        detail: `Putar revolver lensa objektif ke perbesaran ${currentMission.requiredZoom} untuk melihat detail organel.`,
+        text: `Ubah perbesaran lensa ke ${currentMission.requiredZoom}.`,
       });
       return;
     }
-
     if (!isSharp) {
       playSfx('error');
       setMissionFeedback({
         type: 'error',
-        title: 'Bayangan Lensa Masih Kabur',
-        detail: `Putar slider Fokus Mikrometer mendekati ${currentSpecimen.optimalFocus}% hingga status menjadi Fokus Tajam.`,
+        text: `Geser sekrup fokus ke sekitar ${currentSpecimen.optimalFocus}% sampai tajam.`,
       });
       return;
     }
-
-    if (selectedOrganelleId !== currentMission.targetOrganelleId) {
+    if (!isOrganelleReady) {
       playSfx('error');
-      const targetOrgName =
+      const targetName =
         currentSpecimen.organelles.find((o) => o.id === currentMission.targetOrganelleId)?.name ||
         'organel target';
       setMissionFeedback({
         type: 'error',
-        title: 'Organel Target Belum Dipilih',
-        detail: `Klik pin atau tombol "${targetOrgName}" untuk mengidentifikasi struktur yang diminta.`,
+        text: `Klik pin "${targetName}" di dalam lensa mikroskop.`,
       });
       return;
     }
@@ -426,8 +372,7 @@ export default function MicroscopeBiologyLabPage() {
     setSolvedMissions((prev) => (prev.includes(selectedMissionId) ? prev : [...prev, selectedMissionId]));
     setMissionFeedback({
       type: 'success',
-      title: `${currentMission.title} Berhasil!`,
-      detail: `${activeOrganelle.name} berhasil diamati pada perbesaran ${zoom} (${activeOrganelle.role}).`,
+      text: `Tepat! ${activeOrganelle.name} (${activeOrganelle.role}) berhasil diamati.`,
     });
 
     if (!isCompleted) {
@@ -445,10 +390,8 @@ export default function MicroscopeBiologyLabPage() {
     setStainFilter('normal');
     setPanOffset({ x: 0, y: 0 });
     setSelectedOrganelleId('dinding-sel');
-    setInspectedIds(['dinding-sel']);
     setSolvedMissions([]);
     setMissionFeedback(null);
-    setActiveTab('slides');
   };
 
   const showFallbackIllustration = Boolean(imgErrorMap[currentSpecimen.imageSrc]);
@@ -456,7 +399,7 @@ export default function MicroscopeBiologyLabPage() {
   return (
     <div className="min-h-dvh w-full bg-[#F4F7FC] text-[#0B1741] flex flex-col">
       {/* Header Solid */}
-      <header className="sticky top-0 z-30 bg-[#081236] text-white px-3 sm:px-6 h-14 flex items-center justify-between border-b border-[#162766] shrink-0">
+      <header className="sticky top-0 z-30 bg-[#081236] text-white px-3 sm:px-6 h-13 flex items-center justify-between border-b border-[#162766] shrink-0">
         <button
           type="button"
           onClick={() => {
@@ -466,12 +409,12 @@ export default function MicroscopeBiologyLabPage() {
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-xs font-extrabold text-white transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Kembali ke Lab</span>
+          <span>Ruang Sains</span>
         </button>
 
         <div className="flex items-center gap-1.5 text-xs sm:text-sm font-extrabold tracking-tight">
           <Microscope className="w-4 h-4 text-[#1DB954]" />
-          <span>Lab Mikroskop Biologi Sel</span>
+          <span>Lab Mikroskop Sel</span>
         </div>
 
         <div className="flex items-center gap-2">
@@ -483,46 +426,43 @@ export default function MicroscopeBiologyLabPage() {
                 : 'bg-[#11225E] text-slate-200 border border-[#223C94]'
             }`}
           >
-            {isCompleted ? 'Selesai' : 'Biologi SMP/SMA'}
+            {isCompleted ? 'Selesai' : 'Biologi'}
           </span>
         </div>
       </header>
 
-      <main className="flex-1 w-full max-w-4xl mx-auto p-3 sm:p-5 flex flex-col gap-3.5 sm:gap-4">
-        {/* Panel Lensa Okuler & Kontrol Optik Mikroskop */}
-        <section className="rounded-xl bg-white border border-slate-300 shadow-xs overflow-hidden shrink-0">
-          <div className="bg-[#0B1741] text-white px-3.5 py-2 border-b border-[#223C94] flex flex-wrap items-center justify-between gap-2 text-[11px]">
-            <span className="font-extrabold flex items-center gap-1.5">
-              <Eye className="w-3.5 h-3.5 text-[#1DB954]" />
-              <span>
-                Lensa Okuler • {currentSpecimen.name} ({zoom})
+      <main className="flex-1 w-full max-w-4xl mx-auto p-3 sm:p-5 flex flex-col gap-3.5">
+        {/* Panel Lensa Okuler & Pengaturan Optik */}
+        <section className="rounded-xl bg-white border border-slate-300 shadow-xs overflow-hidden">
+          <div className="bg-[#0B1741] text-white px-3.5 py-2 border-b border-[#223C94] flex items-center justify-between gap-2 text-[11px]">
+            <span className="font-extrabold flex items-center gap-1.5 truncate">
+              <Eye className="w-3.5 h-3.5 text-[#1DB954] shrink-0" />
+              <span className="truncate">
+                {currentSpecimen.name} • {zoom}
               </span>
             </span>
 
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setLampOn((prev) => {
-                    playSfx(!prev ? 'cablePlug' : 'cableUnplug');
-                    return !prev;
-                  });
-                }}
-                className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded font-extrabold text-[10px] transition-colors cursor-pointer ${
-                  lampOn ? 'bg-[#1DB954] text-white' : 'bg-rose-600 text-white'
-                }`}
-              >
-                <Sun className="w-3 h-3" />
-                <span>{lampOn ? 'LAMPU: ON' : 'LAMPU: OFF'}</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setLampOn((prev) => {
+                  playSfx(!prev ? 'cablePlug' : 'cableUnplug');
+                  return !prev;
+                });
+              }}
+              className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded font-extrabold text-[10px] shrink-0 transition-colors cursor-pointer ${
+                lampOn ? 'bg-[#1DB954] text-white' : 'bg-rose-600 text-white'
+              }`}
+            >
+              <Sun className="w-3 h-3" />
+              <span>{lampOn ? 'LAMPU ON' : 'LAMPU OFF'}</span>
+            </button>
           </div>
 
-          <div className="p-4 sm:p-5 bg-slate-100 grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
-            {/* Viewport Lensa Melingkar */}
+          <div className="p-3.5 sm:p-5 bg-slate-100 grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+            {/* Viewport Lensa */}
             <div className="sm:col-span-6 flex flex-col items-center">
-              <div className="relative w-56 h-56 sm:w-64 sm:h-64 rounded-full border-[6px] border-[#081236] shadow-inner bg-slate-950 overflow-hidden flex items-center justify-center">
-                {/* Layer Gambar Preparat / Ilustrasi Cadangan */}
+              <div className="relative w-52 h-52 sm:w-60 sm:h-60 rounded-full border-[6px] border-[#081236] shadow-inner bg-slate-950 overflow-hidden flex items-center justify-center">
                 <div
                   style={{
                     transform: `translate(${panOffset.x}px, ${panOffset.y}px) scale(${zoomScale})`,
@@ -559,7 +499,6 @@ export default function MicroscopeBiologyLabPage() {
                     </svg>
                   )}
 
-                  {/* Pin Organel Interaktif di Atas Preparat */}
                   {isSharp &&
                     currentSpecimen.organelles.map((org, index) => {
                       const active = org.id === activeOrganelle.id;
@@ -586,17 +525,15 @@ export default function MicroscopeBiologyLabPage() {
                     })}
                 </div>
 
-                {/* Garis Skala Mikrometer Lensa */}
                 <div className="pointer-events-none absolute inset-0 border border-white/10 rounded-full" />
-                <div className="pointer-events-none absolute bottom-3 px-2.5 py-0.5 rounded-full bg-[#081236]/85 text-[10px] font-mono font-bold text-white border border-white/15">
-                  {zoom} • {isSharp ? 'FOKUS TAJAM' : !lampOn ? 'GELAP' : 'KABUR'}
+                <div className="pointer-events-none absolute bottom-2.5 px-2.5 py-0.5 rounded-full bg-[#081236]/85 text-[10px] font-mono font-bold text-white border border-white/15">
+                  {zoom} • {isSharp ? 'TAJAM' : !lampOn ? 'GELAP' : 'KABUR'}
                 </div>
               </div>
 
-              {/* Tombol Geser Meja Preparat (XY Stage) */}
-              <div className="mt-2.5 flex items-center gap-1.5 text-[10px] font-bold text-slate-600">
+              {/* Geser Meja */}
+              <div className="mt-2 flex items-center gap-1 text-[10px] font-bold text-slate-600">
                 <Move className="w-3 h-3 text-[#1554B8]" />
-                <span>Geser Meja:</span>
                 <button
                   type="button"
                   onClick={() => handleNudgePan(14, 0)}
@@ -640,66 +577,60 @@ export default function MicroscopeBiologyLabPage() {
               </div>
             </div>
 
-            {/* Panel Pengaturan Lensa & Detail Organel Aktif */}
+            {/* Kontrol Lensa & Info Organel Aktif */}
             <div className="sm:col-span-6 space-y-2.5 text-xs">
-              {/* Lensa Objektif */}
-              <div className="p-3 rounded-lg bg-white border border-slate-300 space-y-2">
+              <div className="p-2.5 rounded-lg bg-white border border-slate-300 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-extrabold text-[#0B1741]">
-                    Lensa Objektif (Perbesaran)
-                  </span>
-                  <span className="text-[10px] font-bold text-[#1554B8]">{currentSpecimen.category}</span>
+                  <span className="text-[11px] font-extrabold text-[#0B1741]">Perbesaran</span>
+                  <div className="flex gap-1">
+                    {(['40x', '100x', '400x'] as const).map((level) => (
+                      <button
+                        key={level}
+                        type="button"
+                        onClick={() => {
+                          playSfx('tab');
+                          setZoom(level);
+                        }}
+                        className={`px-2.5 py-1 rounded font-extrabold text-[11px] transition-colors cursor-pointer ${
+                          zoom === level
+                            ? 'bg-[#1554B8] text-white'
+                            : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                        }`}
+                      >
+                        {level}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-                <div className="grid grid-cols-3 gap-1.5">
-                  {(['40x', '100x', '400x'] as const).map((level) => (
-                    <button
-                      key={level}
-                      type="button"
-                      onClick={() => {
-                        playSfx('tab');
-                        setZoom(level);
-                      }}
-                      className={`py-1.5 rounded-md font-extrabold text-xs transition-colors cursor-pointer ${
-                        zoom === level
-                          ? 'bg-[#1554B8] text-white'
-                          : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                      }`}
-                    >
-                      {level}
-                    </button>
-                  ))}
-                </div>
-              </div>
 
-              {/* Sekrup Fokus Mikrometer */}
-              <div className="p-3 rounded-lg bg-white border border-slate-300 space-y-1.5">
-                <div className="flex items-center justify-between text-[11px] font-extrabold">
-                  <span className="inline-flex items-center gap-1 text-[#0B1741]">
-                    <Focus className="w-3.5 h-3.5 text-[#1554B8]" />
-                    <span>Sekrup Fokus: {focusValue}%</span>
-                  </span>
-                  <span className={isSharp ? 'text-[#1DB954]' : 'text-amber-600'}>
-                    {isSharp ? 'Fokus Tajam' : `Target ~${currentSpecimen.optimalFocus}%`}
-                  </span>
+                <div className="space-y-1 pt-1 border-t border-slate-200">
+                  <div className="flex items-center justify-between text-[11px] font-extrabold">
+                    <span className="inline-flex items-center gap-1 text-[#0B1741]">
+                      <Focus className="w-3.5 h-3.5 text-[#1554B8]" />
+                      <span>Fokus: {focusValue}%</span>
+                    </span>
+                    <span className={isSharp ? 'text-[#1DB954]' : 'text-amber-600'}>
+                      {isSharp ? 'Tajam' : `~${currentSpecimen.optimalFocus}%`}
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min={10}
+                    max={100}
+                    value={focusValue}
+                    onChange={(e) => setFocusValue(Number(e.target.value))}
+                    className="w-full accent-[#1554B8] cursor-pointer"
+                  />
                 </div>
-                <input
-                  type="range"
-                  min={10}
-                  max={100}
-                  value={focusValue}
-                  onChange={(e) => setFocusValue(Number(e.target.value))}
-                  className="w-full accent-[#1554B8] cursor-pointer"
-                />
 
-                {/* Filter Pewarnaan Preparat */}
-                <div className="flex items-center justify-between gap-1.5 pt-1">
-                  <span className="text-[10px] font-bold text-slate-500">Pewarnaan:</span>
+                <div className="flex items-center justify-between gap-1 pt-1 border-t border-slate-200">
+                  <span className="text-[10px] font-bold text-slate-500">Filter:</span>
                   <div className="flex gap-1">
                     {(
                       [
                         { id: 'normal', label: 'Alami' },
                         { id: 'methylene', label: 'Metilen Biru' },
-                        { id: 'phase', label: 'Kontras Fase' },
+                        { id: 'phase', label: 'Kontras' },
                       ] as const
                     ).map((f) => (
                       <button
@@ -722,7 +653,7 @@ export default function MicroscopeBiologyLabPage() {
                 </div>
               </div>
 
-              {/* Kartu Organel Terpilih */}
+              {/* Kartu Organel Ringkas */}
               <div className="p-3 rounded-lg bg-[#081236] text-white border border-[#223C94] space-y-1">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-extrabold text-sky-300">{activeOrganelle.name}</span>
@@ -736,56 +667,59 @@ export default function MicroscopeBiologyLabPage() {
           </div>
         </section>
 
-        {/* Panel Navigasi 3 Tab */}
-        <section className="flex-1 rounded-xl bg-white border border-slate-300 shadow-xs p-3 sm:p-5 flex flex-col gap-3.5">
-          <div className="grid grid-cols-3 gap-1.5 sm:gap-2 p-1 rounded-lg bg-slate-200">
-            {(
-              [
-                { key: 'slides', label: '1. Baki Preparat', done: true },
-                { key: 'organelles', label: '2. Bedah Organel', done: inspectedIds.length >= 3 },
-                { key: 'mission', label: '3. Misi Pengamatan', done: solvedMissions.length > 0 },
-              ] as const
-            ).map((tab) => {
-              const isActive = activeTab === tab.key;
-              return (
-                <button
-                  key={tab.key}
-                  type="button"
-                  onClick={() => {
-                    playSfx('tab');
-                    setActiveTab(tab.key);
-                  }}
-                  className={`py-2 px-2 rounded-md text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                    isActive
-                      ? 'bg-[#081236] text-white shadow-xs'
-                      : 'text-slate-700 hover:text-[#0B1741]'
-                  }`}
-                >
-                  <span>{tab.label}</span>
-                  {tab.done && <CheckCircle2 className="w-3.5 h-3.5 text-[#1DB954] shrink-0" />}
-                </button>
-              );
-            })}
+        {/* Panel Bawah: Tab Ringkas */}
+        <section className="rounded-xl bg-white border border-slate-300 shadow-xs p-3.5 sm:p-4 flex flex-col gap-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="inline-flex p-0.5 rounded-lg bg-slate-200 border border-slate-300/80">
+              <button
+                type="button"
+                onClick={() => {
+                  playSfx('tab');
+                  setActiveTab('explore');
+                }}
+                className={`px-3 py-1 rounded-md text-xs font-extrabold transition-all cursor-pointer ${
+                  activeTab === 'explore'
+                    ? 'bg-[#081236] text-white shadow-2xs'
+                    : 'text-slate-700 hover:text-[#0B1741]'
+                }`}
+              >
+                Eksplorasi
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  playSfx('tab');
+                  setActiveTab('mission');
+                }}
+                className={`px-3 py-1 rounded-md text-xs font-extrabold inline-flex items-center gap-1 transition-all cursor-pointer ${
+                  activeTab === 'mission'
+                    ? 'bg-[#081236] text-white shadow-2xs'
+                    : 'text-slate-700 hover:text-[#0B1741]'
+                }`}
+              >
+                <span>Misi</span>
+                {solvedMissions.length > 0 && (
+                  <span className="px-1.5 py-0.2 rounded-full bg-[#1DB954] text-white text-[10px]">
+                    {solvedMissions.length}/{OBSERVATION_MISSIONS.length}
+                  </span>
+                )}
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleResetLab}
+              className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-500 hover:text-rose-600 cursor-pointer"
+            >
+              <RotateCcw className="w-3 h-3" />
+              <span>Reset</span>
+            </button>
           </div>
 
-          {/* TAB 1: BAKI KACA PREPARAT */}
-          {activeTab === 'slides' && (
+          {activeTab === 'explore' ? (
             <div className="space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-xs font-bold text-slate-700">
-                  Pilih kaca preparat untuk diletakkan di meja benda mikroskop:
-                </p>
-                <button
-                  type="button"
-                  onClick={handleResetLab}
-                  className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-600 hover:text-rose-600 shrink-0 cursor-pointer"
-                >
-                  <RotateCcw className="w-3 h-3" />
-                  <span>Reset Lab</span>
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {/* Pilihan Preparat Ringkas */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {(Object.keys(SPECIMENS) as SpecimenId[]).map((key) => {
                   const item = SPECIMENS[key];
                   const selected = item.id === specimenId;
@@ -794,86 +728,28 @@ export default function MicroscopeBiologyLabPage() {
                       key={item.id}
                       type="button"
                       onClick={() => handleSelectSpecimen(item.id)}
-                      className={`p-3.5 rounded-lg border text-left transition-all cursor-pointer flex items-start justify-between gap-2.5 ${
+                      className={`p-2.5 rounded-lg border text-left transition-all cursor-pointer ${
                         selected
                           ? 'bg-[#0B1741] border-[#0B1741] text-white'
                           : 'bg-slate-50 border-slate-300 text-[#0B1741] hover:border-[#1554B8]'
                       }`}
                     >
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs font-extrabold">{item.name}</span>
-                        </div>
-                        <p
-                          className={`text-[10px] italic ${
-                            selected ? 'text-sky-300' : 'text-[#1554B8]'
-                          }`}
-                        >
-                          {item.latinName} • {item.category}
-                        </p>
-                        <p
-                          className={`text-[11px] leading-relaxed ${
-                            selected ? 'text-slate-300' : 'text-slate-600'
-                          }`}
-                        >
-                          {item.summary}
-                        </p>
-                      </div>
-                      <span
-                        className={`px-2 py-0.5 rounded text-[10px] font-extrabold shrink-0 ${
-                          selected
-                            ? 'bg-[#1DB954] text-white'
-                            : 'bg-white border border-slate-300 text-slate-700'
+                      <p className="text-xs font-extrabold leading-snug">{item.name}</p>
+                      <p
+                        className={`mt-0.5 text-[10px] font-semibold ${
+                          selected ? 'text-sky-300' : 'text-slate-500'
                         }`}
                       >
-                        {selected ? 'Terpasang' : 'Pilih'}
-                      </span>
+                        {item.category}
+                      </p>
                     </button>
                   );
                 })}
               </div>
 
-              {/* Ciri Kunci Preparat Aktif */}
-              <div className="p-3 rounded-lg bg-slate-50 border border-slate-300 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="font-extrabold text-[#0B1741]">Ciri Utama:</span>
-                  {currentSpecimen.keyTraits.map((trait) => (
-                    <span
-                      key={trait}
-                      className="px-2.5 py-0.5 rounded-md bg-white border border-slate-300 font-semibold text-slate-700"
-                    >
-                      {trait}
-                    </span>
-                  ))}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    playSfx('tab');
-                    setActiveTab('organelles');
-                  }}
-                  className="px-3.5 py-1.5 rounded-lg bg-[#1554B8] hover:bg-[#114394] text-white font-extrabold cursor-pointer"
-                >
-                  Bedah Struktur Organel
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* TAB 2: BEDAH ORGANEL */}
-          {activeTab === 'organelles' && (
-            <div className="space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                  <Layers className="w-4 h-4 text-[#1554B8]" />
-                  <span>Daftar Struktur &amp; Organel pada {currentSpecimen.name}:</span>
-                </p>
-                <span className="text-[11px] font-bold text-slate-500">
-                  Diperiksa: {inspectedIds.length} struktur
-                </span>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {/* Chip Organel Terhubung ke Pin Lensa */}
+              <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-200">
+                <span className="text-[11px] font-extrabold text-slate-600 mr-1">Organel:</span>
                 {currentSpecimen.organelles.map((org, idx) => {
                   const active = org.id === activeOrganelle.id;
                   return (
@@ -881,38 +757,35 @@ export default function MicroscopeBiologyLabPage() {
                       key={org.id}
                       type="button"
                       onClick={() => handleSelectOrganelle(org.id)}
-                      className={`p-3.5 rounded-lg border text-left transition-all cursor-pointer space-y-1 ${
+                      className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-colors cursor-pointer ${
                         active
-                          ? 'bg-[#081236] border-[#081236] text-white'
-                          : 'bg-slate-50 border-slate-300 text-[#0B1741] hover:border-[#1554B8]'
+                          ? 'bg-[#1DB954] text-white'
+                          : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-extrabold">
-                          {idx + 1}. {org.name}
-                        </span>
-                        <span
-                          className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                            active ? 'bg-[#1DB954] text-white' : 'bg-white border border-slate-300 text-slate-700'
-                          }`}
-                        >
-                          {org.role}
-                        </span>
-                      </div>
-                      <p className={`text-[11px] leading-relaxed ${active ? 'text-slate-300' : 'text-slate-600'}`}>
-                        {org.detail}
-                      </p>
+                      {idx + 1}. {org.name}
                     </button>
                   );
                 })}
               </div>
-            </div>
-          )}
 
-          {/* TAB 3: MISI PENGAMATAN */}
-          {activeTab === 'mission' && (
-            <div className="space-y-3.5">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              {/* Ciri Singkat */}
+              <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-slate-600">
+                <span className="font-extrabold text-[#0B1741]">Ciri:</span>
+                {currentSpecimen.keyTraits.map((trait) => (
+                  <span
+                    key={trait}
+                    className="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 font-semibold"
+                  >
+                    {trait}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {/* Pemilih 3 Misi */}
+              <div className="flex flex-wrap gap-1.5">
                 {OBSERVATION_MISSIONS.map((m) => {
                   const active = m.id === selectedMissionId;
                   const solved = solvedMissions.includes(m.id);
@@ -925,61 +798,79 @@ export default function MicroscopeBiologyLabPage() {
                         setSelectedMissionId(m.id);
                         setMissionFeedback(null);
                       }}
-                      className={`p-2.5 rounded-lg border text-left transition-all cursor-pointer ${
+                      className={`px-3 py-1.5 rounded-lg border text-xs font-extrabold inline-flex items-center gap-1.5 transition-all cursor-pointer ${
                         active
                           ? 'bg-[#081236] border-[#081236] text-white'
                           : 'bg-slate-50 border-slate-300 text-[#0B1741] hover:border-[#1554B8]'
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-1 text-[10px] font-extrabold">
-                        <span className={active ? 'text-sky-300' : 'text-[#1554B8]'}>{m.level}</span>
-                        {solved && <CheckCircle2 className="w-3.5 h-3.5 text-[#1DB954]" />}
-                      </div>
-                      <p className="text-xs font-extrabold mt-0.5 line-clamp-1">{m.title}</p>
+                      <span>{m.tag}</span>
+                      {solved && <CheckCircle2 className="w-3.5 h-3.5 text-[#1DB954]" />}
                     </button>
                   );
                 })}
               </div>
 
-              <div className="p-4 rounded-lg bg-slate-50 border border-slate-300 border-l-4 border-l-[#1554B8] space-y-1.5 text-xs">
+              {/* Instruksi & Checklist Syarat Otomatis */}
+              <div className="p-3 rounded-lg bg-slate-50 border border-slate-300 space-y-2 text-xs">
                 <p className="font-extrabold text-[#0B1741]">{currentMission.title}</p>
-                <p className="text-[11px] text-slate-700 leading-relaxed">{currentMission.instruction}</p>
-                <p className="text-[11px] font-bold text-[#0B1741] pt-1">
-                  Status Lensa: <span className="text-[#1554B8]">{currentSpecimen.name}</span> • Zoom{' '}
-                  <span className="text-[#1554B8]">{zoom}</span> • Organel Terpilih:{' '}
-                  <span className="text-[#1DB954]">{activeOrganelle.name}</span>
-                </p>
+                <p className="text-[11px] text-slate-600">{currentMission.instruction}</p>
+
+                <div className="flex flex-wrap gap-1.5 pt-1 text-[10px] font-extrabold">
+                  <span
+                    className={`px-2 py-0.5 rounded ${
+                      isSpecimenReady ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'
+                    }`}
+                  >
+                    Preparat {isSpecimenReady ? '✓' : '•'}
+                  </span>
+                  <span
+                    className={`px-2 py-0.5 rounded ${
+                      isZoomReady ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'
+                    }`}
+                  >
+                    Zoom {currentMission.requiredZoom} {isZoomReady ? '✓' : '•'}
+                  </span>
+                  <span
+                    className={`px-2 py-0.5 rounded ${
+                      isSharp ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'
+                    }`}
+                  >
+                    Fokus Tajam {isSharp ? '✓' : '•'}
+                  </span>
+                  <span
+                    className={`px-2 py-0.5 rounded ${
+                      isOrganelleReady ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'
+                    }`}
+                  >
+                    Pin Organel {isOrganelleReady ? '✓' : '•'}
+                  </span>
+                </div>
               </div>
 
               {missionFeedback && (
                 <div
-                  className={`rounded-lg p-3 bg-white border border-slate-300 border-l-4 text-xs flex items-start gap-2.5 ${
+                  className={`rounded-lg p-2.5 bg-white border border-slate-300 border-l-4 text-xs flex items-center gap-2 ${
                     missionFeedback.type === 'error' ? 'border-l-rose-600' : 'border-l-[#1DB954]'
                   }`}
                 >
                   {missionFeedback.type === 'error' ? (
-                    <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                    <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
                   ) : (
-                    <CheckCircle2 className="w-4 h-4 text-[#1DB954] shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-4 h-4 text-[#1DB954] shrink-0" />
                   )}
-                  <div>
-                    <p className="font-extrabold text-[#0B1741]">{missionFeedback.title}</p>
-                    <p className="mt-0.5 text-[11px] text-slate-600">{missionFeedback.detail}</p>
-                  </div>
+                  <span className="font-bold text-[#0B1741]">{missionFeedback.text}</span>
                 </div>
               )}
 
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                <span className="text-[11px] font-bold text-slate-600">
-                  Misi Selesai: {solvedMissions.length}/{OBSERVATION_MISSIONS.length} Level
-                </span>
+              <div className="flex justify-end">
                 <button
                   type="button"
                   onClick={handleVerifyMission}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#1DB954] hover:bg-[#189e47] text-white text-xs sm:text-sm font-extrabold cursor-pointer"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#1DB954] hover:bg-[#189e47] text-white text-xs font-extrabold cursor-pointer"
                 >
                   <Award className="w-4 h-4" />
-                  <span>Verifikasi Pengamatan</span>
+                  <span>Cek Pengamatan</span>
                 </button>
               </div>
             </div>

@@ -3,6 +3,7 @@
 export type SoundEffectName =
   | 'click'
   | 'tab'
+  | 'pageFlip'
   | 'enterRoom'
   | 'cablePlug'
   | 'cableUnplug'
@@ -48,6 +49,9 @@ export function setSoundMuted(muted: boolean): void {
   if (typeof window === 'undefined') return;
   try {
     window.localStorage.setItem(SOUND_STORAGE_KEY, muted ? '1' : '0');
+    if (muted && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
     window.dispatchEvent(new CustomEvent(SOUND_EVENT_NAME, { detail: { muted } }));
   } catch {
     // Abaikan jika storage tidak tersedia
@@ -130,6 +134,18 @@ export function playSfx(effect: SoundEffectName): void {
       });
       break;
 
+    case 'pageFlip':
+      // Bunyi lembut saat membalik halaman buku materi
+      playTone(ctx, {
+        type: 'sine',
+        startFreq: 340,
+        endFreq: 590,
+        startTime: now,
+        duration: 0.095,
+        volume: 0.065,
+      });
+      break;
+
     case 'enterRoom':
       // Efek hangat saat masuk ruangan atau membuka objek 3D
       playTone(ctx, {
@@ -151,7 +167,7 @@ export function playSfx(effect: SoundEffectName): void {
       break;
 
     case 'cablePlug':
-      // Bunyi "cetek" mekanis saat mencolok konektor RJ-45
+      // Bunyi "cetek" mekanis saat mencolok konektor RJ-45 / komponen
       playTone(ctx, {
         type: 'triangle',
         startFreq: 260,

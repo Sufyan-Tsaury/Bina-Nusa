@@ -20,6 +20,7 @@ import {
 } from '@/data/booksData';
 import MentorAudioPlayer from '@/components/MentorAudioPlayer';
 import { playSfx } from '@/lib/soundEngine';
+import { completeRoomActivity } from '@/lib/storage';
 import BookArticleImage from './BookArticleImage';
 
 interface BookReaderDrawerProps {
@@ -90,16 +91,17 @@ export default function BookReaderDrawer({
     }
   }, [activeChapterId]);
 
-  if (!isOpen || !book) return null;
-
   const effectiveChapterId =
     activeChapterId ||
-    (initialChapterId && book.chapters.some((c) => c.id === initialChapterId)
+    (book && initialChapterId && book.chapters.some((c) => c.id === initialChapterId)
       ? initialChapterId
-      : book.chapters[0]?.id ?? '');
+      : book?.chapters[0]?.id ?? '');
 
   const activeChapter =
-    book.chapters.find((c) => c.id === effectiveChapterId) ?? book.chapters[0];
+    book?.chapters.find((c) => c.id === effectiveChapterId) ?? book?.chapters[0];
+
+  if (!isOpen || !book || !activeChapter) return null;
+
   const isChapterRead = readIds.includes(activeChapter.id);
   const completedCount = book.chapters.filter((c) => readIds.includes(c.id)).length;
   const hasNarration = NARRATED_ROOM_SLUGS.has(roomSlug);
@@ -125,6 +127,7 @@ export default function BookReaderDrawer({
       playSfx('success');
     }
     const updated = markChapterAsRead(activeChapter.id);
+    completeRoomActivity(roomSlug, activeChapter.id, activeChapter.xpReward);
     setReadIds(updated);
   };
 
@@ -182,7 +185,7 @@ export default function BookReaderDrawer({
                 type="button"
                 onClick={() => {
                   if (chap.id !== activeChapter.id) {
-                    playSfx('tab');
+                    playSfx('pageFlip');
                     setActiveChapterId(chap.id);
                   }
                 }}

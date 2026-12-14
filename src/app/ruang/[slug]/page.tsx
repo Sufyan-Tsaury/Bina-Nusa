@@ -31,6 +31,7 @@ import {
 } from '@/lib/storage';
 import RoomSimulatorPanel from '@/components/RoomSimulatorPanel';
 import FloatingBookButton from '@/components/FloatingBookButton';
+import BookReaderDrawer from '@/components/BookReaderDrawer';
 import { playSfx } from '@/lib/soundEngine';
 import SoundToggleButton from '@/components/SoundToggleButton';
 
@@ -133,6 +134,14 @@ const ROOM_CONFIGS: Record<Exclude<RoomSlug, 'literasi-nusantara'>, ResponsiveRo
           widthPercent: 14.4,
         },
         {
+          id: 'buku-materi',
+          top: '57.5%',
+          left: '53.5%',
+          label: 'Buku Materi Sains',
+          imageSrc: '/images/ruang/teknologi/buku.webp',
+          widthPercent: 11,
+        },
+        {
           id: 'papan-atom',
           top: '38.9%',
           left: '76.8%',
@@ -152,6 +161,14 @@ const ROOM_CONFIGS: Record<Exclude<RoomSlug, 'literasi-nusantara'>, ResponsiveRo
           label: 'Mikroskop Biologi Sel',
           imageSrc: '/images/ruang/sains/mikroskop.webp',
           widthPercent: 14.4,
+        },
+        {
+          id: 'buku-materi',
+          top: '57%',
+          left: '53.2%',
+          label: 'Buku Materi Sains',
+          imageSrc: '/images/ruang/teknologi/buku.webp',
+          widthPercent: 11,
         },
         {
           id: 'papan-atom',
@@ -210,6 +227,7 @@ function RoomCanvasContent() {
   const [isMobileView, setIsMobileView] = useState(false);
   const [progress, setProgress] = useState<BinaNusaProgress | null>(null);
   const [activeComponentId, setActiveComponentId] = useState<string | null>(null);
+  const [isBookDrawerOpen, setIsBookDrawerOpen] = useState(false);
   const [selectedRegion, setSelectedRegion] = useState<NusantaraRegionItem | null>(null);
   const [regionQuizChoice, setRegionQuizChoice] = useState<number | null>(null);
 
@@ -406,6 +424,10 @@ function RoomCanvasContent() {
     }
     if (room.slug === 'sains' && spotId === 'mikroskop-sel') {
       router.replace('/ruang/sains/mikroskop');
+      return;
+    }
+    if (room.slug === 'sains' && spotId === 'buku-materi') {
+      router.replace('/ruang/sains/materi');
       return;
     }
     if (room.slug === 'sains' && spotId === 'papan-atom') {
@@ -917,7 +939,13 @@ function RoomCanvasContent() {
         </div>
       )}
 
-      {!isEditMode && slug !== 'teknologi' && (
+      <BookReaderDrawer
+        isOpen={isBookDrawerOpen}
+        onClose={() => setIsBookDrawerOpen(false)}
+        roomSlug={room.slug}
+      />
+
+      {!isEditMode && slug !== 'teknologi' && slug !== 'sains' && (
         <FloatingBookButton label="Pustaka Materi Ruang" roomSlug={slug} />
       )}
     </div>
