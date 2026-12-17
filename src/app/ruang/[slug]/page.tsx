@@ -561,7 +561,7 @@ function RoomCanvasContent() {
       }}
       className="min-h-dvh w-full bg-[#081236] flex items-center justify-center overflow-hidden touch-none"
     >
-      {/* Tombol Kembali Bingkai Home di Kanan Atas dengan cahaya merah di pinggirnya */}
+      {/* Tombol Kembali Bingkai Home di Kiri Atas dengan cahaya merah di pinggirnya */}
       {!isEditMode && (
         <Link
           href="/#jalur-belajar"
@@ -569,7 +569,7 @@ function RoomCanvasContent() {
           onClick={() => playSfx('click')}
           title="Kembali ke Ruang Belajar"
           aria-label="Kembali ke Ruang Belajar"
-          className="group fixed top-3 right-3 z-30 block w-12 sm:w-14 hover:scale-105 active:scale-95 transition-transform duration-200"
+          className="group fixed top-3 left-3 z-40 block w-12 sm:w-14 hover:scale-105 active:scale-95 transition-transform duration-200"
         >
           <img
             src="/images/rooms/bingkai-home.webp"
@@ -580,8 +580,12 @@ function RoomCanvasContent() {
         </Link>
       )}
 
-      {/* Tombol Mute Global Melayang di Kiri Atas agar tidak bertabrakan dengan Bingkai Home */}
-      {!isEditMode && <SoundToggleButton variant="floating" className="left-3 right-auto" />}
+      {/* Tombol Mute Global Melayang di Kanan Atas */}
+      {!isEditMode && (
+        <div className="fixed top-3 right-3 z-40">
+          <SoundToggleButton />
+        </div>
+      )}
 
       {/* Panel Kontrol Editor Responsif Solid */}
       {isEditMode && (
