@@ -122,7 +122,7 @@ const ROOM_CONFIGS: Record<RoomSlug, ResponsiveRoomConfig> = {
     },
   },
   sains: {
-        desktop: {
+    desktop: {
       stage: { x: 0, y: 0, scale: 1 },
       spots: [
         {
@@ -182,7 +182,7 @@ const ROOM_CONFIGS: Record<RoomSlug, ResponsiveRoomConfig> = {
     },
   },
   'literasi-digital': {
-        desktop: {
+    desktop: {
       stage: { x: 0, y: 0, scale: 1 },
       spots: [
         {
@@ -192,14 +192,6 @@ const ROOM_CONFIGS: Record<RoomSlug, ResponsiveRoomConfig> = {
           label: 'Laptop Deteksi Phishing',
           imageSrc: '/images/ruang/literasi_digital/laptop.webp',
           widthPercent: 27.2,
-        },
-        {
-          id: 'tablet-hoaks',
-          top: '50.6%',
-          left: '56.4%',
-          label: 'Tablet Cek Fakta & Hoaks',
-          imageSrc: '/images/ruang/literasi_digital/tablet.webp',
-          widthPercent: 9,
         },
       ],
     },
@@ -214,19 +206,11 @@ const ROOM_CONFIGS: Record<RoomSlug, ResponsiveRoomConfig> = {
           imageSrc: '/images/ruang/literasi_digital/laptop.webp',
           widthPercent: 30,
         },
-        {
-          id: 'tablet-hoaks',
-          top: '48%',
-          left: '60%',
-          label: 'Tablet Cek Fakta & Hoaks',
-          imageSrc: '/images/ruang/literasi_digital/tablet.webp',
-          widthPercent: 16,
-        },
       ],
     },
   },
   matematika: {
-        desktop: {
+    desktop: {
       stage: { x: 0, y: 0, scale: 1 },
       spots: [
         {
@@ -248,7 +232,7 @@ const ROOM_CONFIGS: Record<RoomSlug, ResponsiveRoomConfig> = {
           left: '86.2%',
           label: 'Papan Simulator Matematika',
           imageSrc: '/images/ruang/matematika/board.webp',
-          widthPercent: 30,
+          widthPercent: 45,
         },
       ],
     },
@@ -446,17 +430,14 @@ function RoomCanvasContent() {
       ? editableSpots.find((s) => s.id === selectedTarget) || null
       : null;
 
-  const generatedSnippet =
-    room.slug !== 'literasi-nusantara'
-      ? `    ${modeKey}: {\n      stage: { x: ${editStage.x}, y: ${editStage.y}, scale: ${editStage.scale} },\n      spots: [\n${editableSpots
-          .map(
-            (s) =>
-              `        {\n          id: '${s.id}',\n          top: '${s.top}',\n          left: '${s.left}',\n          label: '${s.label}',${
-                s.imageSrc ? `\n          imageSrc: '${s.imageSrc}',` : ''
-              }\n          widthPercent: ${s.widthPercent ?? 12},\n        },`
-          )
-          .join('\n')}\n      ],\n    },`
-      : '';
+  const generatedSnippet = `    ${modeKey}: {\n      stage: { x: ${editStage.x}, y: ${editStage.y}, scale: ${editStage.scale} },\n      spots: [\n${editableSpots
+    .map(
+      (s) =>
+        `        {\n          id: '${s.id}',\n          top: '${s.top}',\n          left: '${s.left}',\n          label: '${s.label}',${
+          s.imageSrc ? `\n          imageSrc: '${s.imageSrc}',` : ''
+        }\n          widthPercent: ${s.widthPercent ?? 12},\n        },`
+    )
+    .join('\n')}\n      ],\n    },`;
 
   const handleCopySnippet = () => {
     playSfx('click');
@@ -520,7 +501,7 @@ function RoomCanvasContent() {
       }}
       className="min-h-dvh w-full bg-[#081236] flex items-center justify-center overflow-hidden touch-none"
     >
-      {/* Tombol Kembali Bingkai Home di Kanan Atas (polos tanpa kotak pembungkus) */}
+      {/* Tombol Kembali Bingkai Home di Kanan Atas dengan cahaya merah di pinggirnya */}
       {!isEditMode && (
         <Link
           href="/#jalur-belajar"
@@ -528,13 +509,13 @@ function RoomCanvasContent() {
           onClick={() => playSfx('click')}
           title="Kembali ke Ruang Belajar"
           aria-label="Kembali ke Ruang Belajar"
-          className="fixed top-3 right-3 z-30 block w-12 sm:w-14 hover:scale-105 active:scale-95 transition-transform duration-200"
+          className="group fixed top-3 right-3 z-30 block w-12 sm:w-14 hover:scale-105 active:scale-95 transition-transform duration-200"
         >
           <img
             src="/images/rooms/bingkai-home.webp"
             alt="Kembali ke Ruang Belajar"
             draggable={false}
-            className="w-full h-auto block select-none pointer-events-none"
+            className="w-full h-auto block select-none pointer-events-none drop-shadow-[0_0_12px_rgba(244,63,94,0.85)] group-hover:drop-shadow-[0_0_20px_rgba(244,63,94,1)] transition-all duration-200"
           />
         </Link>
       )}
@@ -632,7 +613,7 @@ function RoomCanvasContent() {
                     <input
                       type="range"
                       min={4}
-                      max={30}
+                      max={80}
                       step={0.2}
                       value={selectedSpotObj.widthPercent ?? 12}
                       onChange={(e) => {
@@ -748,52 +729,10 @@ function RoomCanvasContent() {
           />
 
           {currentSpots.map((spot) => {
-              const isDone = completedIds.includes(spot.id);
-              const isSelectedForEdit = isEditMode && selectedTarget === spot.id;
+            const isDone = completedIds.includes(spot.id);
+            const isSelectedForEdit = isEditMode && selectedTarget === spot.id;
 
-              if (spot.imageSrc) {
-                return (
-                  <button
-                    key={spot.id}
-                    type="button"
-                    onPointerDown={(e) => {
-                      if (isEditMode) {
-                        e.stopPropagation();
-                        e.preventDefault();
-                        setSelectedTarget(spot.id);
-                        setDraggingTarget(spot.id);
-                      }
-                    }}
-                    onClick={() => handleSpotClick(spot.id)}
-                    style={{
-                      top: spot.top,
-                      left: spot.left,
-                      width: `${spot.widthPercent ?? 12}%`,
-                    }}
-                    title={spot.label}
-                    aria-label={spot.label}
-                    className={`group absolute -translate-x-1/2 -translate-y-1/2 z-10 focus:outline-none transition-transform duration-200 ${
-                      isEditMode
-                        ? `cursor-grab active:cursor-grabbing ${
-                            isSelectedForEdit ? 'ring-2 ring-amber-400 rounded-lg' : ''
-                          }`
-                        : 'cursor-pointer hover:scale-110 active:scale-95'
-                    }`}
-                  >
-                    <img
-                      src={spot.imageSrc}
-                      alt={spot.label}
-                      draggable={false}
-                      className={`relative w-full h-auto object-contain transition-all duration-300 ${
-                        isDone
-                          ? 'brightness-110 drop-shadow-[0_0_16px_rgba(29,185,84,0.85)]'
-                          : 'brightness-110 drop-shadow-[0_0_16px_rgba(56,189,248,0.85)] group-hover:brightness-125 group-hover:drop-shadow-[0_0_24px_rgba(125,211,252,1)]'
-                      }`}
-                    />
-                  </button>
-                );
-              }
-
+            if (spot.imageSrc) {
               return (
                 <button
                   key={spot.id}
@@ -807,36 +746,78 @@ function RoomCanvasContent() {
                     }
                   }}
                   onClick={() => handleSpotClick(spot.id)}
-                  style={{ top: spot.top, left: spot.left }}
-                  className={`group absolute -translate-x-1/2 -translate-y-1/2 z-10 flex flex-col items-center focus:outline-none ${
-                    isEditMode ? 'cursor-grab active:cursor-grabbing' : ''
+                  style={{
+                    top: spot.top,
+                    left: spot.left,
+                    width: `${spot.widthPercent ?? 12}%`,
+                  }}
+                  title={spot.label}
+                  aria-label={spot.label}
+                  className={`group absolute -translate-x-1/2 -translate-y-1/2 z-10 focus:outline-none transition-transform duration-200 ${
+                    isEditMode
+                      ? `cursor-grab active:cursor-grabbing ${
+                          isSelectedForEdit ? 'ring-2 ring-amber-400 rounded-lg' : ''
+                        }`
+                      : 'cursor-pointer hover:scale-110 active:scale-95'
                   }`}
                 >
-                  <span className="relative flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center">
-                    <span
-                      className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-60 ${
-                        isDone ? 'bg-emerald-400' : 'bg-[#1554B8]'
-                      }`}
-                    />
-                    <span
-                      className={`relative inline-flex items-center justify-center h-8 w-8 sm:h-9 sm:w-9 rounded-full border-2 border-white shadow-lg text-white transition-transform duration-200 group-hover:scale-110 ${
-                        isDone ? 'bg-[#1DB954]' : 'bg-[#1554B8]'
-                      }`}
-                    >
-                      {isDone ? (
-                        <CheckCircle2 className="w-4 h-4" />
-                      ) : (
-                        <MousePointerClick className="w-4 h-4" />
-                      )}
-                    </span>
-                  </span>
-
-                  <span className="mt-1 px-2.5 py-1 rounded-md bg-[#0B1741] text-white text-[10px] sm:text-[11px] font-bold whitespace-nowrap shadow-md border border-[#223C94] group-hover:bg-[#1554B8] transition-colors">
-                    {spot.label}
-                  </span>
+                  <img
+                    src={spot.imageSrc}
+                    alt={spot.label}
+                    draggable={false}
+                    className={`relative w-full h-auto object-contain transition-all duration-300 ${
+                      isDone
+                        ? 'brightness-110 drop-shadow-[0_0_16px_rgba(29,185,84,0.85)]'
+                        : 'brightness-110 drop-shadow-[0_0_16px_rgba(56,189,248,0.85)] group-hover:brightness-125 group-hover:drop-shadow-[0_0_24px_rgba(125,211,252,1)]'
+                    }`}
+                  />
                 </button>
               );
-            })}
+            }
+
+            return (
+              <button
+                key={spot.id}
+                type="button"
+                onPointerDown={(e) => {
+                  if (isEditMode) {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    setSelectedTarget(spot.id);
+                    setDraggingTarget(spot.id);
+                  }
+                }}
+                onClick={() => handleSpotClick(spot.id)}
+                style={{ top: spot.top, left: spot.left }}
+                className={`group absolute -translate-x-1/2 -translate-y-1/2 z-10 flex flex-col items-center focus:outline-none ${
+                  isEditMode ? 'cursor-grab active:cursor-grabbing' : ''
+                }`}
+              >
+                <span className="relative flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center">
+                  <span
+                    className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-60 ${
+                      isDone ? 'bg-emerald-400' : 'bg-[#1554B8]'
+                    }`}
+                  />
+                  <span
+                    className={`relative inline-flex items-center justify-center h-8 w-8 sm:h-9 sm:w-9 rounded-full border-2 border-white shadow-lg text-white transition-transform duration-200 group-hover:scale-110 ${
+                      isDone ? 'bg-[#1DB954]' : 'bg-[#1554B8]'
+                    }`}
+                  >
+                    {isDone ? (
+                      <CheckCircle2 className="w-4 h-4" />
+                    ) : (
+                      <MousePointerClick className="w-4 h-4" />
+                    )}
+                  </span>
+                </span>
+
+                <span className="mt-1 px-2.5 py-1 rounded-md bg-[#0B1741] text-white text-[10px] sm:text-[11px] font-bold whitespace-nowrap shadow-md border border-[#223C94] group-hover:bg-[#1554B8] transition-colors">
+                  {spot.label}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </main>
 
