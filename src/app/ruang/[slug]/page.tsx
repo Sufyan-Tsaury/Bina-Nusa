@@ -122,32 +122,32 @@ const ROOM_CONFIGS: Record<RoomSlug, ResponsiveRoomConfig> = {
     },
   },
   sains: {
-    desktop: {
+        desktop: {
       stage: { x: 0, y: 0, scale: 1 },
       spots: [
         {
           id: 'mikroskop-sel',
-          top: '48%',
-          left: '36%',
+          top: '48.2%',
+          left: '38.5%',
           label: 'Mikroskop Biologi Sel',
           imageSrc: '/images/ruang/sains/mikroskop.webp',
-          widthPercent: 10,
+          widthPercent: 14.6,
         },
         {
           id: 'buku-materi',
-          top: '58%',
-          left: '54%',
+          top: '45.9%',
+          left: '53%',
           label: 'Buku Materi Sains',
           imageSrc: '/images/ruang/teknologi/buku.webp',
           widthPercent: 9,
         },
         {
           id: 'papan-atom',
-          top: '36%',
-          left: '80%',
+          top: '29.1%',
+          left: '81.7%',
           label: 'Lab Listrik Hukum Ohm',
           imageSrc: '/images/ruang/sains/listrik.webp',
-          widthPercent: 18,
+          widthPercent: 24.8,
         },
       ],
     },
@@ -156,47 +156,47 @@ const ROOM_CONFIGS: Record<RoomSlug, ResponsiveRoomConfig> = {
       spots: [
         {
           id: 'mikroskop-sel',
-          top: '44%',
-          left: '34%',
+          top: '48.4%',
+          left: '35.8%',
           label: 'Mikroskop Biologi Sel',
           imageSrc: '/images/ruang/sains/mikroskop.webp',
-          widthPercent: 20,
+          widthPercent: 27.8,
         },
         {
           id: 'buku-materi',
-          top: '56%',
-          left: '54%',
+          top: '47.7%',
+          left: '62.6%',
           label: 'Buku Materi Sains',
           imageSrc: '/images/ruang/teknologi/buku.webp',
           widthPercent: 18,
         },
         {
           id: 'papan-atom',
-          top: '34%',
-          left: '76%',
+          top: '24.5%',
+          left: '89.7%',
           label: 'Lab Listrik Hukum Ohm',
           imageSrc: '/images/ruang/sains/listrik.webp',
-          widthPercent: 28,
+          widthPercent: 30,
         },
       ],
     },
   },
   'literasi-digital': {
-    desktop: {
+        desktop: {
       stage: { x: 0, y: 0, scale: 1 },
       spots: [
         {
           id: 'laptop-phishing',
-          top: '51%',
-          left: '40%',
+          top: '53.7%',
+          left: '42.2%',
           label: 'Laptop Deteksi Phishing',
           imageSrc: '/images/ruang/literasi_digital/laptop.webp',
-          widthPercent: 11,
+          widthPercent: 27.2,
         },
         {
           id: 'tablet-hoaks',
-          top: '49%',
-          left: '56%',
+          top: '50.6%',
+          left: '56.4%',
           label: 'Tablet Cek Fakta & Hoaks',
           imageSrc: '/images/ruang/literasi_digital/tablet.webp',
           widthPercent: 9,
@@ -208,11 +208,11 @@ const ROOM_CONFIGS: Record<RoomSlug, ResponsiveRoomConfig> = {
       spots: [
         {
           id: 'laptop-phishing',
-          top: '48%',
-          left: '38%',
+          top: '50.9%',
+          left: '37.2%',
           label: 'Laptop Deteksi Phishing',
           imageSrc: '/images/ruang/literasi_digital/laptop.webp',
-          widthPercent: 18,
+          widthPercent: 30,
         },
         {
           id: 'tablet-hoaks',
@@ -226,16 +226,16 @@ const ROOM_CONFIGS: Record<RoomSlug, ResponsiveRoomConfig> = {
     },
   },
   matematika: {
-    desktop: {
+        desktop: {
       stage: { x: 0, y: 0, scale: 1 },
       spots: [
         {
           id: 'board-matematika',
-          top: '42%',
-          left: '68%',
+          top: '27.3%',
+          left: '78.9%',
           label: 'Papan Simulator Matematika',
           imageSrc: '/images/ruang/matematika/board.webp',
-          widthPercent: 16,
+          widthPercent: 30,
         },
       ],
     },
@@ -244,11 +244,11 @@ const ROOM_CONFIGS: Record<RoomSlug, ResponsiveRoomConfig> = {
       spots: [
         {
           id: 'board-matematika',
-          top: '42%',
-          left: '64%',
+          top: '24.8%',
+          left: '86.2%',
           label: 'Papan Simulator Matematika',
           imageSrc: '/images/ruang/matematika/board.webp',
-          widthPercent: 26,
+          widthPercent: 30,
         },
       ],
     },
