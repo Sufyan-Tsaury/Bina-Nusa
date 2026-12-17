@@ -1,0 +1,1337 @@
+'use client';
+
+import React, { useState, useEffect, Suspense } from 'react';
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import {
+  ArrowLeft,
+  Shield,
+  ShieldAlert,
+  ShieldCheck,
+  Search,
+  MailWarning,
+  Lock,
+  MessageSquareWarning,
+  Copyright,
+  Smartphone,
+  CheckCircle2,
+  XCircle,
+  RotateCcw,
+  Clock,
+  Share2,
+  EyeOff,
+  Sparkles,
+  Award,
+} from 'lucide-react';
+import { completeRoomActivity } from '@/lib/storage';
+import { playSfx } from '@/lib/soundEngine';
+import SoundToggleButton from '@/components/SoundToggleButton';
+
+type MissionId =
+  | 'hoaks'
+  | 'phishing'
+  | 'privasi'
+  | 'jejak'
+  | 'hak-cipta'
+  | 'izin-app';
+
+const MISSIONS: { id: MissionId; label: string; short: string; icon: React.ReactNode }[] = [
+  { id: 'hoaks', label: '1. Detektif Hoaks', short: 'Hoaks', icon: <Search className="w-3.5 h-3.5" /> },
+  { id: 'phishing', label: '2. Radar Phishing', short: 'Phishing', icon: <MailWarning className="w-3.5 h-3.5" /> },
+  { id: 'privasi', label: '3. Benteng Privasi', short: 'Privasi', icon: <Lock className="w-3.5 h-3.5" /> },
+  { id: 'jejak', label: '4. Jejak Digital', short: 'Netiket', icon: <MessageSquareWarning className="w-3.5 h-3.5" /> },
+  { id: 'hak-cipta', label: '5. Hak Cipta', short: 'Lisensi', icon: <Copyright className="w-3.5 h-3.5" /> },
+  { id: 'izin-app', label: '6. Izin Aplikasi', short: 'Izin App', icon: <Smartphone className="w-3.5 h-3.5" /> },
+];
+
+/* =========================================================
+   DATA MISI 1: DETEKTIF HOAKS
+========================================================= */
+interface HoaxCase {
+  id: string;
+  sender: string;
+  groupName: string;
+  time: string;
+  headline: string;
+  body: string;
+  domain: string;
+  dateTag: string;
+  authorTag: string;
+  isHoax: boolean;
+  suspiciousTarget: 'domain' | 'dateTag' | 'authorTag';
+  clueHint: string;
+  explanation: string;
+}
+
+const HOAX_CASES: HoaxCase[] = [
+  {
+    id: 'h1',
+    sender: 'Om Budi',
+    groupName: 'Keluarga Besar Nusantara',
+    time: '08:14',
+    headline: 'BAGI-BAGI KUOTA 50GB GRATIS UNTUK PELAJAR & MAHASISWA!!',
+    body: 'Buruan klik sebelum kuota habis malam ini! Cukup isi data diri dan nomor WA aktif di tautan resmi di bawah ini:',
+    domain: 'http://bantuan-kuota-gratis2026.blogspot.xyz/klaim',
+    dateTag: 'Dipublikasikan: 17 Des 2026',
+    authorTag: 'Penulis: Tidak disebutkan',
+    isHoax: true,
+    suspiciousTarget: 'domain',
+    clueHint: 'Klik elemen yang paling mencurigakan pada pesan di atas (cek alamat situs/domainnya)!',
+    explanation:
+      'Program resmi pemerintah atau operator tidak pernah memakai domain gratisan (.blogspot.xyz). Ini jebakan pencurian data pribadi.',
+  },
+  {
+    id: 'h2',
+    sender: 'Tante Sari',
+    groupName: 'Keluarga Besar Nusantara',
+    time: '09:02',
+    headline: 'BREAKING: Jembatan Utama Jalur Pantura Ambruk Pagi Ini!',
+    body: 'Hati-hati yang mau lewat jalur utara hari ini, jalanan lumpuh total. Tolong sebarkan ke semua grup!',
+    domain: 'https://kabar-cepat-viral.com/pantura',
+    dateTag: 'Tanggal Foto Asli: 12 Januari 2019',
+    authorTag: 'Redaksi Lapangan',
+    isHoax: true,
+    suspiciousTarget: 'dateTag',
+    clueHint: 'Periksa metadata/tanggal artikel atau foto yang terlampir!',
+    explanation:
+      'Hoaks daur ulang! Foto dan artikel tersebut berasal dari kejadian tahun 2019 yang disebarkan ulang seolah-olah terjadi hari ini.',
+  },
+  {
+    id: 'h3',
+    sender: 'Pak RT',
+    groupName: 'Info Warga RW 04',
+    time: '10:30',
+    headline: 'Jadwal Pemeliharaan Jaringan Listrik Wilayah Kecamatan',
+    body: 'Pemberitahuan resmi pemeliharaan gardu distribusi pada Minggu pukul 09.00–12.00 WIB. Cek jadwal lengkap di portal resmi:',
+    domain: 'https://portal.pln.co.id/info-pemeliharaan',
+    dateTag: 'Dipublikasikan: 17 Des 2026',
+    authorTag: 'Humas Distribusi Resmi',
+    isHoax: false,
+    suspiciousTarget: 'domain',
+    clueHint: 'Periksa keaslian domain (.co.id) dan kelengkapan informasi pengirim.',
+    explanation:
+      'Informasi ini valid! Domain menggunakan situs resmi terverifikasi (.co.id), tanggal relevan, dan sumbernya jelas.',
+  },
+];
+
+/* =========================================================
+   DATA MISI 2: RADAR PHISHING
+========================================================= */
+interface PhishingItem {
+  id: string;
+  channel: 'WA' | 'EMAIL';
+  senderName: string;
+  senderAddress: string;
+  subject: string;
+  message: string;
+  ctaLabel: string;
+  hoverUrl: string;
+  isScam: boolean;
+  redFlags: string[];
+  explanation: string;
+}
+
+const PHISHING_ITEMS: PhishingItem[] = [
+  {
+    id: 'p1',
+    channel: 'WA',
+    senderName: 'Kurir Ekspres (Tidak Dikenal)',
+    senderAddress: '+62 812-9900-XXXX',
+    subject: 'Paket Anda Tertahan di Gudang!',
+    message:
+      'Halo kak, paket atas nama Anda gagal dikirim karena alamat kurang jelas. Segera cek resi & foto paket dengan mengunduh lampiran berikut dalam 1 jam sebelum dikembalikan!',
+    ctaLabel: 'Lihat_Foto_Paket.apk (1.8 MB)',
+    hoverUrl: 'file://storage/emulated/0/Download/Lihat_Foto_Paket.apk',
+    isScam: true,
+    redFlags: ['File berekstensi .apk (bukan gambar/web resmi)', 'Mendesak korban bertindak terburu-buru (urgency 1 jam)'],
+    explanation:
+      'Jangan pernah menginstal file .apk dari chat! File .apk berbahaya dapat mencuri SMS OTP m-banking dan mengambil alih akun Anda.',
+  },
+  {
+    id: 'p2',
+    channel: 'EMAIL',
+    senderName: 'Tim Keamanan Bank Nasional',
+    senderAddress: 'admin-security@banknasional-gmai1.com',
+    subject: '[PENTING] Akun Anda Akan Diblokir Permanen Hari Ini!',
+    message:
+      'Terdeteksi login mencurigakan. Klik tombol verifikasi sekarang untuk memasukkan PIN dan kode OTP agar saldo Anda tidak dibekukan.',
+    ctaLabel: 'Verifikasi Akun Sekarang',
+    hoverUrl: 'http://verifikasi-bank-aman.xyz/login-pin',
+    isScam: true,
+    redFlags: ['Alamat email palsu (gmai1.com pakai angka 1)', 'URL tujuan memakai domain .xyz', 'Meminta PIN dan kode OTP'],
+    explanation:
+      'Pihak bank resmi tidak pernah meminta PIN/OTP lewat tautan email, dan alamat pengirim menggunakan typo (gmai1.com).',
+  },
+  {
+    id: 'p3',
+    channel: 'EMAIL',
+    senderName: 'Perpustakaan Digital Kampus',
+    senderAddress: 'noreply@perpus.kampus.ac.id',
+    subject: 'Konfirmasi Peminjaman Buku Digital Berhasil',
+    message:
+      'Peminjaman e-book "Etika & Keamanan Siber" telah aktif selama 7 hari. Anda dapat membacanya langsung melalui dasbor akun Anda.',
+    ctaLabel: 'Buka Dasbor Perpustakaan',
+    hoverUrl: 'https://perpus.kampus.ac.id/koleksi-saya',
+    isScam: false,
+    redFlags: [],
+    explanation:
+      'Aman! Domain pengirim dan URL tujuan konsisten menggunakan domain akademik resmi (.ac.id) dengan HTTPS serta tidak meminta data rahasia.',
+  },
+];
+
+/* =========================================================
+   DATA MISI 4: JEJAK DIGITAL & ETIKA KOMENTAR
+========================================================= */
+interface NetiquetteOption {
+  id: string;
+  label: string;
+  commentPreview: string;
+  reputationDelta: number;
+  hrdFuture: string;
+  isGood: boolean;
+  feedback: string;
+}
+
+const NETIQUETTE_OPTIONS: NetiquetteOption[] = [
+  {
+    id: 'n1',
+    label: 'Ikut Menghujat',
+    commentPreview: '"Wkwk dasar norak, pantesan nggak punya teman. Mending hapus akun aja!"',
+    reputationDelta: -35,
+    hrdFuture:
+      '3 Tahun Kemudian (Seleksi Beasiswa/Kerja): Tim rekrutmen menemukan jejak komentar perundungan ini saat background check. Kandidat dinyatakan TIDAK LOLOS nilai integritas.',
+    isGood: false,
+    feedback: 'Komentar kasar meninggalkan jejak digital permanen yang merusak reputasi profesional Anda.',
+  },
+  {
+    id: 'n2',
+    label: 'Membela dengan Kata Kasar',
+    commentPreview: '"Yang nge-bully otaknya di dengkul ya? Dasar sampah medsos!"',
+    reputationDelta: -15,
+    hrdFuture:
+      '3 Tahun Kemudian (Seleksi Beasiswa/Kerja): HRD mencatat komunikasi emosional dan kata-kata kasar di ruang publik sebagai risiko budaya kerja tim.',
+    isGood: false,
+    feedback: 'Niat membela itu baik, tetapi membalas dengan makian justru memperpanjang konflik dan tetap buruk di jejak digital.',
+  },
+  {
+    id: 'n3',
+    label: 'Dukung Korban & Laporkan Akun',
+    commentPreview: '"Tetap semangat ya, jangan dengarkan komentar negatif. Aku bantu report komentar yang melanggar aturan."',
+    reputationDelta: 25,
+    hrdFuture:
+      '3 Tahun Kemudian (Seleksi Beasiswa/Kerja): Rekam jejak digital menunjukkan empati, kedewasaan emosi, dan etika komunikasi publik yang sangat baik.',
+    isGood: true,
+    feedback: 'Tepat! Memberi dukungan positif kepada korban dan memakai fitur Report adalah langkah netiket yang bijak.',
+  },
+];
+
+/* =========================================================
+   DATA MISI 5: CEK HAK CIPTA & LISENSI
+========================================================= */
+interface CopyrightAsset {
+  id: string;
+  title: string;
+  sourceInfo: string;
+  licenseBadge: string;
+  hasWatermark: boolean;
+  needsCredit: boolean;
+  safeToUse: boolean;
+  explanation: string;
+}
+
+const COPYRIGHT_ASSETS: CopyrightAsset[] = [
+  {
+    id: 'c1',
+    title: 'Foto Ilustrasi Anak Belajar (StockBerbayar)',
+    sourceInfo: 'Diunduh lewat screenshot preview dengan logo watermark di tengah foto.',
+    licenseBadge: 'All Rights Reserved (Berbayar)',
+    hasWatermark: true,
+    needsCredit: true,
+    safeToUse: false,
+    explanation: 'Melanggar hak cipta! Gambar ber-watermark tidak boleh dipakai tanpa membeli lisensi resminya.',
+  },
+  {
+    id: 'c2',
+    title: 'Musik Latar "Nusantara Lo-Fi"',
+    sourceInfo: 'Lisensi Creative Commons CC-BY 4.0 (Gratis dipakai asal cantumkan nama kreator).',
+    licenseBadge: 'CC-BY 4.0',
+    hasWatermark: false,
+    needsCredit: true,
+    safeToUse: true,
+    explanation: 'Boleh dipakai untuk tugas/video! Pastikan Anda mencantumkan kredit nama kreator di deskripsi atau slide akhir.',
+  },
+  {
+    id: 'c3',
+    title: 'Ikon Vektor Edukasi (OpenSource Library)',
+    sourceInfo: 'Lisensi CC0 / Public Domain (Bebas pakai komersial maupun non-komersial tanpa royalti).',
+    licenseBadge: 'CC0 Public Domain',
+    hasWatermark: false,
+    needsCredit: false,
+    safeToUse: true,
+    explanation: 'Aman 100%! Aset Public Domain (CC0) bebas digunakan kapan saja tanpa risiko copyright strike.',
+  },
+];
+
+/* =========================================================
+   DATA MISI 6: IZIN APLIKASI
+========================================================= */
+interface AppPermissionReq {
+  id: string;
+  permission: string;
+  reasonHint: string;
+  shouldAllow: boolean;
+  explanation: string;
+}
+
+const FLASHLIGHT_PERMISSIONS: AppPermissionReq[] = [
+  {
+    id: 'perm-cam',
+    permission: 'Akses Kamera / Lampu Flash',
+    reasonHint: 'Diperlukan untuk menyalakan lampu LED flash di belakang HP.',
+    shouldAllow: true,
+    explanation: 'Wajar! Aplikasi senter memang membutuhkan kontrol hardware lampu flash pada modul kamera.',
+  },
+  {
+    id: 'perm-contacts',
+    permission: 'Akses Daftar Kontak & SMS',
+    reasonHint: 'Diminta oleh aplikasi Senter Sederhana saat pertama dibuka.',
+    shouldAllow: false,
+    explanation: 'Berbahaya! Aplikasi senter tidak punya alasan teknis untuk membaca daftar kontak maupun SMS OTP Anda.',
+  },
+  {
+    id: 'perm-mic',
+    permission: 'Akses Mikrofon (Rekam Suara)',
+    reasonHint: 'Diminta berjalan di latar belakang oleh aplikasi Senter.',
+    shouldAllow: false,
+    explanation: 'Tolak! Aplikasi senter tidak membutuhkan akses mikrofon untuk menyalakan lampu.',
+  },
+  {
+    id: 'perm-location',
+    permission: 'Akses Lokasi GPS Akurat',
+    reasonHint: 'Diminta terus-menerus meski aplikasi tidak dipakai.',
+    shouldAllow: false,
+    explanation: 'Tolak! Pelacakan lokasi tidak relevan dengan fungsi senter dan berisiko kebocoran privasi.',
+  },
+];
+
+function evaluatePasswordStrength(pw: string) {
+  let score = 0;
+  if (pw.length >= 8) score += 25;
+  if (pw.length >= 12) score += 15;
+  if (/[A-Z]/.test(pw)) score += 20;
+  if (/[0-9]/.test(pw)) score += 20;
+  if (/[^A-Za-z0-9]/.test(pw)) score += 20;
+
+  let crackTime = 'Kurang dari 1 detik';
+  let label = 'Sangat Lemah';
+  let barColor = 'bg-rose-500';
+
+  if (pw.length === 0) {
+    crackTime = '-';
+    label = 'Belum diisi';
+  } else if (score <= 25) {
+    crackTime = '1 detik (mudah ditebak)';
+    label = 'Lemah';
+    barColor = 'bg-rose-500';
+  } else if (score <= 60) {
+    crackTime = '3 jam – 2 hari';
+    label = 'Sedang';
+    barColor = 'bg-amber-500';
+  } else if (score < 100) {
+    crackTime = '8 bulan – 5 tahun';
+    label = 'Kuat';
+    barColor = 'bg-sky-500';
+  } else {
+    crackTime = '100+ tahun (Sangat Aman)';
+    label = 'Benteng Baja';
+    barColor = 'bg-emerald-500';
+  }
+
+  return { score, crackTime, label, barColor };
+}
+
+function LiterasiDigitalSimContent() {
+  const searchParams = useSearchParams();
+  const initialTabParam = searchParams?.get('tab');
+
+  const [activeMission, setActiveMission] = useState<MissionId>(() => {
+    if (initialTabParam === 'hoaks') return 'hoaks';
+    if (initialTabParam === 'phishing') return 'phishing';
+    return 'hoaks';
+  });
+
+  // Sistem Nyawa Keamanan (3 Perisai) & Skor Global
+  const [shields, setShields] = useState<number>(3);
+  const [score, setScore] = useState<number>(0);
+  const [completedMissions, setCompletedMissions] = useState<MissionId[]>([]);
+
+  // Misi 1: Hoaks state
+  const [hoaxIdx, setHoaxIdx] = useState(0);
+  const [hoaxCheckingMode, setHoaxCheckingMode] = useState(false);
+  const [hoaxTimer, setHoaxTimer] = useState(20);
+  const [hoaxFeedback, setHoaxFeedback] = useState<{ ok: boolean; text: string } | null>(null);
+
+  // Misi 2: Phishing state
+  const [phishingIdx, setPhishingIdx] = useState(0);
+  const [hoveringUrl, setHoveringUrl] = useState(false);
+  const [phishingFeedback, setPhishingFeedback] = useState<{ ok: boolean; text: string } | null>(null);
+
+  // Misi 3: Privasi (Password + Sensor KTP)
+  const [privasiSub, setPrivasiSub] = useState<'password' | 'sensor'>('password');
+  const [passwordInput, setPasswordInput] = useState('');
+  const [censoredFields, setCensoredFields] = useState<string[]>([]);
+  const [sensorFeedback, setSensorFeedback] = useState<{ ok: boolean; text: string } | null>(null);
+
+  // Misi 4: Jejak Digital
+  const [reputation, setReputation] = useState(65);
+  const [selectedNetiquette, setSelectedNetiquette] = useState<NetiquetteOption | null>(null);
+
+  // Misi 5: Hak Cipta
+  const [copyrightAnswers, setCopyrightAnswers] = useState<Record<string, boolean>>({});
+  const [copyrightFeedback, setCopyrightFeedback] = useState<{ id: string; ok: boolean; text: string } | null>(null);
+
+  // Misi 6: Izin Aplikasi
+  const [permDecisions, setPermDecisions] = useState<Record<string, boolean>>({});
+  const [permFeedback, setPermFeedback] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const markMissionDone = (missionId: MissionId) => {
+    setCompletedMissions((prev) => {
+      if (prev.includes(missionId)) return prev;
+      const next = [...prev, missionId];
+      if (next.length >= 2) {
+        completeRoomActivity('literasi-digital', 'laptop-phishing');
+        completeRoomActivity('literasi-digital', 'tablet-hoaks');
+      }
+      return next;
+    });
+  };
+
+  const handleCorrect = (points: number, missionId: MissionId) => {
+    playSfx('success');
+    setScore((s) => s + points);
+    markMissionDone(missionId);
+  };
+
+  const handleMistake = () => {
+    playSfx('error');
+    setShields((prev) => Math.max(0, prev - 1));
+  };
+
+  const resetShields = () => {
+    playSfx('click');
+    setShields(3);
+  };
+
+  // Timer untuk Misi 1 saat mode Cek Fakta aktif
+  useEffect(() => {
+    if (activeMission !== 'hoaks' || !hoaxCheckingMode || hoaxFeedback) return;
+    if (hoaxTimer <= 0) {
+      setHoaxFeedback({
+        ok: false,
+        text: 'Waktu habis! Biasakan mengecek domain dan tanggal sumber sebelum pesan keburu viral.',
+      });
+      handleMistake();
+      return;
+    }
+    const t = setTimeout(() => setHoaxTimer((prev) => prev - 1), 1000);
+    return () => clearTimeout(t);
+  }, [activeMission, hoaxCheckingMode, hoaxTimer, hoaxFeedback]);
+
+  const currentHoax = HOAX_CASES[hoaxIdx];
+  const currentPhish = PHISHING_ITEMS[phishingIdx];
+  const pwStats = evaluatePasswordStrength(passwordInput);
+
+  return (
+    <div className="min-h-dvh bg-[#081236] text-white flex flex-col">
+      {/* Header Top Bar */}
+      <header className="sticky top-0 z-30 bg-[#0B1741]/95 backdrop-blur-md border-b border-[#223C94] px-3 sm:px-6 py-3">
+        <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <Link
+              href="/ruang/literasi-digital"
+              onClick={() => playSfx('click')}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#11225E] hover:bg-[#1554B8] text-xs font-bold border border-[#223C94] transition-colors"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Kembali ke Ruangan</span>
+            </Link>
+            <div>
+              <h1 className="text-sm sm:text-base font-extrabold text-white">
+                Lab Simulasi Literasi Digital
+              </h1>
+              <p className="text-[11px] text-sky-300 hidden sm:block">
+                6 Misi Interaktif: Cakap, Aman, Beretika &amp; Berbudaya Digital
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            {/* Nyawa Perisai */}
+            <div className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#11225E] border border-[#223C94]">
+              {[1, 2, 3].map((idx) => (
+                <Shield
+                  key={idx}
+                  className={`w-4 h-4 transition-all ${
+                    idx <= shields
+                      ? 'text-emerald-400 fill-emerald-400/25'
+                      : 'text-slate-600'
+                  }`}
+                />
+              ))}
+              {shields === 0 && (
+                <button
+                  type="button"
+                  onClick={resetShields}
+                  className="ml-1.5 text-[10px] font-bold text-amber-300 hover:underline inline-flex items-center gap-0.5"
+                >
+                  <RotateCcw className="w-3 h-3" /> Pulihkan
+                </button>
+              )}
+            </div>
+
+            {/* Skor */}
+            <div className="px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs font-extrabold inline-flex items-center gap-1.5">
+              <Award className="w-3.5 h-3.5" />
+              <span>{score} Poin</span>
+            </div>
+
+            <SoundToggleButton variant="header" />
+          </div>
+        </div>
+      </header>
+
+      {/* Navigation Tabs 6 Misi */}
+      <nav className="bg-[#0B1741] border-b border-[#162766] px-3 sm:px-6 py-2.5 overflow-x-auto">
+        <div className="max-w-6xl mx-auto flex items-center gap-2 min-w-max">
+          {MISSIONS.map((m) => {
+            const isActive = activeMission === m.id;
+            const isDone = completedMissions.includes(m.id);
+            return (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => {
+                  playSfx('click');
+                  setActiveMission(m.id);
+                }}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                  isActive
+                    ? 'bg-[#1554B8] border-sky-300 text-white shadow-md'
+                    : isDone
+                    ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-300 hover:bg-emerald-900/50'
+                    : 'bg-[#11225E] border-[#223C94] text-slate-300 hover:text-white'
+                }`}
+              >
+                {m.icon}
+                <span>{m.label}</span>
+                {isDone && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />}
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+
+      {/* Konten Simulasi */}
+      <main className="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-6">
+        {/* =====================================================
+            MISI 1: DETEKTIF HOAKS
+        ===================================================== */}
+        {activeMission === 'hoaks' && (
+          <div className="space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-[#0B1741] p-4 rounded-2xl border border-[#223C94]">
+              <div>
+                <h2 className="text-base font-extrabold text-white">
+                  Misi 1: Detektif Hoaks (Fact-Checking Challenge)
+                </h2>
+                <p className="text-xs text-slate-300">
+                  Pilih &ldquo;Cek Fakta&rdquo; untuk mencari bukti kejanggalan, atau putuskan apakah pesan grup ini layak dibagikan.
+                </p>
+              </div>
+              <div className="flex items-center gap-2 text-xs font-bold">
+                <span className="px-2.5 py-1 rounded-lg bg-[#11225E] text-sky-300">
+                  Kasus {hoaxIdx + 1} / {HOAX_CASES.length}
+                </span>
+                {hoaxCheckingMode && !hoaxFeedback && (
+                  <span className="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-400/40 inline-flex items-center gap-1">
+                    <Clock className="w-3.5 h-3.5" /> {hoaxTimer}d
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {/* UI Tiruan WhatsApp */}
+            <div className="bg-[#0F172A] rounded-2xl border border-slate-700 overflow-hidden shadow-xl max-w-2xl mx-auto">
+              <div className="bg-[#075E54] px-4 py-3 flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-extrabold text-white">{currentHoax.groupName}</p>
+                  <p className="text-[11px] text-emerald-100">Grup Keluarga • Aktif</p>
+                </div>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-black/25 text-white">
+                  Diteruskan berkali-kali
+                </span>
+              </div>
+
+              <div className="p-4 sm:p-5 bg-[#0B141A] space-y-3">
+                <div className="bg-[#202C33] rounded-xl p-4 space-y-2.5 border border-slate-700/70">
+                  <p className="text-xs font-extrabold text-emerald-400">~ {currentHoax.sender}</p>
+                  <p className="text-sm font-extrabold text-white leading-snug">{currentHoax.headline}</p>
+                  <p className="text-xs text-slate-300 leading-relaxed">{currentHoax.body}</p>
+
+                  {/* 3 Elemen yang bisa diklik saat Mode Cek Fakta */}
+                  <div className="space-y-1.5 pt-2 border-t border-slate-700/80 text-xs">
+                    <button
+                      type="button"
+                      disabled={!hoaxCheckingMode || Boolean(hoaxFeedback)}
+                      onClick={() => {
+                        if (currentHoax.suspiciousTarget === 'domain') {
+                          handleCorrect(25, 'hoaks');
+                          setHoaxFeedback({ ok: true, text: `Tepat! ${currentHoax.explanation}` });
+                        } else {
+                          handleMistake();
+                          setHoaxFeedback({
+                            ok: false,
+                            text: `Bukan bagian ini. ${currentHoax.explanation}`,
+                          });
+                        }
+                      }}
+                      className={`w-full text-left px-3 py-2 rounded-lg font-mono break-all transition-all ${
+                        hoaxCheckingMode
+                          ? 'bg-sky-950/60 border border-sky-400/50 text-sky-300 hover:bg-sky-900/80 cursor-pointer'
+                          : 'bg-slate-800/70 text-sky-400'
+                      }`}
+                    >
+                      🔗 {currentHoax.domain}
+                    </button>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                      <button
+                        type="button"
+                        disabled={!hoaxCheckingMode || Boolean(hoaxFeedback)}
+                        onClick={() => {
+                          if (currentHoax.suspiciousTarget === 'dateTag') {
+                            handleCorrect(25, 'hoaks');
+                            setHoaxFeedback({ ok: true, text: `Tepat! ${currentHoax.explanation}` });
+                          } else {
+                            handleMistake();
+                            setHoaxFeedback({
+                              ok: false,
+                              text: `Tanggal ini bukan kejanggalan utama. ${currentHoax.explanation}`,
+                            });
+                          }
+                        }}
+                        className={`text-left px-3 py-1.5 rounded-lg text-[11px] transition-all ${
+                          hoaxCheckingMode
+                            ? 'bg-slate-800 border border-amber-400/40 text-amber-200 hover:bg-slate-700 cursor-pointer'
+                            : 'bg-slate-800/60 text-slate-400'
+                        }`}
+                      >
+                        📅 {currentHoax.dateTag}
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={!hoaxCheckingMode || Boolean(hoaxFeedback)}
+                        onClick={() => {
+                          if (currentHoax.suspiciousTarget === 'authorTag') {
+                            handleCorrect(25, 'hoaks');
+                            setHoaxFeedback({ ok: true, text: `Tepat! ${currentHoax.explanation}` });
+                          } else {
+                            handleMistake();
+                            setHoaxFeedback({
+                              ok: false,
+                              text: `Cek bagian lain yang lebih krusial! ${currentHoax.explanation}`,
+                            });
+                          }
+                        }}
+                        className={`text-left px-3 py-1.5 rounded-lg text-[11px] transition-all ${
+                          hoaxCheckingMode
+                            ? 'bg-slate-800 border border-amber-400/40 text-amber-200 hover:bg-slate-700 cursor-pointer'
+                            : 'bg-slate-800/60 text-slate-400'
+                        }`}
+                      >
+                        ✍️ {currentHoax.authorTag}
+                      </button>
+                    </div>
+                  </div>
+                  <p className="text-[10px] text-slate-400 text-right">{currentHoax.time}</p>
+                </div>
+
+                {hoaxCheckingMode && !hoaxFeedback && (
+                  <div className="p-3 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-200 text-xs font-semibold">
+                    🔎 {currentHoax.clueHint}
+                  </div>
+                )}
+
+                {hoaxFeedback && (
+                  <div
+                    className={`p-3.5 rounded-xl border text-xs font-semibold space-y-2 ${
+                      hoaxFeedback.ok
+                        ? 'bg-emerald-950/70 border-emerald-500/50 text-emerald-200'
+                        : 'bg-rose-950/70 border-rose-500/50 text-rose-200'
+                    }`}
+                  >
+                    <p>{hoaxFeedback.text}</p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playSfx('click');
+                        setHoaxFeedback(null);
+                        setHoaxCheckingMode(false);
+                        setHoaxTimer(20);
+                        setHoaxIdx((i) => (i + 1) % HOAX_CASES.length);
+                      }}
+                      className="px-3 py-1.5 rounded-lg bg-white text-slate-900 font-extrabold text-[11px]"
+                    >
+                      Kasus Berikutnya →
+                    </button>
+                  </div>
+                )}
+
+                {!hoaxFeedback && !hoaxCheckingMode && (
+                  <div className="grid grid-cols-3 gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!currentHoax.isHoax) {
+                          handleCorrect(20, 'hoaks');
+                          setHoaxFeedback({ ok: true, text: `Benar! ${currentHoax.explanation}` });
+                        } else {
+                          handleMistake();
+                          setHoaxFeedback({
+                            ok: false,
+                            text: `Bahaya! Kamu baru saja menyebarkan hoaks. ${currentHoax.explanation}`,
+                          });
+                        }
+                      }}
+                      className="py-2.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5"
+                    >
+                      <Share2 className="w-3.5 h-3.5" />
+                      <span>Bagikan</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (currentHoax.isHoax) {
+                          handleCorrect(15, 'hoaks');
+                          setHoaxFeedback({
+                            ok: true,
+                            text: `Bagus, tidak ikut menyebarkan! ${currentHoax.explanation}`,
+                          });
+                        } else {
+                          setHoaxFeedback({
+                            ok: true,
+                            text: `Aman, tapi informasi ini sebenarnya resmi. ${currentHoax.explanation}`,
+                          });
+                        }
+                      }}
+                      className="py-2.5 px-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold"
+                    >
+                      Abaikan
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playSfx('click');
+                        setHoaxCheckingMode(true);
+                        setHoaxTimer(20);
+                      }}
+                      className="py-2.5 px-2 rounded-xl bg-[#1554B8] hover:bg-blue-600 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5"
+                    >
+                      <Search className="w-3.5 h-3.5" />
+                      <span>Cek Fakta</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* =====================================================
+            MISI 2: RADAR PHISHING
+        ===================================================== */}
+        {activeMission === 'phishing' && (
+          <div className="space-y-4">
+            <div className="bg-[#0B1741] p-4 rounded-2xl border border-[#223C94] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 className="text-base font-extrabold text-white">
+                  Misi 2: Radar Phishing (Spot the Scam)
+                </h2>
+                <p className="text-xs text-slate-300">
+                  Arahkan kursor / tahan tombol tautan untuk mengintip URL asli, lalu tentukan pesan ini Aman atau Penipuan.
+                </p>
+              </div>
+              <span className="text-xs font-bold px-2.5 py-1 rounded-lg bg-[#11225E] text-sky-300 self-start">
+                Pesan {phishingIdx + 1} / {PHISHING_ITEMS.length}
+              </span>
+            </div>
+
+            <div className="bg-white text-slate-900 rounded-2xl border border-slate-200 overflow-hidden shadow-xl max-w-2xl mx-auto">
+              <div className="bg-slate-100 px-4 py-3 border-b border-slate-200 flex items-center justify-between text-xs">
+                <span className="font-extrabold text-[#0B1741]">
+                  {currentPhish.channel === 'WA' ? '💬 Kotak Masuk Chat' : '📧 Kotak Masuk Email'}
+                </span>
+                <span className="font-mono text-slate-500">{currentPhish.senderAddress}</span>
+              </div>
+
+              <div className="p-5 space-y-4">
+                <div>
+                  <p className="text-xs font-bold text-slate-500">Dari: {currentPhish.senderName}</p>
+                  <h3 className="text-base font-extrabold text-[#0B1741] mt-1">{currentPhish.subject}</h3>
+                </div>
+
+                <p className="text-sm text-slate-700 leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-200">
+                  {currentPhish.message}
+                </p>
+
+                <div className="space-y-1.5">
+                  <button
+                    type="button"
+                    onMouseEnter={() => setHoveringUrl(true)}
+                    onMouseLeave={() => setHoveringUrl(false)}
+                    onClick={() => setHoveringUrl((v) => !v)}
+                    className="px-4 py-2.5 rounded-xl bg-[#1554B8] text-white text-xs font-bold shadow-sm hover:bg-blue-700 transition-colors"
+                  >
+                    {currentPhish.ctaLabel}
+                  </button>
+                  <p className="text-[11px] font-mono px-2.5 py-1.5 rounded-lg bg-slate-900 text-amber-300">
+                    {hoveringUrl
+                      ? `🔍 Pratinjau URL Asli: ${currentPhish.hoverUrl}`
+                      : '💡 Arahkan kursor atau klik tombol di atas untuk mengintip URL asli'}
+                  </p>
+                </div>
+
+                {phishingFeedback ? (
+                  <div
+                    className={`p-4 rounded-xl border text-xs space-y-2 ${
+                      phishingFeedback.ok
+                        ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                        : 'bg-rose-50 border-rose-200 text-rose-900'
+                    }`}
+                  >
+                    <p className="font-bold">{phishingFeedback.text}</p>
+                    {currentPhish.redFlags.length > 0 && (
+                      <ul className="list-disc pl-4 space-y-0.5 font-medium">
+                        {currentPhish.redFlags.map((rf) => (
+                          <li key={rf}>{rf}</li>
+                        ))}
+                      </ul>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playSfx('click');
+                        setPhishingFeedback(null);
+                        setHoveringUrl(false);
+                        setPhishingIdx((i) => (i + 1) % PHISHING_ITEMS.length);
+                      }}
+                      className="px-3.5 py-1.5 rounded-lg bg-[#0B1741] text-white font-bold text-[11px]"
+                    >
+                      Pesan Berikutnya →
+                    </button>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 gap-3 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!currentPhish.isScam) {
+                          handleCorrect(20, 'phishing');
+                          setPhishingFeedback({ ok: true, text: `Benar! ${currentPhish.explanation}` });
+                        } else {
+                          handleMistake();
+                          setPhishingFeedback({
+                            ok: false,
+                            text: `Hati-hati! Kamu terjebak phishing. ${currentPhish.explanation}`,
+                          });
+                        }
+                      }}
+                      className="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5"
+                    >
+                      <ShieldCheck className="w-4 h-4" />
+                      <span>Pesan Aman</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (currentPhish.isScam) {
+                          handleCorrect(20, 'phishing');
+                          setPhishingFeedback({ ok: true, text: `Tepat! ${currentPhish.explanation}` });
+                        } else {
+                          handleMistake();
+                          setPhishingFeedback({
+                            ok: false,
+                            text: `Kurang tepat, pesan ini sebenarnya aman. ${currentPhish.explanation}`,
+                          });
+                        }
+                      }}
+                      className="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5"
+                    >
+                      <ShieldAlert className="w-4 h-4" />
+                      <span>Penipuan / Phishing</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* =====================================================
+            MISI 3: BENTENG DATA & PRIVASI
+        ===================================================== */}
+        {activeMission === 'privasi' && (
+          <div className="space-y-4">
+            <div className="bg-[#0B1741] p-4 rounded-2xl border border-[#223C94] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 className="text-base font-extrabold text-white">
+                  Misi 3: Benteng Data &amp; Privasi
+                </h2>
+                <p className="text-xs text-slate-300">
+                  Uji ketahanan kata sandi secara langsung dan latih kepekaan menyensor data sensitif sebelum posting.
+                </p>
+              </div>
+              <div className="flex gap-1.5 bg-[#081236] p-1 rounded-xl border border-[#223C94]">
+                <button
+                  type="button"
+                  onClick={() => setPrivasiSub('password')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold ${
+                    privasiSub === 'password' ? 'bg-[#1554B8] text-white' : 'text-slate-300'
+                  }`}
+                >
+                  A. Uji Password
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPrivasiSub('sensor')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold ${
+                    privasiSub === 'sensor' ? 'bg-[#1554B8] text-white' : 'text-slate-300'
+                  }`}
+                >
+                  B. Sensor Privasi Story
+                </button>
+              </div>
+            </div>
+
+            {privasiSub === 'password' ? (
+              <div className="bg-[#0B1741] rounded-2xl border border-[#223C94] p-5 max-w-2xl mx-auto space-y-4">
+                <label className="block text-xs font-bold text-sky-200">
+                  Coba rangkai kata sandi yang mampu bertahan 100+ tahun dari peretas:
+                </label>
+                <input
+                  type="text"
+                  value={passwordInput}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setPasswordInput(val);
+                    if (evaluatePasswordStrength(val).score === 100) {
+                      handleCorrect(20, 'privasi');
+                    }
+                  }}
+                  placeholder="Contoh kombinasi: B!naNusa#2026"
+                  className="w-full px-4 py-3 rounded-xl bg-[#081236] border border-[#223C94] text-white font-mono text-sm focus:outline-none focus:border-sky-400"
+                />
+
+                <div className="space-y-2">
+                  <div className="flex justify-between text-xs font-bold">
+                    <span>Kekuatan: {pwStats.label}</span>
+                    <span className="text-amber-300">Estimasi Bobol: {pwStats.crackTime}</span>
+                  </div>
+                  <div className="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+                    <div
+                      className={`h-full transition-all duration-300 ${pwStats.barColor}`}
+                      style={{ width: `${pwStats.score}%` }}
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 text-xs pt-2">
+                  {[
+                    { ok: passwordInput.length >= 12, text: 'Minimal 12 karakter' },
+                    { ok: /[A-Z]/.test(passwordInput), text: 'Huruf Kapital (A-Z)' },
+                    { ok: /[0-9]/.test(passwordInput), text: 'Angka (0-9)' },
+                    { ok: /[^A-Za-z0-9]/.test(passwordInput), text: 'Simbol (!@#$%)' },
+                  ].map((rule) => (
+                    <div
+                      key={rule.text}
+                      className={`px-3 py-2 rounded-lg border flex items-center gap-2 ${
+                        rule.ok
+                          ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-300'
+                          : 'bg-[#081236] border-[#162766] text-slate-400'
+                      }`}
+                    >
+                      {rule.ok ? <CheckCircle2 className="w-3.5 h-3.5" /> : <XCircle className="w-3.5 h-3.5" />}
+                      <span>{rule.text}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div className="bg-[#0B1741] rounded-2xl border border-[#223C94] p-5 max-w-2xl mx-auto space-y-4">
+                <p className="text-xs text-slate-300">
+                  Kamu mau pamer kartu identitas/tiket perjalanan ke Story Medsos.{' '}
+                  <strong className="text-amber-300">Klik 3 data sensitif</strong> di bawah untuk menyensornya sebelum menekan Post!
+                </p>
+
+                <div className="bg-gradient-to-br from-sky-100 to-blue-50 text-slate-900 rounded-2xl p-5 border-2 border-sky-300 space-y-3 shadow-inner">
+                  <div className="flex justify-between items-center border-b border-sky-200 pb-2">
+                    <span className="font-extrabold text-xs uppercase tracking-wider text-sky-900">
+                      Kartu Identitas &amp; Boarding Pass
+                    </span>
+                    <span className="text-[11px] font-bold text-sky-700">NUSANTARA AIR</span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    <div className="p-2.5 rounded-lg bg-white/80">
+                      <span className="text-[10px] text-slate-500 block">Nama Pemilik (Aman)</span>
+                      <span className="font-extrabold">Rizky Pratama</span>
+                    </div>
+
+                    {[
+                      { id: 'nik', label: 'NIK / Nomor KTP', val: '3212081708040002' },
+                      { id: 'alamat', label: 'Alamat Rumah Lengkap', val: 'Jl. Merdeka No. 45 RT 02/04' },
+                      { id: 'barcode', label: 'Kode Booking & Barcode', val: 'BOOK-9948-XZ [||||| ||||]' },
+                    ].map((field) => {
+                      const isCensored = censoredFields.includes(field.id);
+                      return (
+                        <button
+                          key={field.id}
+                          type="button"
+                          onClick={() => {
+                            playSfx('click');
+                            setCensoredFields((prev) =>
+                              prev.includes(field.id) ? prev.filter((x) => x !== field.id) : [...prev, field.id]
+                            );
+                          }}
+                          className={`p-2.5 rounded-lg text-left border transition-all cursor-pointer ${
+                            isCensored
+                              ? 'bg-slate-900 text-emerald-300 border-slate-700'
+                              : 'bg-white border-rose-300 hover:bg-rose-50'
+                          }`}
+                        >
+                          <span className="text-[10px] opacity-75 flex items-center justify-between">
+                            <span>{field.label}</span>
+                            <EyeOff className="w-3 h-3" />
+                          </span>
+                          <span className="font-mono font-bold block mt-0.5">
+                            {isCensored ? '████████████████ (TERSENSOR)' : field.val}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {sensorFeedback && (
+                  <div
+                    className={`p-3 rounded-xl text-xs font-bold border ${
+                      sensorFeedback.ok
+                        ? 'bg-emerald-950/70 border-emerald-500/50 text-emerald-200'
+                        : 'bg-rose-950/70 border-rose-500/50 text-rose-200'
+                    }`}
+                  >
+                    {sensorFeedback.text}
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (censoredFields.length === 3) {
+                      handleCorrect(25, 'privasi');
+                      setSensorFeedback({
+                        ok: true,
+                        text: 'Aman! Semua data sensitif (NIK, Alamat, dan Barcode) sudah disensor sebelum diunggah.',
+                      });
+                    } else {
+                      handleMistake();
+                      setSensorFeedback({
+                        ok: false,
+                        text: `Bahaya! Masih ada ${3 - censoredFields.length} data sensitif yang terlihat publik dan bisa disalahgunakan untuk pinjol/penipuan.`,
+                      });
+                    }
+                  }}
+                  className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold"
+                >
+                  Post ke Story Medsos
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* =====================================================
+            MISI 4: JEJAK DIGITAL & ETIKA KOMENTAR
+        ===================================================== */}
+        {activeMission === 'jejak' && (
+          <div className="space-y-4">
+            <div className="bg-[#0B1741] p-4 rounded-2xl border border-[#223C94] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 className="text-base font-extrabold text-white">
+                  Misi 4: Jejak Digital &amp; Etika Komentar (Netiquette)
+                </h2>
+                <p className="text-xs text-slate-300">
+                  Pilih respons di kolom komentar yang sedang memanas dan lihat dampaknya 3 tahun kemudian.
+                </p>
+              </div>
+              <div className="w-full sm:w-48 space-y-1">
+                <div className="flex justify-between text-[11px] font-bold">
+                  <span>Reputasi Digital</span>
+                  <span className="text-sky-300">{reputation}%</span>
+                </div>
+                <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                  <div
+                    className={`h-full transition-all ${
+                      reputation >= 70 ? 'bg-emerald-500' : reputation >= 40 ? 'bg-amber-500' : 'bg-rose-500'
+                    }`}
+                    style={{ width: `${reputation}%` }}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-white text-slate-900 rounded-2xl p-5 max-w-2xl mx-auto space-y-4 shadow-xl">
+              <div className="p-3.5 rounded-xl bg-slate-100 border border-slate-200 space-y-1.5">
+                <p className="text-xs font-extrabold text-[#0B1741]">Postingan Teman Kelas</p>
+                <p className="text-xs text-slate-700">
+                  &ldquo;Hari ini pertama kali coba presentasi bahasa Inggris tapi masih terbata-bata...&rdquo;
+                </p>
+                <p className="text-[11px] text-rose-600 font-semibold bg-rose-50 px-2.5 py-1 rounded">
+                  Komentar Netizen: &ldquo;Halah segitu aja bangga, malu-maluin!&rdquo;
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <p className="text-xs font-extrabold text-[#0B1741]">Pilih Komentar Anda:</p>
+                {NETIQUETTE_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedNetiquette(opt);
+                      setReputation((r) => Math.max(0, Math.min(100, r + opt.reputationDelta)));
+                      if (opt.isGood) {
+                        handleCorrect(25, 'jejak');
+                      } else {
+                        handleMistake();
+                      }
+                    }}
+                    className="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-[#1554B8] hover:bg-sky-50/50 transition-all space-y-1 cursor-pointer"
+                  >
+                    <p className="text-xs font-extrabold text-[#1554B8]">{opt.label}</p>
+                    <p className="text-xs text-slate-600 italic">{opt.commentPreview}</p>
+                  </button>
+                ))}
+              </div>
+
+              {selectedNetiquette && (
+                <div
+                  className={`p-4 rounded-xl border text-xs space-y-2 ${
+                    selectedNetiquette.isGood
+                      ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                      : 'bg-rose-50 border-rose-200 text-rose-900'
+                  }`}
+                >
+                  <p className="font-bold">{selectedNetiquette.feedback}</p>
+                  <div className="p-3 rounded-lg bg-slate-900 text-slate-100 font-mono text-[11px]">
+                    🖥️ {selectedNetiquette.hrdFuture}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* =====================================================
+            MISI 5: CEK HAK CIPTA & LISENSI
+        ===================================================== */}
+        {activeMission === 'hak-cipta' && (
+          <div className="space-y-4">
+            <div className="bg-[#0B1741] p-4 rounded-2xl border border-[#223C94]">
+              <h2 className="text-base font-extrabold text-white">
+                Misi 5: Cek Hak Cipta &amp; Lisensi (Creator&apos;s Dilemma)
+              </h2>
+              <p className="text-xs text-slate-300">
+                Kamu sedang membuat poster tugas sekolah. Tentukan aset mana yang aman digunakan dan mana yang melanggar hak cipta.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {COPYRIGHT_ASSETS.map((asset) => {
+                const answered = copyrightAnswers[asset.id];
+                return (
+                  <div
+                    key={asset.id}
+                    className="bg-[#0B1741] rounded-2xl border border-[#223C94] p-4 flex flex-col justify-between space-y-3"
+                  >
+                    <div className="space-y-2">
+                      <span className="inline-block text-[10px] font-bold px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">
+                        {asset.licenseBadge}
+                      </span>
+                      <h3 className="text-sm font-extrabold text-white">{asset.title}</h3>
+                      <p className="text-xs text-slate-300 leading-relaxed">{asset.sourceInfo}</p>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2 pt-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const ok = asset.safeToUse;
+                          setCopyrightAnswers((p) => ({ ...p, [asset.id]: true }));
+                          setCopyrightFeedback({ id: asset.id, ok, text: asset.explanation });
+                          if (ok) handleCorrect(15, 'hak-cipta');
+                          else handleMistake();
+                        }}
+                        className={`py-2 rounded-lg text-xs font-bold ${
+                          answered === true ? 'bg-emerald-600 text-white' : 'bg-[#11225E] hover:bg-emerald-600 text-slate-200'
+                        }`}
+                      >
+                        Pakai Aset
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const ok = !asset.safeToUse;
+                          setCopyrightAnswers((p) => ({ ...p, [asset.id]: false }));
+                          setCopyrightFeedback({ id: asset.id, ok, text: asset.explanation });
+                          if (ok) handleCorrect(15, 'hak-cipta');
+                          else handleMistake();
+                        }}
+                        className={`py-2 rounded-lg text-xs font-bold ${
+                          answered === false ? 'bg-rose-600 text-white' : 'bg-[#11225E] hover:bg-rose-600 text-slate-200'
+                        }`}
+                      >
+                        Hindari
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {copyrightFeedback && (
+              <div
+                className={`p-4 rounded-xl border text-xs font-bold ${
+                  copyrightFeedback.ok
+                    ? 'bg-emerald-950/70 border-emerald-500/50 text-emerald-200'
+                    : 'bg-rose-950/70 border-rose-500/50 text-rose-200'
+                }`}
+              >
+                {copyrightFeedback.text}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* =====================================================
+            MISI 6: IZIN APLIKASI
+        ===================================================== */}
+        {activeMission === 'izin-app' && (
+          <div className="space-y-4">
+            <div className="bg-[#0B1741] p-4 rounded-2xl border border-[#223C94]">
+              <h2 className="text-base font-extrabold text-white">
+                Misi 6: Mini-Game Izin Aplikasi (App Permissions Check)
+              </h2>
+              <p className="text-xs text-slate-300">
+                Kamu baru memasang aplikasi <strong>&ldquo;Senter Terang Pro&rdquo;</strong>. Tentukan izin mana yang masuk akal untuk diizinkan atau ditolak.
+              </p>
+            </div>
+
+            <div className="bg-white text-slate-900 rounded-2xl p-5 max-w-xl mx-auto space-y-3 shadow-xl">
+              <div className="flex items-center gap-3 border-b border-slate-200 pb-3">
+                <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
+                  <Sparkles className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-extrabold text-[#0B1741]">Senter Terang Pro</h3>
+                  <p className="text-[11px] text-slate-500">Permintaan Izin Perangkat (Android/iOS)</p>
+                </div>
+              </div>
+
+              <div className="space-y-2.5">
+                {FLASHLIGHT_PERMISSIONS.map((req) => {
+                  const chosen = permDecisions[req.id];
+                  return (
+                    <div
+                      key={req.id}
+                      className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                    >
+                      <div>
+                        <p className="text-xs font-extrabold text-[#0B1741]">{req.permission}</p>
+                        <p className="text-[11px] text-slate-500">{req.reasonHint}</p>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const ok = req.shouldAllow;
+                            setPermDecisions((p) => ({ ...p, [req.id]: true }));
+                            setPermFeedback({ ok, text: req.explanation });
+                            if (ok) handleCorrect(15, 'izin-app');
+                            else handleMistake();
+                          }}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-bold border ${
+                            chosen === true
+                              ? 'bg-[#1554B8] text-white border-[#1554B8]'
+                              : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+                          }`}
+                        >
+                          Izinkan
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const ok = !req.shouldAllow;
+                            setPermDecisions((p) => ({ ...p, [req.id]: false }));
+                            setPermFeedback({ ok, text: req.explanation });
+                            if (ok) handleCorrect(15, 'izin-app');
+                            else handleMistake();
+                          }}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-bold border ${
+                            chosen === false
+                              ? 'bg-rose-600 text-white border-rose-600'
+                              : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+                          }`}
+                        >
+                          Tolak
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {permFeedback && (
+                <div
+                  className={`p-3.5 rounded-xl border text-xs font-bold ${
+                    permFeedback.ok
+                      ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                      : 'bg-rose-50 border-rose-200 text-rose-900'
+                  }`}
+                >
+                  {permFeedback.text}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
+
+export default function LiterasiDigitalSimulPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-dvh bg-[#081236] flex items-center justify-center text-white text-xs font-bold">
+          Memuat Simulator Literasi Digital...
+        </div>
+      }
+    >
+      <LiterasiDigitalSimContent />
+    </Suspense>
+  );
+}

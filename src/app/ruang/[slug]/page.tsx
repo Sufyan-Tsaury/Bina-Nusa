@@ -60,7 +60,7 @@ interface ResponsiveRoomConfig {
   mobile: ViewportLayout;
 }
 
-const ROOM_CONFIGS: Record<Exclude<RoomSlug, 'literasi-nusantara'>, ResponsiveRoomConfig> = {
+const ROOM_CONFIGS: Record<RoomSlug, ResponsiveRoomConfig> = {
   teknologi: {
     desktop: {
       stage: { x: 0, y: 0, scale: 1 },
@@ -213,6 +213,34 @@ const ROOM_CONFIGS: Record<Exclude<RoomSlug, 'literasi-nusantara'>, ResponsiveRo
       ],
     },
   },
+  'literasi-nusantara': {
+    desktop: {
+      stage: { x: 0, y: 0, scale: 1 },
+      spots: [
+        {
+          id: 'ekspedisi-globe',
+          top: '52%',
+          left: '48%',
+          label: 'Ekspedisi Nusantara',
+          imageSrc: '/images/ruang/literasi_nusantara/Ikon Globe Nusantara.webp',
+          widthPercent: 10,
+        },
+      ],
+    },
+    mobile: {
+      stage: { x: 0, y: 0, scale: 1 },
+      spots: [
+        {
+          id: 'ekspedisi-globe',
+          top: '52%',
+          left: '48%',
+          label: 'Ekspedisi Nusantara',
+          imageSrc: '/images/ruang/literasi_nusantara/Ikon Globe Nusantara.webp',
+          widthPercent: 18,
+        },
+      ],
+    },
+  },
 };
 
 function RoomCanvasContent() {
@@ -260,7 +288,7 @@ function RoomCanvasContent() {
   }, []);
 
   useEffect(() => {
-    if (room && room.slug !== 'literasi-nusantara') {
+    if (room) {
       const modeKey = isMobileView ? 'mobile' : 'desktop';
       const cfg = ROOM_CONFIGS[room.slug][modeKey];
       setEditStage({ ...cfg.stage });
@@ -330,19 +358,9 @@ function RoomCanvasContent() {
 
   const modeKey = isMobileView ? 'mobile' : 'desktop';
 
-  const activeStage =
-    room.slug !== 'literasi-nusantara'
-      ? isEditMode
-        ? editStage
-        : ROOM_CONFIGS[room.slug][modeKey].stage
-      : { x: 0, y: 0, scale: 1.15 };
+  const activeStage = isEditMode ? editStage : ROOM_CONFIGS[room.slug][modeKey].stage;
 
-  const currentSpots =
-    room.slug !== 'literasi-nusantara'
-      ? isEditMode
-        ? editableSpots
-        : ROOM_CONFIGS[room.slug][modeKey].spots
-      : [];
+  const currentSpots = isEditMode ? editableSpots : ROOM_CONFIGS[room.slug][modeKey].spots;
 
   const hasCustomObjects = currentSpots.some((spot) => Boolean(spot.imageSrc));
 
@@ -434,6 +452,26 @@ function RoomCanvasContent() {
       router.replace('/ruang/sains/listrik');
       return;
     }
+    if (room.slug === 'literasi-digital' && spotId === 'laptop-phishing') {
+      router.replace('/ruang/literasi-digital/simulasi?tab=phishing');
+      return;
+    }
+    if (room.slug === 'literasi-digital' && spotId === 'tablet-hoaks') {
+      router.replace('/ruang/literasi-digital/simulasi?tab=hoaks');
+      return;
+    }
+    if (room.slug === 'literasi-nusantara' && spotId === 'ekspedisi-globe') {
+      router.replace('/ruang/literasi-nusantara/ekspedisi');
+      return;
+    }
+    if (room.slug === 'matematika' && spotId === 'papan-tulis-grafik') {
+      router.replace('/ruang/matematika/simulasi?tab=aljabar');
+      return;
+    }
+    if (room.slug === 'matematika' && spotId === 'rak-bangun-ruang') {
+      router.replace('/ruang/matematika/simulasi?tab=arsitek');
+      return;
+    }
     setActiveComponentId(spotId);
   };
 
@@ -469,7 +507,7 @@ function RoomCanvasContent() {
       {!isEditMode && <SoundToggleButton variant="floating" className="left-3 right-auto" />}
 
       {/* Panel Kontrol Editor Responsif Solid */}
-      {isEditMode && room.slug !== 'literasi-nusantara' && (
+      {isEditMode && (
         <div className="fixed bottom-2 inset-x-2 md:bottom-auto md:top-3 md:left-3 md:inset-x-auto z-50 md:w-84 rounded-xl bg-[#0B1741] text-white p-3.5 shadow-xl border border-[#223C94] space-y-2.5 text-xs">
           <div className="flex items-center justify-between">
             <span className="font-extrabold text-amber-300 flex items-center gap-1.5">
@@ -673,8 +711,7 @@ function RoomCanvasContent() {
             }`}
           />
 
-          {room.slug !== 'literasi-nusantara' &&
-            currentSpots.map((spot) => {
+          {currentSpots.map((spot) => {
               const isDone = completedIds.includes(spot.id);
               const isSelectedForEdit = isEditMode && selectedTarget === spot.id;
 
@@ -759,52 +796,6 @@ function RoomCanvasContent() {
                   </span>
 
                   <span className="mt-1 px-2.5 py-1 rounded-md bg-[#0B1741] text-white text-[10px] sm:text-[11px] font-bold whitespace-nowrap shadow-md border border-[#223C94] group-hover:bg-[#1554B8] transition-colors">
-                    {spot.label}
-                  </span>
-                </button>
-              );
-            })}
-
-          {room.slug === 'literasi-nusantara' &&
-            [
-              { id: 'sumatra', top: '53%', left: '27%', label: 'Sumatra' },
-              { id: 'jawa-madura', top: '58%', left: '43%', label: 'Jawa & Madura' },
-              { id: 'kalimantan', top: '48%', left: '43%', label: 'Kalimantan' },
-              { id: 'sulawesi', top: '49%', left: '53%', label: 'Sulawesi' },
-              { id: 'bali-nusa-tenggara', top: '57%', left: '56%', label: 'Bali & Nusra' },
-              { id: 'maluku-papua', top: '49%', left: '70%', label: 'Maluku & Papua' },
-            ].map((spot) => {
-              const isDone = completedIds.includes(spot.id);
-              const regObj = NUSANTARA_REGIONS.find((r) => r.id === spot.id);
-              return (
-                <button
-                  key={spot.id}
-                  type="button"
-                  onClick={() => {
-                    if (regObj) {
-                      playSfx('enterRoom');
-                      setSelectedRegion(regObj);
-                      setRegionQuizChoice(null);
-                    }
-                  }}
-                  style={{ top: spot.top, left: spot.left }}
-                  className="group absolute -translate-x-1/2 -translate-y-1/2 z-10 flex flex-col items-center focus:outline-none"
-                >
-                  <span className="relative flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center">
-                    <span
-                      className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-65 ${
-                        isDone ? 'bg-emerald-400' : 'bg-amber-400'
-                      }`}
-                    />
-                    <span
-                      className={`relative inline-flex items-center justify-center h-6 w-6 sm:h-7 sm:w-7 rounded-full border-2 border-white shadow-md text-white transition-transform group-hover:scale-110 ${
-                        isDone ? 'bg-[#1DB954]' : 'bg-[#C2410C]'
-                      }`}
-                    >
-                      <MapPin className="w-3.5 h-3.5" />
-                    </span>
-                  </span>
-                  <span className="mt-0.5 px-2 py-0.5 rounded bg-[#0B1741] text-white text-[9px] sm:text-[10px] font-bold whitespace-nowrap shadow">
                     {spot.label}
                   </span>
                 </button>
