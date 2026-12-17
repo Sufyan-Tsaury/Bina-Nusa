@@ -255,56 +255,48 @@ export default function EkspedisiNusantaraPage() {
   };
 
   return (
-    <div className="min-h-dvh bg-[#081236] text-white flex flex-col">
-      {/* Header Top Bar */}
-      <header className="sticky top-0 z-30 bg-[#0B1741]/95 backdrop-blur-md border-b border-[#223C94] px-3 sm:px-6 py-3">
-        <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <Link
-              href="/ruang/literasi-nusantara"
-              onClick={() => playSfx('click')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#11225E] hover:bg-[#1554B8] text-xs font-bold border border-[#223C94] transition-colors"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Kembali ke Ruangan</span>
-            </Link>
-            <div>
-              <h1 className="text-sm sm:text-base font-extrabold text-white flex items-center gap-1.5">
-                <Compass className="w-4 h-4 text-amber-400" />
-                <span>Ekspedisi Nusantara</span>
-              </h1>
-              <p className="text-[11px] text-sky-300 hidden sm:block">
-                Peta Interaktif Penjelajah Budaya: Klik wilayah di peta untuk membuka Misi Lokal
-              </p>
-            </div>
-          </div>
+    <div className="min-h-dvh w-full bg-[#F4F7FC] text-[#0B1741] flex flex-col overflow-x-hidden">
+      {/* Header Solid Konsisten Sains & Teknologi */}
+      <header className="sticky top-0 z-30 w-full bg-[#081236] text-white px-3 sm:px-6 h-14 flex items-center justify-between gap-2 border-b border-[#162766] shrink-0">
+        <Link
+          href="/ruang/literasi-nusantara"
+          onClick={() => playSfx('click')}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-xs font-extrabold text-white transition-colors shrink-0 whitespace-nowrap"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>Ruang Nusantara</span>
+        </Link>
 
-          <div className="flex items-center gap-2.5">
-            <div className="px-3 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-xs font-extrabold inline-flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>
-                {completedIds.length} / {EXPEDITION_NODES.length} Wilayah
-              </span>
-            </div>
-            <div className="px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs font-extrabold inline-flex items-center gap-1.5">
-              <Award className="w-3.5 h-3.5" />
-              <span>{score} Poin</span>
-            </div>
-            <SoundToggleButton variant="header" />
-          </div>
+        <div className="flex items-center justify-center gap-1.5 text-xs sm:text-sm font-extrabold tracking-tight min-w-0 flex-1">
+          <Compass className="w-4 h-4 text-[#1DB954] shrink-0" />
+          <span className="truncate">Ekspedisi Nusantara</span>
+        </div>
+
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-extrabold bg-[#11225E] text-emerald-300 border border-[#223C94]">
+            <ShieldCheck className="w-3.5 h-3.5" />
+            <span>
+              {completedIds.length}/{EXPEDITION_NODES.length} Wilayah
+            </span>
+          </span>
+          <SoundToggleButton />
+          <span className="px-2.5 py-1 rounded-md text-[10px] sm:text-xs font-extrabold whitespace-nowrap bg-[#11225E] text-amber-300 border border-[#223C94] inline-flex items-center gap-1">
+            <Award className="w-3.5 h-3.5" />
+            <span>{score}</span>
+          </span>
         </div>
       </header>
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* KIRI: Peta Interaktif Indonesia */}
-        <section className="lg:col-span-7 bg-[#0B1741] rounded-2xl border border-[#223C94] p-4 sm:p-5 flex flex-col justify-between space-y-4">
-          <div className="flex items-center justify-between">
+      <main className="flex-1 w-full max-w-5xl mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4">
+        {/* KIRI: Peta Pulau WebP Interaktif Indonesia */}
+        <section className="lg:col-span-7 bg-white rounded-xl border border-slate-300 shadow-xs p-4 sm:p-5 flex flex-col justify-between space-y-4">
+          <div className="flex items-center justify-between border-b border-slate-200 pb-3">
             <div>
-              <h2 className="text-sm sm:text-base font-extrabold text-white">
+              <h2 className="text-sm sm:text-base font-extrabold text-[#0B1741]">
                 Peta Ekspedisi Kepulauan Indonesia
               </h2>
-              <p className="text-xs text-slate-300">
-                Klik pin wilayah untuk meneliti budaya dan menyelesaikan misi lokal.
+              <p className="text-xs text-slate-600">
+                Klik gambar pulau di bawah untuk meneliti budaya dan menyelesaikan misi lokal.
               </p>
             </div>
             {completedIds.length > 0 && (
@@ -316,81 +308,15 @@ export default function EkspedisiNusantaraPage() {
                   setScore(0);
                   setFeedback(null);
                 }}
-                className="text-[11px] font-bold text-slate-300 hover:text-white inline-flex items-center gap-1"
+                className="text-[11px] font-bold text-slate-500 hover:text-[#0B1741] inline-flex items-center gap-1"
               >
                 <RotateCcw className="w-3 h-3" /> Reset
               </button>
             )}
           </div>
 
-          {/* Kanvas Peta Kepulauan SVG + Pin Interaktif */}
-          <div className="relative w-full aspect-[16/10] rounded-2xl bg-gradient-to-b from-[#0A2558] to-[#071A3F] border border-[#223C94] overflow-hidden select-none">
-            {/* Latar Grid Koordinat Peta */}
-            <svg
-              viewBox="0 0 800 480"
-              className="w-full h-full opacity-90"
-              aria-hidden="true"
-            >
-              <defs>
-                <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-                  <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(148,163,184,0.08)" strokeWidth="1" />
-                </pattern>
-              </defs>
-              <rect width="800" height="480" fill="url(#grid)" />
-
-              {/* Siluet Kepulauan Indonesia yang rapi */}
-              {/* Sumatra */}
-              <path
-                d="M75,130 L135,175 L185,250 L165,275 L110,215 L55,155 Z"
-                fill="#1E6B52"
-                stroke="#34D399"
-                strokeWidth="2"
-              />
-              {/* Jawa */}
-              <path
-                d="M190,305 L315,318 L322,340 L195,330 Z"
-                fill="#1E6B52"
-                stroke="#34D399"
-                strokeWidth="2"
-              />
-              {/* Bali & Nusra */}
-              <path
-                d="M340,326 L465,335 L460,352 L338,342 Z"
-                fill="#1E6B52"
-                stroke="#34D399"
-                strokeWidth="2"
-              />
-              {/* Kalimantan */}
-              <path
-                d="M280,145 L370,130 L395,195 L360,255 L285,245 L268,185 Z"
-                fill="#1E6B52"
-                stroke="#34D399"
-                strokeWidth="2"
-              />
-              {/* Sulawesi */}
-              <path
-                d="M445,155 L505,145 L495,195 L515,245 L475,260 L455,215 L435,235 L425,190 Z"
-                fill="#1E6B52"
-                stroke="#34D399"
-                strokeWidth="2"
-              />
-              {/* Maluku */}
-              <path
-                d="M555,175 L585,170 L595,220 L565,235 Z"
-                fill="#1E6B52"
-                stroke="#34D399"
-                strokeWidth="2"
-              />
-              {/* Papua */}
-              <path
-                d="M615,180 L710,195 L745,265 L695,295 L635,250 L600,220 Z"
-                fill="#1E6B52"
-                stroke="#34D399"
-                strokeWidth="2"
-              />
-            </svg>
-
-            {/* Pin Lokasi Ekspedisi */}
+          {/* Grid Tombol Gambar Pulau .webp */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-[#EBF3FF] p-3.5 rounded-xl border border-sky-200/80">
             {EXPEDITION_NODES.map((node) => {
               const isSelected = node.id === activeNodeId;
               const isDone = completedIds.includes(node.id);
@@ -399,59 +325,34 @@ export default function EkspedisiNusantaraPage() {
                   key={node.id}
                   type="button"
                   onClick={() => selectNode(node.id)}
-                  style={{ top: node.top, left: node.left }}
-                  className="group absolute -translate-x-1/2 -translate-y-1/2 z-10 flex flex-col items-center cursor-pointer focus:outline-none"
-                >
-                  <span className="relative flex items-center justify-center">
-                    {isSelected && (
-                      <span className="animate-ping absolute inline-flex h-8 w-8 rounded-full bg-amber-400 opacity-75" />
-                    )}
-                    <span
-                      className={`relative w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 border-white flex items-center justify-center shadow-lg transition-transform group-hover:scale-110 ${
-                        isDone
-                          ? 'bg-emerald-500 text-white'
-                          : isSelected
-                          ? 'bg-amber-500 text-[#081236]'
-                          : 'bg-[#1554B8] text-white'
-                      }`}
-                    >
-                      {isDone ? <CheckCircle2 className="w-4 h-4" /> : <MapPin className="w-4 h-4" />}
-                    </span>
-                  </span>
-                  <span
-                    className={`mt-1 px-2 py-0.5 rounded text-[10px] font-extrabold whitespace-nowrap shadow border ${
-                      isSelected
-                        ? 'bg-amber-400 text-[#081236] border-amber-200'
-                        : 'bg-[#081236]/90 text-white border-[#223C94]'
-                    }`}
-                  >
-                    {node.islandLabel}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Daftar Quick-Pick Wilayah */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            {EXPEDITION_NODES.map((node) => {
-              const isSelected = node.id === activeNodeId;
-              const isDone = completedIds.includes(node.id);
-              return (
-                <button
-                  key={node.id}
-                  type="button"
-                  onClick={() => selectNode(node.id)}
-                  className={`px-3 py-2 rounded-xl text-left text-xs font-bold border transition-all flex items-center justify-between gap-1 cursor-pointer ${
+                  className={`group relative rounded-xl p-2.5 border text-left transition-all cursor-pointer flex flex-col items-center justify-between gap-2 ${
                     isSelected
-                      ? 'bg-[#1554B8] border-sky-300 text-white'
+                      ? 'bg-[#081236] text-white border-[#081236] shadow-md scale-[1.02]'
                       : isDone
-                      ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-300'
-                      : 'bg-[#11225E] border-[#223C94] text-slate-300 hover:text-white'
+                      ? 'bg-emerald-50 text-emerald-900 border-emerald-300 hover:bg-emerald-100/70'
+                      : 'bg-white text-[#0B1741] border-slate-200 hover:border-[#1554B8] hover:shadow-xs'
                   }`}
                 >
-                  <span className="truncate">{node.islandLabel}</span>
-                  {isDone && <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-emerald-400" />}
+                  <div className="w-full aspect-[4/3] rounded-lg overflow-hidden bg-[#D9ECFF] flex items-center justify-center p-1.5">
+                    <img
+                      src={node.imageSrc}
+                      alt={node.islandLabel}
+                      draggable={false}
+                      className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-200"
+                    />
+                  </div>
+                  <div className="w-full flex items-center justify-between gap-1">
+                    <span className="text-xs font-extrabold truncate">{node.islandLabel}</span>
+                    {isDone ? (
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                    ) : (
+                      <MapPin
+                        className={`w-3.5 h-3.5 shrink-0 ${
+                          isSelected ? 'text-amber-400' : 'text-[#1554B8]'
+                        }`}
+                      />
+                    )}
+                  </div>
                 </button>
               );
             })}
@@ -459,37 +360,37 @@ export default function EkspedisiNusantaraPage() {
         </section>
 
         {/* KANAN: Panel Misi Lokal Peneliti */}
-        <section className="lg:col-span-5 bg-[#0B1741] rounded-2xl border border-[#223C94] p-4 sm:p-5 space-y-4">
-          <div className="flex items-start justify-between gap-3 border-b border-[#162766] pb-3">
+        <section className="lg:col-span-5 bg-white rounded-xl border border-slate-300 shadow-xs p-4 sm:p-5 space-y-4">
+          <div className="flex items-start justify-between gap-3 border-b border-slate-200 pb-3">
             <div>
-              <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">
+              <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
                 <Sparkles className="w-3 h-3" />
                 <span>{activeNode.missionType === 'MATCHING' ? 'Misi Pencocokan Budaya' : 'Teka-Teki Sejarah & Adat'}</span>
               </span>
-              <h2 className="text-base sm:text-lg font-extrabold text-white mt-1.5">
+              <h2 className="text-base sm:text-lg font-extrabold text-[#0B1741] mt-1.5">
                 {activeNode.regionName}
               </h2>
             </div>
             <img
               src={activeNode.imageSrc}
               alt={activeNode.regionName}
-              className="w-14 h-14 rounded-xl object-cover border border-[#223C94] shrink-0"
+              className="w-14 h-14 rounded-xl object-cover border border-slate-200 shrink-0"
             />
           </div>
 
           {/* Catatan Peneliti */}
-          <div className="p-3.5 rounded-xl bg-[#081236] border border-[#162766] text-xs text-sky-100 leading-relaxed flex items-start gap-2.5">
-            <BookOpen className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
+          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 leading-relaxed flex items-start gap-2.5">
+            <BookOpen className="w-4 h-4 text-[#1554B8] shrink-0 mt-0.5" />
             <p>{activeNode.fieldNote}</p>
           </div>
 
           {/* Mekanik 1: Pencocokan Senjata, Alat Musik, Rumah Adat */}
           {activeNode.missionType === 'MATCHING' && activeNode.matchingTask && (
             <div className="space-y-3 text-xs">
-              <p className="font-bold text-slate-200">{activeNode.matchingTask.prompt}</p>
+              <p className="font-bold text-[#0B1741]">{activeNode.matchingTask.prompt}</p>
 
               <div className="space-y-1.5">
-                <label className="block font-bold text-sky-300">1. Senjata Tradisional</label>
+                <label className="block font-bold text-[#1554B8]">1. Senjata Tradisional</label>
                 <div className="grid grid-cols-3 gap-1.5">
                   {activeNode.matchingTask.weaponOptions.map((opt) => (
                     <button
@@ -501,8 +402,8 @@ export default function EkspedisiNusantaraPage() {
                       }}
                       className={`py-2 px-2 rounded-lg font-bold border transition-colors ${
                         pickWeapon === opt
-                          ? 'bg-[#1554B8] border-sky-300 text-white'
-                          : 'bg-[#11225E] border-[#223C94] text-slate-300 hover:text-white'
+                          ? 'bg-[#081236] border-[#081236] text-white'
+                          : 'bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200'
                       }`}
                     >
                       {opt}
@@ -512,7 +413,7 @@ export default function EkspedisiNusantaraPage() {
               </div>
 
               <div className="space-y-1.5">
-                <label className="block font-bold text-sky-300">2. Alat Musik Tradisional</label>
+                <label className="block font-bold text-[#1554B8]">2. Alat Musik Tradisional</label>
                 <div className="grid grid-cols-3 gap-1.5">
                   {activeNode.matchingTask.musicOptions.map((opt) => (
                     <button
@@ -524,8 +425,8 @@ export default function EkspedisiNusantaraPage() {
                       }}
                       className={`py-2 px-2 rounded-lg font-bold border transition-colors ${
                         pickMusic === opt
-                          ? 'bg-[#1554B8] border-sky-300 text-white'
-                          : 'bg-[#11225E] border-[#223C94] text-slate-300 hover:text-white'
+                          ? 'bg-[#081236] border-[#081236] text-white'
+                          : 'bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200'
                       }`}
                     >
                       {opt}
@@ -535,7 +436,7 @@ export default function EkspedisiNusantaraPage() {
               </div>
 
               <div className="space-y-1.5">
-                <label className="block font-bold text-sky-300">3. Rumah / Arsitektur Adat</label>
+                <label className="block font-bold text-[#1554B8]">3. Rumah / Arsitektur Adat</label>
                 <div className="grid grid-cols-3 gap-1.5">
                   {activeNode.matchingTask.houseOptions.map((opt) => (
                     <button
@@ -547,8 +448,8 @@ export default function EkspedisiNusantaraPage() {
                       }}
                       className={`py-2 px-2 rounded-lg font-bold border transition-colors ${
                         pickHouse === opt
-                          ? 'bg-[#1554B8] border-sky-300 text-white'
-                          : 'bg-[#11225E] border-[#223C94] text-slate-300 hover:text-white'
+                          ? 'bg-[#081236] border-[#081236] text-white'
+                          : 'bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200'
                       }`}
                     >
                       {opt}
@@ -570,7 +471,7 @@ export default function EkspedisiNusantaraPage() {
           {/* Mekanik 2: Teka-Teki Sejarah / Adat Istiadat */}
           {activeNode.missionType === 'RIDDLE' && activeNode.riddleTask && (
             <div className="space-y-3 text-xs">
-              <p className="font-bold text-slate-100 leading-relaxed">{activeNode.riddleTask.question}</p>
+              <p className="font-bold text-[#0B1741] leading-relaxed">{activeNode.riddleTask.question}</p>
               <div className="space-y-2">
                 {activeNode.riddleTask.options.map((opt, idx) => (
                   <button
@@ -580,9 +481,9 @@ export default function EkspedisiNusantaraPage() {
                     className={`w-full text-left px-3.5 py-2.5 rounded-xl border font-bold transition-colors ${
                       pickRiddle === idx
                         ? idx === activeNode.riddleTask?.correctIndex
-                          ? 'bg-emerald-600 border-emerald-300 text-white'
-                          : 'bg-rose-600 border-rose-300 text-white'
-                        : 'bg-[#11225E] border-[#223C94] text-slate-200 hover:border-sky-400'
+                          ? 'bg-emerald-600 border-emerald-600 text-white'
+                          : 'bg-rose-600 border-rose-600 text-white'
+                        : 'bg-slate-50 border-slate-200 text-[#0B1741] hover:border-[#1554B8]'
                     }`}
                   >
                     {opt}
@@ -596,8 +497,8 @@ export default function EkspedisiNusantaraPage() {
             <div
               className={`p-3.5 rounded-xl border text-xs font-semibold leading-relaxed ${
                 feedback.ok
-                  ? 'bg-emerald-950/70 border-emerald-500/50 text-emerald-200'
-                  : 'bg-rose-950/70 border-rose-500/50 text-rose-200'
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                  : 'bg-rose-50 border-rose-200 text-rose-900'
               }`}
             >
               {feedback.text}

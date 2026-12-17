@@ -144,56 +144,49 @@ function MatematikaSimContent() {
   const currentVault = VAULT_PUZZLES[vaultIdx];
 
   return (
-    <div className="min-h-dvh bg-[#081236] text-white flex flex-col">
-      {/* Header Top Bar */}
-      <header className="sticky top-0 z-30 bg-[#0B1741]/95 backdrop-blur-md border-b border-[#223C94] px-3 sm:px-6 py-3">
-        <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <Link
-              href="/ruang/matematika"
-              onClick={() => playSfx('click')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#11225E] hover:bg-[#1554B8] text-xs font-bold border border-[#223C94] transition-colors"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Kembali ke Ruangan</span>
-            </Link>
-            <div>
-              <h1 className="text-sm sm:text-base font-extrabold text-white">
-                Lab Simulasi Matematika Interaktif
-              </h1>
-              <p className="text-[11px] text-sky-300 hidden sm:block">
-                Arsitek &amp; Geometri Visual + Labirin Aljabar (Escape Room &amp; Timbangan)
-              </p>
-            </div>
-          </div>
+    <div className="min-h-dvh w-full bg-[#F4F7FC] text-[#0B1741] flex flex-col overflow-x-hidden">
+      {/* Header Solid Konsisten Sains & Teknologi */}
+      <header className="sticky top-0 z-30 w-full bg-[#081236] text-white px-3 sm:px-6 h-14 flex items-center justify-between gap-2 border-b border-[#162766] shrink-0">
+        <Link
+          href="/ruang/matematika"
+          onClick={() => playSfx('click')}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-xs font-extrabold text-white transition-colors shrink-0 whitespace-nowrap"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>Ruang Matematika</span>
+        </Link>
 
-          <div className="flex items-center gap-2.5">
-            <div className="px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs font-extrabold inline-flex items-center gap-1.5">
-              <Award className="w-3.5 h-3.5" />
-              <span>{score} Poin</span>
-            </div>
-            <SoundToggleButton variant="header" />
-          </div>
+        <div className="flex items-center justify-center gap-1.5 text-xs sm:text-sm font-extrabold tracking-tight min-w-0 flex-1">
+          <Ruler className="w-4 h-4 text-[#1DB954] shrink-0" />
+          <span className="truncate">Lab Simulasi Matematika</span>
+        </div>
+
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <SoundToggleButton />
+          <span className="px-2.5 py-1 rounded-md text-[10px] sm:text-xs font-extrabold whitespace-nowrap bg-[#11225E] text-amber-300 border border-[#223C94] inline-flex items-center gap-1">
+            <Award className="w-3.5 h-3.5" />
+            <span>{score}</span>
+          </span>
         </div>
       </header>
 
-      {/* Main Tabs */}
-      <nav className="bg-[#0B1741] border-b border-[#162766] px-3 sm:px-6 py-2.5">
-        <div className="max-w-5xl mx-auto flex gap-2">
+      <main className="flex-1 w-full max-w-4xl mx-auto p-3 sm:p-5 flex flex-col gap-3.5">
+        {/* Bar Navigasi Tab ala Sains & Teknologi */}
+        <div className="rounded-xl bg-white border border-slate-300 p-1.5 shadow-2xs grid grid-cols-2 gap-1.5">
           <button
             type="button"
             onClick={() => {
               playSfx('click');
               setActiveTab('arsitek');
             }}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-extrabold border transition-all cursor-pointer ${
+            className={`inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-extrabold transition-all cursor-pointer ${
               activeTab === 'arsitek'
-                ? 'bg-[#1554B8] border-sky-300 text-white'
-                : 'bg-[#11225E] border-[#223C94] text-slate-300 hover:text-white'
+                ? 'bg-[#081236] text-white shadow-xs'
+                : 'bg-slate-100/80 text-slate-700 hover:bg-slate-200/80 hover:text-[#0B1741]'
             }`}
           >
             <Ruler className="w-4 h-4" />
-            <span>1. Arsitek &amp; Geometri</span>
+            <span>Arsitek &amp; Geometri</span>
           </button>
 
           <button
@@ -202,19 +195,16 @@ function MatematikaSimContent() {
               playSfx('click');
               setActiveTab('aljabar');
             }}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-extrabold border transition-all cursor-pointer ${
+            className={`inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-extrabold transition-all cursor-pointer ${
               activeTab === 'aljabar'
-                ? 'bg-[#1554B8] border-sky-300 text-white'
-                : 'bg-[#11225E] border-[#223C94] text-slate-300 hover:text-white'
+                ? 'bg-[#081236] text-white shadow-xs'
+                : 'bg-slate-100/80 text-slate-700 hover:bg-slate-200/80 hover:text-[#0B1741]'
             }`}
           >
             <KeyRound className="w-4 h-4" />
-            <span>2. Labirin Aljabar (Escape Room)</span>
+            <span>Labirin Aljabar (Escape Room)</span>
           </button>
         </div>
-      </nav>
-
-      <main className="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-6">
         {/* =====================================================
             TAB 1: SIMULATOR ARSITEK & GEOMETRI
         ===================================================== */}
@@ -233,10 +223,10 @@ function MatematikaSimContent() {
                     playSfx('click');
                     setArchMission(m.id as ArchitectMission);
                   }}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                  className={`px-3.5 py-2 rounded-xl text-xs font-extrabold border transition-all cursor-pointer ${
                     archMission === m.id
-                      ? 'bg-amber-500 border-amber-200 text-[#081236]'
-                      : 'bg-[#0B1741] border-[#223C94] text-slate-300 hover:text-white'
+                      ? 'bg-[#F59E0B] border-amber-400 text-[#0B1741] shadow-2xs'
+                      : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
                   }`}
                 >
                   {m.label}
@@ -246,9 +236,9 @@ function MatematikaSimContent() {
 
             {/* MISI 1: TRAPESIUM */}
             {archMission === 'trapesium' && (
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                <div className="lg:col-span-7 bg-[#0B1741] rounded-2xl border border-[#223C94] p-5 flex flex-col items-center justify-center space-y-3">
-                  <p className="text-xs font-bold text-sky-300 self-start">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                <div className="lg:col-span-7 bg-white rounded-xl border border-slate-300 shadow-xs p-4 sm:p-5 flex flex-col items-center justify-center space-y-3">
+                  <p className="text-xs font-extrabold text-[#0B1741] self-start">
                     Pratinjau Blueprint Panggung (Real-Time)
                   </p>
                   <svg viewBox="0 0 360 220" className="w-full max-w-md bg-[#081236] rounded-xl border border-[#162766] p-2">
@@ -295,27 +285,27 @@ function MatematikaSimContent() {
                       );
                     })()}
                   </svg>
-                  <div className="w-full flex items-center justify-between text-xs bg-[#081236] px-4 py-2.5 rounded-xl border border-[#162766]">
+                  <div className="w-full flex items-center justify-between text-xs bg-slate-50 px-4 py-2.5 rounded-xl border border-slate-200 font-bold text-[#0B1741]">
                     <span>Rumus: L = ½ × (a + b) × t</span>
-                    <span className="font-extrabold text-amber-300 text-sm">
+                    <span className="font-extrabold text-[#1554B8] text-sm">
                       Luas = {trapArea} m² (Target: 60 m²)
                     </span>
                   </div>
                 </div>
 
-                <div className="lg:col-span-5 bg-[#0B1741] rounded-2xl border border-[#223C94] p-5 space-y-4 text-xs">
+                <div className="lg:col-span-5 bg-white rounded-xl border border-slate-300 shadow-xs p-4 sm:p-5 space-y-4 text-xs">
                   <div>
-                    <h2 className="text-base font-extrabold text-white">Rancang Panggung 60 m²</h2>
-                    <p className="text-slate-300 mt-0.5">
+                    <h2 className="text-base font-extrabold text-[#0B1741]">Rancang Panggung 60 m²</h2>
+                    <p className="text-slate-600 mt-0.5">
                       Geser ukuran sisi atas, sisi bawah, dan tinggi agar luas panggung trapesium tepat <strong>60 m²</strong>!
                     </p>
                   </div>
 
                   <div className="space-y-3">
                     <div>
-                      <div className="flex justify-between font-bold mb-1">
+                      <div className="flex justify-between font-bold mb-1 text-[#0B1741]">
                         <span>Sisi Atas (a)</span>
-                        <span className="text-sky-300">{trapTop} m</span>
+                        <span className="text-[#1554B8]">{trapTop} m</span>
                       </div>
                       <input
                         type="range"
@@ -323,13 +313,13 @@ function MatematikaSimContent() {
                         max={16}
                         value={trapTop}
                         onChange={(e) => setTrapTop(Number(e.target.value))}
-                        className="w-full accent-sky-400"
+                        className="w-full accent-[#1554B8]"
                       />
                     </div>
                     <div>
-                      <div className="flex justify-between font-bold mb-1">
+                      <div className="flex justify-between font-bold mb-1 text-[#0B1741]">
                         <span>Sisi Bawah (b)</span>
-                        <span className="text-sky-300">{trapBottom} m</span>
+                        <span className="text-[#1554B8]">{trapBottom} m</span>
                       </div>
                       <input
                         type="range"
@@ -337,13 +327,13 @@ function MatematikaSimContent() {
                         max={20}
                         value={trapBottom}
                         onChange={(e) => setTrapBottom(Number(e.target.value))}
-                        className="w-full accent-sky-400"
+                        className="w-full accent-[#1554B8]"
                       />
                     </div>
                     <div>
-                      <div className="flex justify-between font-bold mb-1">
+                      <div className="flex justify-between font-bold mb-1 text-[#0B1741]">
                         <span>Tinggi Panggung (t)</span>
-                        <span className="text-amber-300">{trapHeight} m</span>
+                        <span className="text-amber-600">{trapHeight} m</span>
                       </div>
                       <input
                         type="range"
@@ -351,7 +341,7 @@ function MatematikaSimContent() {
                         max={10}
                         value={trapHeight}
                         onChange={(e) => setTrapHeight(Number(e.target.value))}
-                        className="w-full accent-amber-400"
+                        className="w-full accent-amber-500"
                       />
                     </div>
                   </div>
@@ -396,9 +386,9 @@ function MatematikaSimContent() {
 
             {/* MISI 2: PYTHAGORAS */}
             {archMission === 'pythagoras' && (
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                <div className="lg:col-span-7 bg-[#0B1741] rounded-2xl border border-[#223C94] p-5 space-y-3">
-                  <p className="text-xs font-bold text-sky-300">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                <div className="lg:col-span-7 bg-white rounded-xl border border-slate-300 shadow-xs p-4 sm:p-5 space-y-3">
+                  <p className="text-xs font-extrabold text-[#0B1741]">
                     Simulasi Kabel Penyangga Menara (Teorema Pythagoras)
                   </p>
                   <svg viewBox="0 0 360 220" className="w-full max-w-md mx-auto bg-[#081236] rounded-xl border border-[#162766]">
@@ -443,19 +433,19 @@ function MatematikaSimContent() {
                       );
                     })()}
                   </svg>
-                  <p className="text-xs text-slate-300 text-center">
+                  <p className="text-xs text-slate-600 text-center font-medium">
                     Rumus: c² = a² + b² → Hitung panjang kabel miring (c) yang pas agar menara berdiri kokoh!
                   </p>
                 </div>
 
-                <div className="lg:col-span-5 bg-[#0B1741] rounded-2xl border border-[#223C94] p-5 space-y-4 text-xs">
-                  <h2 className="text-base font-extrabold text-white">Pasang Kabel Penyangga</h2>
+                <div className="lg:col-span-5 bg-white rounded-xl border border-slate-300 shadow-xs p-4 sm:p-5 space-y-4 text-xs">
+                  <h2 className="text-base font-extrabold text-[#0B1741]">Pasang Kabel Penyangga</h2>
 
                   <div className="space-y-3">
                     <div>
                       <div className="flex justify-between font-bold mb-1">
                         <span>Tinggi Menara (a)</span>
-                        <span className="text-sky-300">{towerHeight} m</span>
+                        <span className="text-[#1554B8]">{towerHeight} m</span>
                       </div>
                       <input
                         type="range"
@@ -464,13 +454,13 @@ function MatematikaSimContent() {
                         step={3}
                         value={towerHeight}
                         onChange={(e) => setTowerHeight(Number(e.target.value))}
-                        className="w-full accent-sky-400"
+                        className="w-full accent-[#1554B8]"
                       />
                     </div>
                     <div>
                       <div className="flex justify-between font-bold mb-1">
                         <span>Jarak Jangkar (b)</span>
-                        <span className="text-sky-300">{anchorDist} m</span>
+                        <span className="text-[#1554B8]">{anchorDist} m</span>
                       </div>
                       <input
                         type="range"
@@ -479,11 +469,11 @@ function MatematikaSimContent() {
                         step={4}
                         value={anchorDist}
                         onChange={(e) => setAnchorDist(Number(e.target.value))}
-                        className="w-full accent-sky-400"
+                        className="w-full accent-[#1554B8]"
                       />
                     </div>
                     <div>
-                      <label className="block font-bold mb-1 text-amber-300">
+                      <label className="block font-bold mb-1 text-[#0B1741]">
                         Masukkan Panjang Kabel (c) dalam meter:
                       </label>
                       <input
@@ -491,7 +481,7 @@ function MatematikaSimContent() {
                         step="0.1"
                         value={cableGuess}
                         onChange={(e) => setCableGuess(Number(e.target.value))}
-                        className="w-full px-3 py-2 rounded-xl bg-[#081236] border border-[#223C94] text-white font-mono text-sm"
+                        className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-[#0B1741] font-mono text-sm"
                       />
                     </div>
                   </div>
@@ -536,9 +526,9 @@ function MatematikaSimContent() {
 
             {/* MISI 3: VOLUME BALOK */}
             {archMission === 'balok' && (
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                <div className="lg:col-span-7 bg-[#0B1741] rounded-2xl border border-[#223C94] p-5 space-y-3 flex flex-col items-center justify-center">
-                  <p className="text-xs font-bold text-sky-300 self-start">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                <div className="lg:col-span-7 bg-white rounded-xl border border-slate-300 shadow-xs p-4 sm:p-5 space-y-3 flex flex-col items-center justify-center">
+                  <p className="text-xs font-extrabold text-[#0B1741] self-start">
                     Visualisasi Tangki Air Balok 3D
                   </p>
                   <svg viewBox="0 0 360 220" className="w-full max-w-md bg-[#081236] rounded-xl border border-[#162766]">
@@ -570,37 +560,37 @@ function MatematikaSimContent() {
                       );
                     })()}
                   </svg>
-                  <div className="w-full flex justify-between text-xs bg-[#081236] px-4 py-2.5 rounded-xl border border-[#162766]">
+                  <div className="w-full flex justify-between text-xs bg-slate-50 px-4 py-2.5 rounded-xl border border-slate-200 font-bold text-[#0B1741]">
                     <span>V = p × l × t</span>
-                    <span className="font-extrabold text-amber-300">
+                    <span className="font-extrabold text-[#1554B8]">
                       Volume = {boxVolume} m³ (Target: 120 m³)
                     </span>
                   </div>
                 </div>
 
-                <div className="lg:col-span-5 bg-[#0B1741] rounded-2xl border border-[#223C94] p-5 space-y-4 text-xs">
-                  <h2 className="text-base font-extrabold text-white">Tangki Kapasitas 120 m³</h2>
+                <div className="lg:col-span-5 bg-white rounded-xl border border-slate-300 shadow-xs p-4 sm:p-5 space-y-4 text-xs">
+                  <h2 className="text-base font-extrabold text-[#0B1741]">Tangki Kapasitas 120 m³</h2>
                   <div className="space-y-3">
                     <div>
                       <div className="flex justify-between font-bold mb-1">
                         <span>Panjang (p)</span>
-                        <span className="text-sky-300">{boxP} m</span>
+                        <span className="text-[#1554B8]">{boxP} m</span>
                       </div>
-                      <input type="range" min={2} max={10} value={boxP} onChange={(e) => setBoxP(Number(e.target.value))} className="w-full accent-sky-400" />
+                      <input type="range" min={2} max={10} value={boxP} onChange={(e) => setBoxP(Number(e.target.value))} className="w-full accent-[#1554B8]" />
                     </div>
                     <div>
                       <div className="flex justify-between font-bold mb-1">
                         <span>Lebar (l)</span>
-                        <span className="text-sky-300">{boxL} m</span>
+                        <span className="text-[#1554B8]">{boxL} m</span>
                       </div>
-                      <input type="range" min={2} max={8} value={boxL} onChange={(e) => setBoxL(Number(e.target.value))} className="w-full accent-sky-400" />
+                      <input type="range" min={2} max={8} value={boxL} onChange={(e) => setBoxL(Number(e.target.value))} className="w-full accent-[#1554B8]" />
                     </div>
                     <div>
                       <div className="flex justify-between font-bold mb-1">
                         <span>Tinggi (t)</span>
-                        <span className="text-amber-300">{boxT} m</span>
+                        <span className="text-amber-600">{boxT} m</span>
                       </div>
-                      <input type="range" min={2} max={8} value={boxT} onChange={(e) => setBoxT(Number(e.target.value))} className="w-full accent-amber-400" />
+                      <input type="range" min={2} max={8} value={boxT} onChange={(e) => setBoxT(Number(e.target.value))} className="w-full accent-amber-500" />
                     </div>
                   </div>
 
@@ -641,10 +631,10 @@ function MatematikaSimContent() {
               <button
                 type="button"
                 onClick={() => setAlgebraSub('brankas')}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold border inline-flex items-center gap-1.5 ${
+                className={`px-3.5 py-2 rounded-xl text-xs font-extrabold border inline-flex items-center gap-1.5 ${
                   algebraSub === 'brankas'
-                    ? 'bg-amber-500 border-amber-200 text-[#081236]'
-                    : 'bg-[#0B1741] border-[#223C94] text-slate-300'
+                    ? 'bg-[#F59E0B] border-amber-400 text-[#0B1741] shadow-2xs'
+                    : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
                 }`}
               >
                 <Lock className="w-3.5 h-3.5" />
@@ -653,10 +643,10 @@ function MatematikaSimContent() {
               <button
                 type="button"
                 onClick={() => setAlgebraSub('timbangan')}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold border inline-flex items-center gap-1.5 ${
+                className={`px-3.5 py-2 rounded-xl text-xs font-extrabold border inline-flex items-center gap-1.5 ${
                   algebraSub === 'timbangan'
-                    ? 'bg-amber-500 border-amber-200 text-[#081236]'
-                    : 'bg-[#0B1741] border-[#223C94] text-slate-300'
+                    ? 'bg-[#F59E0B] border-amber-400 text-[#0B1741] shadow-2xs'
+                    : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
                 }`}
               >
                 <Scale className="w-3.5 h-3.5" />
@@ -665,22 +655,22 @@ function MatematikaSimContent() {
             </div>
 
             {algebraSub === 'brankas' ? (
-              <div className="bg-[#0B1741] rounded-2xl border border-[#223C94] p-5 sm:p-6 max-w-2xl mx-auto space-y-4">
+              <div className="bg-white rounded-xl border border-slate-300 shadow-xs p-5 sm:p-6 max-w-2xl mx-auto space-y-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-[#1554B8] text-white">
+                  <span className="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-[#081236] text-white">
                     {currentVault.level}
                   </span>
-                  <span className="text-xs font-bold text-slate-300">
+                  <span className="text-xs font-bold text-slate-500">
                     Ruang {vaultIdx + 1} / {VAULT_PUZZLES.length}
                   </span>
                 </div>
 
-                <p className="text-sm font-bold text-white leading-relaxed bg-[#081236] p-4 rounded-xl border border-[#162766]">
+                <p className="text-sm font-bold text-[#0B1741] leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-200">
                   {currentVault.story}
                 </p>
 
                 {showHint && (
-                  <p className="text-xs text-amber-300 bg-amber-500/15 border border-amber-400/30 p-3 rounded-xl font-semibold">
+                  <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 p-3 rounded-xl font-semibold">
                     💡 Petunjuk: {currentVault.hint}
                   </p>
                 )}
@@ -692,7 +682,7 @@ function MatematikaSimContent() {
                     value={vaultInput}
                     onChange={(e) => setVaultInput(e.target.value.replace(/\D/g, ''))}
                     placeholder="Masukkan kode brankas..."
-                    className="flex-1 px-4 py-3 rounded-xl bg-[#081236] border border-[#223C94] font-mono text-lg tracking-widest text-amber-300 focus:outline-none focus:border-sky-400"
+                    className="flex-1 px-4 py-3 rounded-xl bg-slate-50 border border-slate-300 font-mono text-lg tracking-widest text-[#0B1741] focus:outline-none focus:border-[#1554B8]"
                   />
                   <button
                     type="button"
@@ -717,7 +707,7 @@ function MatematikaSimContent() {
                   <button
                     type="button"
                     onClick={() => setShowHint((h) => !h)}
-                    className="text-sky-300 hover:underline font-bold"
+                    className="text-[#1554B8] hover:underline font-bold"
                   >
                     {showHint ? 'Sembunyikan Petunjuk' : 'Butuh Petunjuk?'}
                   </button>
@@ -731,7 +721,7 @@ function MatematikaSimContent() {
                         setShowHint(false);
                         setVaultIdx((i) => (i + 1) % VAULT_PUZZLES.length);
                       }}
-                      className="px-3.5 py-1.5 rounded-lg bg-amber-500 text-[#081236] font-extrabold"
+                      className="px-3.5 py-1.5 rounded-lg bg-[#081236] text-white font-extrabold"
                     >
                       Pintu Berikutnya →
                     </button>
@@ -742,8 +732,8 @@ function MatematikaSimContent() {
                   <div
                     className={`p-3.5 rounded-xl border text-xs font-bold ${
                       vaultFeedback.ok
-                        ? 'bg-emerald-950/70 border-emerald-500/50 text-emerald-200'
-                        : 'bg-rose-950/70 border-rose-500/50 text-rose-200'
+                        ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                        : 'bg-rose-50 border-rose-200 text-rose-900'
                     }`}
                   >
                     {vaultFeedback.text}
@@ -752,14 +742,14 @@ function MatematikaSimContent() {
               </div>
             ) : (
               /* MODE B: TIMBANGAN PERSAMAAN DRAG-AND-DROP */
-              <div className="bg-[#0B1741] rounded-2xl border border-[#223C94] p-5 space-y-5 max-w-3xl mx-auto">
+              <div className="bg-white rounded-xl border border-slate-300 shadow-xs p-5 space-y-5 max-w-3xl mx-auto">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
-                    <h2 className="text-base font-extrabold text-white flex items-center gap-1.5">
-                      <Sparkles className="w-4 h-4 text-amber-400" />
+                    <h2 className="text-base font-extrabold text-[#0B1741] flex items-center gap-1.5">
+                      <Sparkles className="w-4 h-4 text-amber-500" />
                       <span>Timbangan Persamaan Aljabar (Nilai x = {TRUE_X})</span>
                     </h2>
-                    <p className="text-xs text-slate-300">
+                    <p className="text-xs text-slate-600">
                       Seret (drag-and-drop) token di bawah ke piringan kiri atau kanan sampai timbangan tepat <strong>SEIMBANG</strong>!
                     </p>
                   </div>
@@ -773,21 +763,21 @@ function MatematikaSimContent() {
                       setRightConst(10);
                       setScaleMsg(null);
                     }}
-                    className="text-xs font-bold text-slate-300 hover:text-white inline-flex items-center gap-1 self-start"
+                    className="text-xs font-bold text-slate-600 hover:text-[#0B1741] inline-flex items-center gap-1 self-start"
                   >
                     <RotateCcw className="w-3.5 h-3.5" /> Reset Soal
                   </button>
                 </div>
 
                 {/* Palet Token Drag & Drop */}
-                <div className="flex flex-wrap items-center justify-center gap-2 bg-[#081236] p-3 rounded-xl border border-[#162766]">
-                  <span className="text-[11px] font-bold text-slate-400 mr-1">Seret Token:</span>
+                <div className="flex flex-wrap items-center justify-center gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                  <span className="text-[11px] font-bold text-slate-500 mr-1">Seret Token:</span>
                   {['+x', '-x', '+1', '-1'].map((tok) => (
                     <div
                       key={tok}
                       draggable
                       onDragStart={(e) => e.dataTransfer.setData('text/plain', tok)}
-                      className="px-3.5 py-1.5 rounded-lg bg-[#1554B8] hover:bg-blue-600 text-white font-mono text-xs font-extrabold cursor-grab active:cursor-grabbing border border-sky-300/40 select-none"
+                      className="px-3.5 py-1.5 rounded-lg bg-[#1554B8] hover:bg-blue-700 text-white font-mono text-xs font-extrabold cursor-grab active:cursor-grabbing select-none"
                     >
                       {tok}
                     </div>
@@ -795,7 +785,7 @@ function MatematikaSimContent() {
                 </div>
 
                 {/* Visual Timbangan */}
-                <div className="py-4 space-y-3">
+                <div className="py-4 px-3 rounded-xl bg-[#081236] border border-[#162766] space-y-3 text-white">
                   <div
                     className="grid grid-cols-2 gap-4 sm:gap-8 transition-transform duration-300"
                     style={{ transform: `rotate(${tiltDeg}deg)` }}

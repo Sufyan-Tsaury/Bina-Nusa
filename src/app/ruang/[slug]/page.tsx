@@ -185,15 +185,43 @@ const ROOM_CONFIGS: Record<RoomSlug, ResponsiveRoomConfig> = {
     desktop: {
       stage: { x: 0, y: 0, scale: 1 },
       spots: [
-        { id: 'laptop-phishing', top: '51%', left: '40%', label: 'Laptop Deteksi Phishing', widthPercent: 11 },
-        { id: 'tablet-hoaks', top: '49%', left: '56%', label: 'Tablet Cek Fakta & Hoaks', widthPercent: 9 },
+        {
+          id: 'laptop-phishing',
+          top: '51%',
+          left: '40%',
+          label: 'Laptop Deteksi Phishing',
+          imageSrc: '/images/ruang/literasi_digital/laptop.webp',
+          widthPercent: 11,
+        },
+        {
+          id: 'tablet-hoaks',
+          top: '49%',
+          left: '56%',
+          label: 'Tablet Cek Fakta & Hoaks',
+          imageSrc: '/images/ruang/literasi_digital/tablet.webp',
+          widthPercent: 9,
+        },
       ],
     },
     mobile: {
       stage: { x: 0, y: 0, scale: 1 },
       spots: [
-        { id: 'laptop-phishing', top: '48%', left: '38%', label: 'Laptop Deteksi Phishing', widthPercent: 16 },
-        { id: 'tablet-hoaks', top: '48%', left: '60%', label: 'Tablet Cek Fakta & Hoaks', widthPercent: 14 },
+        {
+          id: 'laptop-phishing',
+          top: '48%',
+          left: '38%',
+          label: 'Laptop Deteksi Phishing',
+          imageSrc: '/images/ruang/literasi_digital/laptop.webp',
+          widthPercent: 18,
+        },
+        {
+          id: 'tablet-hoaks',
+          top: '48%',
+          left: '60%',
+          label: 'Tablet Cek Fakta & Hoaks',
+          imageSrc: '/images/ruang/literasi_digital/tablet.webp',
+          widthPercent: 16,
+        },
       ],
     },
   },
@@ -201,15 +229,27 @@ const ROOM_CONFIGS: Record<RoomSlug, ResponsiveRoomConfig> = {
     desktop: {
       stage: { x: 0, y: 0, scale: 1 },
       spots: [
-        { id: 'papan-tulis-grafik', top: '40%', left: '72%', label: 'Papan Fungsi & Geometri', widthPercent: 13 },
-        { id: 'rak-bangun-ruang', top: '47%', left: '22%', label: 'Rak Model Bangun Ruang', widthPercent: 11 },
+        {
+          id: 'board-matematika',
+          top: '42%',
+          left: '68%',
+          label: 'Papan Simulator Matematika',
+          imageSrc: '/images/ruang/matematika/board.webp',
+          widthPercent: 16,
+        },
       ],
     },
     mobile: {
       stage: { x: 0, y: 0, scale: 1 },
       spots: [
-        { id: 'papan-tulis-grafik', top: '38%', left: '70%', label: 'Papan Fungsi & Geometri', widthPercent: 16 },
-        { id: 'rak-bangun-ruang', top: '48%', left: '24%', label: 'Rak Model Bangun Ruang', widthPercent: 16 },
+        {
+          id: 'board-matematika',
+          top: '42%',
+          left: '64%',
+          label: 'Papan Simulator Matematika',
+          imageSrc: '/images/ruang/matematika/board.webp',
+          widthPercent: 26,
+        },
       ],
     },
   },
@@ -464,12 +504,8 @@ function RoomCanvasContent() {
       router.replace('/ruang/literasi-nusantara/ekspedisi');
       return;
     }
-    if (room.slug === 'matematika' && spotId === 'papan-tulis-grafik') {
-      router.replace('/ruang/matematika/simulasi?tab=aljabar');
-      return;
-    }
-    if (room.slug === 'matematika' && spotId === 'rak-bangun-ruang') {
-      router.replace('/ruang/matematika/simulasi?tab=arsitek');
+    if (room.slug === 'matematika' && (spotId === 'board-matematika' || spotId === 'papan-tulis-grafik' || spotId === 'rak-bangun-ruang')) {
+      router.replace('/ruang/matematika/simulasi');
       return;
     }
     setActiveComponentId(spotId);

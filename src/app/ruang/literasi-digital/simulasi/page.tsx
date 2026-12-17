@@ -442,67 +442,56 @@ function LiterasiDigitalSimContent() {
   const pwStats = evaluatePasswordStrength(passwordInput);
 
   return (
-    <div className="min-h-dvh bg-[#081236] text-white flex flex-col">
-      {/* Header Top Bar */}
-      <header className="sticky top-0 z-30 bg-[#0B1741]/95 backdrop-blur-md border-b border-[#223C94] px-3 sm:px-6 py-3">
-        <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <Link
-              href="/ruang/literasi-digital"
-              onClick={() => playSfx('click')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#11225E] hover:bg-[#1554B8] text-xs font-bold border border-[#223C94] transition-colors"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Kembali ke Ruangan</span>
-            </Link>
-            <div>
-              <h1 className="text-sm sm:text-base font-extrabold text-white">
-                Lab Simulasi Literasi Digital
-              </h1>
-              <p className="text-[11px] text-sky-300 hidden sm:block">
-                6 Misi Interaktif: Cakap, Aman, Beretika &amp; Berbudaya Digital
-              </p>
-            </div>
+    <div className="min-h-dvh w-full bg-[#F4F7FC] text-[#0B1741] flex flex-col overflow-x-hidden">
+      {/* Header Solid Konsisten Sains & Teknologi */}
+      <header className="sticky top-0 z-30 w-full bg-[#081236] text-white px-3 sm:px-6 h-14 flex items-center justify-between gap-2 border-b border-[#162766] shrink-0">
+        <Link
+          href="/ruang/literasi-digital"
+          onClick={() => playSfx('click')}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-xs font-extrabold text-white transition-colors shrink-0 whitespace-nowrap"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>Ruang Literasi Digital</span>
+        </Link>
+
+        <div className="flex items-center justify-center gap-1.5 text-xs sm:text-sm font-extrabold tracking-tight min-w-0 flex-1">
+          <ShieldCheck className="w-4 h-4 text-[#1DB954] shrink-0" />
+          <span className="truncate">Lab Simulasi Literasi Digital</span>
+        </div>
+
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div className="hidden sm:flex items-center gap-1 px-2 py-1 rounded-md bg-[#11225E] border border-[#223C94]">
+            {[1, 2, 3].map((idx) => (
+              <Shield
+                key={idx}
+                className={`w-3.5 h-3.5 ${
+                  idx <= shields ? 'text-[#1DB954] fill-[#1DB954]/25' : 'text-slate-500'
+                }`}
+              />
+            ))}
+            {shields === 0 && (
+              <button
+                type="button"
+                onClick={resetShields}
+                className="ml-1 text-[10px] font-bold text-amber-300 hover:underline inline-flex items-center gap-0.5"
+              >
+                <RotateCcw className="w-3 h-3" />
+              </button>
+            )}
           </div>
 
-          <div className="flex items-center gap-2.5 sm:gap-3">
-            {/* Nyawa Perisai */}
-            <div className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#11225E] border border-[#223C94]">
-              {[1, 2, 3].map((idx) => (
-                <Shield
-                  key={idx}
-                  className={`w-4 h-4 transition-all ${
-                    idx <= shields
-                      ? 'text-emerald-400 fill-emerald-400/25'
-                      : 'text-slate-600'
-                  }`}
-                />
-              ))}
-              {shields === 0 && (
-                <button
-                  type="button"
-                  onClick={resetShields}
-                  className="ml-1.5 text-[10px] font-bold text-amber-300 hover:underline inline-flex items-center gap-0.5"
-                >
-                  <RotateCcw className="w-3 h-3" /> Pulihkan
-                </button>
-              )}
-            </div>
+          <SoundToggleButton />
 
-            {/* Skor */}
-            <div className="px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs font-extrabold inline-flex items-center gap-1.5">
-              <Award className="w-3.5 h-3.5" />
-              <span>{score} Poin</span>
-            </div>
-
-            <SoundToggleButton variant="header" />
-          </div>
+          <span className="px-2.5 py-1 rounded-md text-[10px] sm:text-xs font-extrabold whitespace-nowrap bg-[#11225E] text-amber-300 border border-[#223C94] inline-flex items-center gap-1">
+            <Award className="w-3.5 h-3.5" />
+            <span>{score}</span>
+          </span>
         </div>
       </header>
 
-      {/* Navigation Tabs 6 Misi */}
-      <nav className="bg-[#0B1741] border-b border-[#162766] px-3 sm:px-6 py-2.5 overflow-x-auto">
-        <div className="max-w-6xl mx-auto flex items-center gap-2 min-w-max">
+      <main className="flex-1 w-full max-w-4xl mx-auto p-3 sm:p-5 flex flex-col gap-3.5">
+        {/* Bar Navigasi 6 Misi ala Sains/Teknologi */}
+        <div className="rounded-xl bg-white border border-slate-300 p-1.5 shadow-2xs grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5">
           {MISSIONS.map((m) => {
             const isActive = activeMission === m.id;
             const isDone = completedMissions.includes(m.id);
@@ -514,45 +503,41 @@ function LiterasiDigitalSimContent() {
                   playSfx('click');
                   setActiveMission(m.id);
                 }}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg text-[11px] font-extrabold transition-all cursor-pointer ${
                   isActive
-                    ? 'bg-[#1554B8] border-sky-300 text-white shadow-md'
+                    ? 'bg-[#081236] text-white shadow-xs'
                     : isDone
-                    ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-300 hover:bg-emerald-900/50'
-                    : 'bg-[#11225E] border-[#223C94] text-slate-300 hover:text-white'
+                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
+                    : 'bg-slate-100/80 text-slate-700 hover:bg-slate-200/80 hover:text-[#0B1741]'
                 }`}
               >
                 {m.icon}
-                <span>{m.label}</span>
-                {isDone && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />}
+                <span className="truncate">{m.short}</span>
+                {isDone && <CheckCircle2 className="w-3 h-3 text-emerald-500 shrink-0" />}
               </button>
             );
           })}
         </div>
-      </nav>
-
-      {/* Konten Simulasi */}
-      <main className="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-6">
         {/* =====================================================
             MISI 1: DETEKTIF HOAKS
         ===================================================== */}
         {activeMission === 'hoaks' && (
           <div className="space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-[#0B1741] p-4 rounded-2xl border border-[#223C94]">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white p-4 rounded-xl border border-slate-300 shadow-2xs">
               <div>
-                <h2 className="text-base font-extrabold text-white">
+                <h2 className="text-sm sm:text-base font-extrabold text-[#0B1741]">
                   Misi 1: Detektif Hoaks (Fact-Checking Challenge)
                 </h2>
-                <p className="text-xs text-slate-300">
+                <p className="text-xs text-slate-600">
                   Pilih &ldquo;Cek Fakta&rdquo; untuk mencari bukti kejanggalan, atau putuskan apakah pesan grup ini layak dibagikan.
                 </p>
               </div>
               <div className="flex items-center gap-2 text-xs font-bold">
-                <span className="px-2.5 py-1 rounded-lg bg-[#11225E] text-sky-300">
+                <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-[#0B1741] border border-slate-200">
                   Kasus {hoaxIdx + 1} / {HOAX_CASES.length}
                 </span>
                 {hoaxCheckingMode && !hoaxFeedback && (
-                  <span className="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-400/40 inline-flex items-center gap-1">
+                  <span className="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 border border-amber-300 inline-flex items-center gap-1">
                     <Clock className="w-3.5 h-3.5" /> {hoaxTimer}d
                   </span>
                 )}
@@ -754,16 +739,16 @@ function LiterasiDigitalSimContent() {
         ===================================================== */}
         {activeMission === 'phishing' && (
           <div className="space-y-4">
-            <div className="bg-[#0B1741] p-4 rounded-2xl border border-[#223C94] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="bg-white p-4 rounded-xl border border-slate-300 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <h2 className="text-base font-extrabold text-white">
+                <h2 className="text-sm sm:text-base font-extrabold text-[#0B1741]">
                   Misi 2: Radar Phishing (Spot the Scam)
                 </h2>
-                <p className="text-xs text-slate-300">
+                <p className="text-xs text-slate-600">
                   Arahkan kursor / tahan tombol tautan untuk mengintip URL asli, lalu tentukan pesan ini Aman atau Penipuan.
                 </p>
               </div>
-              <span className="text-xs font-bold px-2.5 py-1 rounded-lg bg-[#11225E] text-sky-300 self-start">
+              <span className="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-[#0B1741] border border-slate-200 self-start">
                 Pesan {phishingIdx + 1} / {PHISHING_ITEMS.length}
               </span>
             </div>
@@ -884,21 +869,21 @@ function LiterasiDigitalSimContent() {
         ===================================================== */}
         {activeMission === 'privasi' && (
           <div className="space-y-4">
-            <div className="bg-[#0B1741] p-4 rounded-2xl border border-[#223C94] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="bg-white p-4 rounded-xl border border-slate-300 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 className="text-base font-extrabold text-white">
+                <h2 className="text-sm sm:text-base font-extrabold text-[#0B1741]">
                   Misi 3: Benteng Data &amp; Privasi
                 </h2>
-                <p className="text-xs text-slate-300">
+                <p className="text-xs text-slate-600">
                   Uji ketahanan kata sandi secara langsung dan latih kepekaan menyensor data sensitif sebelum posting.
                 </p>
               </div>
-              <div className="flex gap-1.5 bg-[#081236] p-1 rounded-xl border border-[#223C94]">
+              <div className="flex gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
                 <button
                   type="button"
                   onClick={() => setPrivasiSub('password')}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold ${
-                    privasiSub === 'password' ? 'bg-[#1554B8] text-white' : 'text-slate-300'
+                    privasiSub === 'password' ? 'bg-[#081236] text-white' : 'text-slate-600'
                   }`}
                 >
                   A. Uji Password
@@ -907,7 +892,7 @@ function LiterasiDigitalSimContent() {
                   type="button"
                   onClick={() => setPrivasiSub('sensor')}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold ${
-                    privasiSub === 'sensor' ? 'bg-[#1554B8] text-white' : 'text-slate-300'
+                    privasiSub === 'sensor' ? 'bg-[#081236] text-white' : 'text-slate-600'
                   }`}
                 >
                   B. Sensor Privasi Story
@@ -916,8 +901,8 @@ function LiterasiDigitalSimContent() {
             </div>
 
             {privasiSub === 'password' ? (
-              <div className="bg-[#0B1741] rounded-2xl border border-[#223C94] p-5 max-w-2xl mx-auto space-y-4">
-                <label className="block text-xs font-bold text-sky-200">
+              <div className="bg-white rounded-xl border border-slate-300 shadow-xs p-5 max-w-2xl mx-auto space-y-4">
+                <label className="block text-xs font-bold text-[#0B1741]">
                   Coba rangkai kata sandi yang mampu bertahan 100+ tahun dari peretas:
                 </label>
                 <input
@@ -931,15 +916,15 @@ function LiterasiDigitalSimContent() {
                     }
                   }}
                   placeholder="Contoh kombinasi: B!naNusa#2026"
-                  className="w-full px-4 py-3 rounded-xl bg-[#081236] border border-[#223C94] text-white font-mono text-sm focus:outline-none focus:border-sky-400"
+                  className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-300 text-[#0B1741] font-mono text-sm focus:outline-none focus:border-[#1554B8]"
                 />
 
                 <div className="space-y-2">
-                  <div className="flex justify-between text-xs font-bold">
+                  <div className="flex justify-between text-xs font-bold text-[#0B1741]">
                     <span>Kekuatan: {pwStats.label}</span>
-                    <span className="text-amber-300">Estimasi Bobol: {pwStats.crackTime}</span>
+                    <span className="text-[#1554B8]">Estimasi Bobol: {pwStats.crackTime}</span>
                   </div>
-                  <div className="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+                  <div className="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden">
                     <div
                       className={`h-full transition-all duration-300 ${pwStats.barColor}`}
                       style={{ width: `${pwStats.score}%` }}
@@ -956,10 +941,10 @@ function LiterasiDigitalSimContent() {
                   ].map((rule) => (
                     <div
                       key={rule.text}
-                      className={`px-3 py-2 rounded-lg border flex items-center gap-2 ${
+                      className={`px-3 py-2 rounded-lg border flex items-center gap-2 font-semibold ${
                         rule.ok
-                          ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-300'
-                          : 'bg-[#081236] border-[#162766] text-slate-400'
+                          ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                          : 'bg-slate-50 border-slate-200 text-slate-500'
                       }`}
                     >
                       {rule.ok ? <CheckCircle2 className="w-3.5 h-3.5" /> : <XCircle className="w-3.5 h-3.5" />}
@@ -969,10 +954,10 @@ function LiterasiDigitalSimContent() {
                 </div>
               </div>
             ) : (
-              <div className="bg-[#0B1741] rounded-2xl border border-[#223C94] p-5 max-w-2xl mx-auto space-y-4">
-                <p className="text-xs text-slate-300">
+              <div className="bg-white rounded-xl border border-slate-300 shadow-xs p-5 max-w-2xl mx-auto space-y-4">
+                <p className="text-xs text-slate-600">
                   Kamu mau pamer kartu identitas/tiket perjalanan ke Story Medsos.{' '}
-                  <strong className="text-amber-300">Klik 3 data sensitif</strong> di bawah untuk menyensornya sebelum menekan Post!
+                  <strong className="text-[#0B1741]">Klik 3 data sensitif</strong> di bawah untuk menyensornya sebelum menekan Post!
                 </p>
 
                 <div className="bg-gradient-to-br from-sky-100 to-blue-50 text-slate-900 rounded-2xl p-5 border-2 border-sky-300 space-y-3 shadow-inner">
@@ -1067,21 +1052,21 @@ function LiterasiDigitalSimContent() {
         ===================================================== */}
         {activeMission === 'jejak' && (
           <div className="space-y-4">
-            <div className="bg-[#0B1741] p-4 rounded-2xl border border-[#223C94] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="bg-white p-4 rounded-xl border border-slate-300 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 className="text-base font-extrabold text-white">
+                <h2 className="text-sm sm:text-base font-extrabold text-[#0B1741]">
                   Misi 4: Jejak Digital &amp; Etika Komentar (Netiquette)
                 </h2>
-                <p className="text-xs text-slate-300">
+                <p className="text-xs text-slate-600">
                   Pilih respons di kolom komentar yang sedang memanas dan lihat dampaknya 3 tahun kemudian.
                 </p>
               </div>
               <div className="w-full sm:w-48 space-y-1">
-                <div className="flex justify-between text-[11px] font-bold">
+                <div className="flex justify-between text-[11px] font-bold text-[#0B1741]">
                   <span>Reputasi Digital</span>
-                  <span className="text-sky-300">{reputation}%</span>
+                  <span className="text-[#1554B8]">{reputation}%</span>
                 </div>
-                <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                <div className="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
                   <div
                     className={`h-full transition-all ${
                       reputation >= 70 ? 'bg-emerald-500' : reputation >= 40 ? 'bg-amber-500' : 'bg-rose-500'
@@ -1149,11 +1134,11 @@ function LiterasiDigitalSimContent() {
         ===================================================== */}
         {activeMission === 'hak-cipta' && (
           <div className="space-y-4">
-            <div className="bg-[#0B1741] p-4 rounded-2xl border border-[#223C94]">
-              <h2 className="text-base font-extrabold text-white">
+            <div className="bg-white p-4 rounded-xl border border-slate-300 shadow-2xs">
+              <h2 className="text-sm sm:text-base font-extrabold text-[#0B1741]">
                 Misi 5: Cek Hak Cipta &amp; Lisensi (Creator&apos;s Dilemma)
               </h2>
-              <p className="text-xs text-slate-300">
+              <p className="text-xs text-slate-600">
                 Kamu sedang membuat poster tugas sekolah. Tentukan aset mana yang aman digunakan dan mana yang melanggar hak cipta.
               </p>
             </div>
@@ -1164,14 +1149,14 @@ function LiterasiDigitalSimContent() {
                 return (
                   <div
                     key={asset.id}
-                    className="bg-[#0B1741] rounded-2xl border border-[#223C94] p-4 flex flex-col justify-between space-y-3"
+                    className="bg-white rounded-xl border border-slate-300 shadow-xs p-4 flex flex-col justify-between space-y-3"
                   >
                     <div className="space-y-2">
-                      <span className="inline-block text-[10px] font-bold px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">
+                      <span className="inline-block text-[10px] font-bold px-2 py-0.5 rounded bg-sky-50 text-[#1554B8] border border-sky-200">
                         {asset.licenseBadge}
                       </span>
-                      <h3 className="text-sm font-extrabold text-white">{asset.title}</h3>
-                      <p className="text-xs text-slate-300 leading-relaxed">{asset.sourceInfo}</p>
+                      <h3 className="text-sm font-extrabold text-[#0B1741]">{asset.title}</h3>
+                      <p className="text-xs text-slate-600 leading-relaxed">{asset.sourceInfo}</p>
                     </div>
 
                     <div className="grid grid-cols-2 gap-2 pt-2">
@@ -1184,8 +1169,10 @@ function LiterasiDigitalSimContent() {
                           if (ok) handleCorrect(15, 'hak-cipta');
                           else handleMistake();
                         }}
-                        className={`py-2 rounded-lg text-xs font-bold ${
-                          answered === true ? 'bg-emerald-600 text-white' : 'bg-[#11225E] hover:bg-emerald-600 text-slate-200'
+                        className={`py-2 rounded-lg text-xs font-bold border ${
+                          answered === true
+                            ? 'bg-emerald-600 text-white border-emerald-600'
+                            : 'bg-slate-100 hover:bg-emerald-600 hover:text-white text-slate-700 border-slate-200'
                         }`}
                       >
                         Pakai Aset
@@ -1199,8 +1186,10 @@ function LiterasiDigitalSimContent() {
                           if (ok) handleCorrect(15, 'hak-cipta');
                           else handleMistake();
                         }}
-                        className={`py-2 rounded-lg text-xs font-bold ${
-                          answered === false ? 'bg-rose-600 text-white' : 'bg-[#11225E] hover:bg-rose-600 text-slate-200'
+                        className={`py-2 rounded-lg text-xs font-bold border ${
+                          answered === false
+                            ? 'bg-rose-600 text-white border-rose-600'
+                            : 'bg-slate-100 hover:bg-rose-600 hover:text-white text-slate-700 border-slate-200'
                         }`}
                       >
                         Hindari
@@ -1215,8 +1204,8 @@ function LiterasiDigitalSimContent() {
               <div
                 className={`p-4 rounded-xl border text-xs font-bold ${
                   copyrightFeedback.ok
-                    ? 'bg-emerald-950/70 border-emerald-500/50 text-emerald-200'
-                    : 'bg-rose-950/70 border-rose-500/50 text-rose-200'
+                    ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                    : 'bg-rose-50 border-rose-200 text-rose-900'
                 }`}
               >
                 {copyrightFeedback.text}
@@ -1230,11 +1219,11 @@ function LiterasiDigitalSimContent() {
         ===================================================== */}
         {activeMission === 'izin-app' && (
           <div className="space-y-4">
-            <div className="bg-[#0B1741] p-4 rounded-2xl border border-[#223C94]">
-              <h2 className="text-base font-extrabold text-white">
+            <div className="bg-white p-4 rounded-xl border border-slate-300 shadow-2xs">
+              <h2 className="text-sm sm:text-base font-extrabold text-[#0B1741]">
                 Misi 6: Mini-Game Izin Aplikasi (App Permissions Check)
               </h2>
-              <p className="text-xs text-slate-300">
+              <p className="text-xs text-slate-600">
                 Kamu baru memasang aplikasi <strong>&ldquo;Senter Terang Pro&rdquo;</strong>. Tentukan izin mana yang masuk akal untuk diizinkan atau ditolak.
               </p>
             </div>
