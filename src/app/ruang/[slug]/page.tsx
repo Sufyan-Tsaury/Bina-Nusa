@@ -63,153 +63,153 @@ interface ResponsiveRoomConfig {
 const ROOM_CONFIGS: Record<Exclude<RoomSlug, 'literasi-nusantara'>, ResponsiveRoomConfig> = {
   teknologi: {
     desktop: {
-      stage: { x: -1.8, y: 11.3, scale: 1.54 },
+      stage: { x: 0, y: 0, scale: 1 },
       spots: [
         {
           id: 'monitor-python',
-          top: '39.5%',
-          left: '25.3%',
+          top: '44%',
+          left: '18%',
           label: 'Coding',
           imageSrc: '/images/ruang/teknologi/monitor.webp',
-          widthPercent: 16.6,
+          widthPercent: 12,
         },
         {
           id: 'printer-3d',
-          top: '31%',
-          left: '48.1%',
+          top: '29%',
+          left: '51%',
           label: 'TKJ',
           imageSrc: '/images/ruang/teknologi/printer-3d.webp',
-          widthPercent: 11,
+          widthPercent: 9,
         },
         {
           id: 'buku-materi',
-          top: '55.5%',
-          left: '62.5%',
+          top: '62%',
+          left: '64%',
           label: 'Buku Materi',
           imageSrc: '/images/ruang/teknologi/buku.webp',
-          widthPercent: 11.5,
+          widthPercent: 9,
         },
       ],
     },
     mobile: {
-      stage: { x: 1.3, y: 2.9, scale: 1.7 },
+      stage: { x: 0, y: 0, scale: 1 },
       spots: [
         {
           id: 'monitor-python',
-          top: '39.3%',
-          left: '27.2%',
+          top: '36%',
+          left: '18%',
           label: 'Coding',
           imageSrc: '/images/ruang/teknologi/monitor.webp',
-          widthPercent: 15.8,
+          widthPercent: 22,
         },
         {
           id: 'printer-3d',
-          top: '30.8%',
-          left: '48.7%',
+          top: '29%',
+          left: '52%',
           label: 'TKJ',
           imageSrc: '/images/ruang/teknologi/printer-3d.webp',
-          widthPercent: 10.2,
+          widthPercent: 16,
         },
         {
           id: 'buku-materi',
-          top: '54.5%',
-          left: '61.5%',
+          top: '56%',
+          left: '62%',
           label: 'Buku Materi',
           imageSrc: '/images/ruang/teknologi/buku.webp',
-          widthPercent: 11,
+          widthPercent: 18,
         },
       ],
     },
   },
   sains: {
     desktop: {
-      stage: { x: 0, y: 0, scale: 1.32 },
+      stage: { x: 0, y: 0, scale: 1 },
       spots: [
         {
           id: 'mikroskop-sel',
-          top: '49.4%',
-          left: '40.6%',
+          top: '48%',
+          left: '36%',
           label: 'Mikroskop Biologi Sel',
           imageSrc: '/images/ruang/sains/mikroskop.webp',
-          widthPercent: 14.4,
+          widthPercent: 10,
         },
         {
           id: 'buku-materi',
-          top: '57.5%',
-          left: '53.5%',
+          top: '58%',
+          left: '54%',
           label: 'Buku Materi Sains',
           imageSrc: '/images/ruang/teknologi/buku.webp',
-          widthPercent: 11,
+          widthPercent: 9,
         },
         {
           id: 'papan-atom',
-          top: '38.9%',
-          left: '76.8%',
+          top: '36%',
+          left: '80%',
           label: 'Lab Listrik Hukum Ohm',
           imageSrc: '/images/ruang/sains/listrik.webp',
-          widthPercent: 30,
+          widthPercent: 18,
         },
       ],
     },
     mobile: {
-      stage: { x: 0, y: 0, scale: 1.44 },
+      stage: { x: 0, y: 0, scale: 1 },
       spots: [
         {
           id: 'mikroskop-sel',
-          top: '48.8%',
-          left: '40.1%',
+          top: '44%',
+          left: '34%',
           label: 'Mikroskop Biologi Sel',
           imageSrc: '/images/ruang/sains/mikroskop.webp',
-          widthPercent: 14.4,
+          widthPercent: 20,
         },
         {
           id: 'buku-materi',
-          top: '57%',
-          left: '53.2%',
+          top: '56%',
+          left: '54%',
           label: 'Buku Materi Sains',
           imageSrc: '/images/ruang/teknologi/buku.webp',
-          widthPercent: 11,
+          widthPercent: 18,
         },
         {
           id: 'papan-atom',
-          top: '38.6%',
-          left: '76.7%',
+          top: '34%',
+          left: '76%',
           label: 'Lab Listrik Hukum Ohm',
           imageSrc: '/images/ruang/sains/listrik.webp',
-          widthPercent: 30,
+          widthPercent: 28,
         },
       ],
     },
   },
   'literasi-digital': {
     desktop: {
-      stage: { x: 0, y: 0, scale: 1.15 },
+      stage: { x: 0, y: 0, scale: 1 },
       spots: [
-        { id: 'laptop-phishing', top: '51%', left: '44%', label: 'Laptop Deteksi Phishing', widthPercent: 11 },
-        { id: 'tablet-hoaks', top: '49%', left: '54%', label: 'Tablet Cek Fakta & Hoaks', widthPercent: 9 },
+        { id: 'laptop-phishing', top: '51%', left: '40%', label: 'Laptop Deteksi Phishing', widthPercent: 11 },
+        { id: 'tablet-hoaks', top: '49%', left: '56%', label: 'Tablet Cek Fakta & Hoaks', widthPercent: 9 },
       ],
     },
     mobile: {
-      stage: { x: 0, y: 0, scale: 1.2 },
+      stage: { x: 0, y: 0, scale: 1 },
       spots: [
-        { id: 'laptop-phishing', top: '51%', left: '44%', label: 'Laptop Deteksi Phishing', widthPercent: 12 },
-        { id: 'tablet-hoaks', top: '49%', left: '54%', label: 'Tablet Cek Fakta & Hoaks', widthPercent: 10 },
+        { id: 'laptop-phishing', top: '48%', left: '38%', label: 'Laptop Deteksi Phishing', widthPercent: 16 },
+        { id: 'tablet-hoaks', top: '48%', left: '60%', label: 'Tablet Cek Fakta & Hoaks', widthPercent: 14 },
       ],
     },
   },
   matematika: {
     desktop: {
-      stage: { x: 0, y: 0, scale: 1.15 },
+      stage: { x: 0, y: 0, scale: 1 },
       spots: [
-        { id: 'papan-tulis-grafik', top: '40%', left: '70%', label: 'Papan Fungsi & Geometri', widthPercent: 13 },
-        { id: 'rak-bangun-ruang', top: '47%', left: '21%', label: 'Rak Model Bangun Ruang', widthPercent: 11 },
+        { id: 'papan-tulis-grafik', top: '40%', left: '72%', label: 'Papan Fungsi & Geometri', widthPercent: 13 },
+        { id: 'rak-bangun-ruang', top: '47%', left: '22%', label: 'Rak Model Bangun Ruang', widthPercent: 11 },
       ],
     },
     mobile: {
-      stage: { x: 0, y: 0, scale: 1.2 },
+      stage: { x: 0, y: 0, scale: 1 },
       spots: [
-        { id: 'papan-tulis-grafik', top: '40%', left: '70%', label: 'Papan Fungsi & Geometri', widthPercent: 14 },
-        { id: 'rak-bangun-ruang', top: '47%', left: '21%', label: 'Rak Model Bangun Ruang', widthPercent: 12 },
+        { id: 'papan-tulis-grafik', top: '38%', left: '70%', label: 'Papan Fungsi & Geometri', widthPercent: 16 },
+        { id: 'rak-bangun-ruang', top: '48%', left: '24%', label: 'Rak Model Bangun Ruang', widthPercent: 16 },
       ],
     },
   },
@@ -446,21 +446,27 @@ function RoomCanvasContent() {
       }}
       className="min-h-dvh w-full bg-[#081236] flex items-center justify-center overflow-hidden touch-none"
     >
-      {/* Tombol Kembali Merah Solid langsung ke Section Pilihan Ruang */}
+      {/* Tombol Kembali Bingkai Home di Kanan Atas (polos tanpa kotak pembungkus) */}
       {!isEditMode && (
         <Link
           href="/#jalur-belajar"
           replace
           onClick={() => playSfx('click')}
-          className="fixed top-3 left-3 z-30 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold border border-rose-400/50 shadow-md transition-colors"
+          title="Kembali ke Ruang Belajar"
+          aria-label="Kembali ke Ruang Belajar"
+          className="fixed top-3 right-3 z-30 block w-12 sm:w-14 hover:scale-105 active:scale-95 transition-transform duration-200"
         >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Ruang Belajar</span>
+          <img
+            src="/images/rooms/bingkai-home.webp"
+            alt="Kembali ke Ruang Belajar"
+            draggable={false}
+            className="w-full h-auto block select-none pointer-events-none"
+          />
         </Link>
       )}
 
-      {/* Tombol Mute Global Melayang */}
-      {!isEditMode && <SoundToggleButton variant="floating" />}
+      {/* Tombol Mute Global Melayang di Kiri Atas agar tidak bertabrakan dengan Bingkai Home */}
+      {!isEditMode && <SoundToggleButton variant="floating" className="left-3 right-auto" />}
 
       {/* Panel Kontrol Editor Responsif Solid */}
       {isEditMode && room.slug !== 'literasi-nusantara' && (
@@ -629,7 +635,7 @@ function RoomCanvasContent() {
         </div>
       )}
 
-      {/* Kanvas Ruangan 3D Biru Tua Bina Nusa */}
+      {/* Kanvas Ruangan Full Layar (Desktop 16:9 & Mobile 9:16) */}
       <main className="relative w-full h-dvh flex items-center justify-center bg-[#081236] select-none overflow-hidden">
         <div
           ref={stageRef}
@@ -648,18 +654,22 @@ function RoomCanvasContent() {
           style={{
             transform: `translate(${activeStage.x}%, ${activeStage.y}%) scale(${activeStage.scale})`,
           }}
-          className={`relative w-[min(100vw,100dvh)] h-[min(100vw,100dvh)] shrink-0 flex items-center justify-center ${
+          className={`relative shrink-0 flex items-center justify-center ${
+            isMobileView
+              ? 'w-[max(100vw,calc(100dvh*9/16))] h-[max(100dvh,calc(100vw*16/9))]'
+              : 'w-[max(100vw,calc(100dvh*16/9))] h-[max(100dvh,calc(100vw*9/16))]'
+          } ${
             isEditMode && selectedTarget === '__stage__'
               ? 'cursor-grab active:cursor-grabbing ring-2 ring-dashed ring-amber-400'
               : ''
           }`}
         >
           <img
-            src={room.roomBgSrc}
+            src={isMobileView ? room.roomBgMobileSrc : room.roomBgSrc}
             alt={room.title}
             draggable={false}
-            className={`w-full h-full object-contain transition-all duration-300 ${
-              hasCustomObjects ? 'brightness-[0.82] contrast-[1.06]' : ''
+            className={`w-full h-full object-cover transition-all duration-300 ${
+              hasCustomObjects ? 'brightness-[0.9] contrast-[1.04]' : ''
             }`}
           />
 

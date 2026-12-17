@@ -44,6 +44,7 @@ export interface LearningRoom {
   description: string;
   menuIconSrc: string;
   roomBgSrc: string;
+  roomBgMobileSrc: string;
   accentColor: string;
   badgeBg: string;
   components: RoomComponentItem[];
@@ -146,7 +147,8 @@ export const LEARNING_ROOMS: LearningRoom[] = [
     description:
       'Klik perangkat di dalam laboratorium teknologi untuk menjalankan kode Python secara langsung atau merancang objek cetak 3D.',
     menuIconSrc: '/images/menu/teknologi.webp',
-    roomBgSrc: '/images/rooms/ruang-teknologi.webp',
+    roomBgSrc: '/images/rooms/desktop-teknologi.webp',
+    roomBgMobileSrc: '/images/rooms/phone-teknologi.webp',
     accentColor: '#1554B8',
     badgeBg: 'bg-sky-50 text-[#1554B8] border-sky-200',
     components: [
@@ -181,7 +183,8 @@ export const LEARNING_ROOMS: LearningRoom[] = [
     description:
       'Gunakan mikroskop digital untuk mengamati sel makhluk hidup dan susun partikel atom pada papan eksperimen sains.',
     menuIconSrc: '/images/menu/sains.webp',
-    roomBgSrc: '/images/rooms/ruang-sains.webp',
+    roomBgSrc: '/images/rooms/desktop-sains.webp',
+    roomBgMobileSrc: '/images/rooms/phone-sains.webp',
     accentColor: '#059669',
     badgeBg: 'bg-emerald-50 text-emerald-700 border-emerald-200',
     components: [
@@ -216,7 +219,8 @@ export const LEARNING_ROOMS: LearningRoom[] = [
     description:
       'Latih ketajaman literasi digitalmu dengan memeriksa tautan phishing di laptop simulasi dan memverifikasi berita hoaks di tablet.',
     menuIconSrc: '/images/menu/literasi-digital.webp',
-    roomBgSrc: '/images/rooms/ruang-literasi-digital.webp',
+    roomBgSrc: '/images/rooms/desktop-literasi-digital.webp',
+    roomBgMobileSrc: '/images/rooms/phone-literasi-digital.webp',
     accentColor: '#0F766E',
     badgeBg: 'bg-teal-50 text-teal-800 border-teal-200',
     components: [
@@ -256,7 +260,8 @@ export const LEARNING_ROOMS: LearningRoom[] = [
     description:
       'Ubah gradien persamaan garis di papan tulis interaktif dan hitung volume bangun ruang 3D secara visual.',
     menuIconSrc: '/images/menu/matematika.webp',
-    roomBgSrc: '/images/rooms/ruang-matematika.webp',
+    roomBgSrc: '/images/rooms/desktop-matematika.webp',
+    roomBgMobileSrc: '/images/rooms/phone-matematika.webp',
     accentColor: '#2563EB',
     badgeBg: 'bg-blue-50 text-blue-700 border-blue-200',
     components: [
@@ -291,7 +296,8 @@ export const LEARNING_ROOMS: LearningRoom[] = [
     description:
       'Pilih salah satu dari 6 gugus wilayah kepulauan Indonesia untuk mempelajari warisan literasi, aksara daerah, dan kearifan lokalnya.',
     menuIconSrc: '/images/menu/literasi-nusantara.webp',
-    roomBgSrc: '/images/rooms/ruang-literasi-nusantara.webp',
+    roomBgSrc: '/images/rooms/desktop-literasi-nusantara.webp',
+    roomBgMobileSrc: '/images/rooms/phone-literasi-nusantara.webp',
     accentColor: '#C2410C',
     badgeBg: 'bg-orange-50 text-orange-800 border-orange-200',
     components: [],

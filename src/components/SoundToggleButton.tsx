@@ -10,10 +10,12 @@ import {
 
 interface SoundToggleButtonProps {
   variant?: 'header' | 'floating';
+  className?: string;
 }
 
 export default function SoundToggleButton({
   variant = 'header',
+  className = '',
 }: SoundToggleButtonProps) {
   const [muted, setMuted] = useState(false);
 
@@ -44,7 +46,7 @@ export default function SoundToggleButton({
           muted
             ? 'bg-[#0B1741] hover:bg-[#11225E] text-slate-300 border-[#223C94]'
             : 'bg-[#1554B8] hover:bg-[#114496] text-white border-sky-400/50'
-        }`}
+        } ${className}`}
       >
         {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
         <span className="hidden sm:inline">{muted ? 'Suara Mati' : 'Suara Aktif'}</span>
