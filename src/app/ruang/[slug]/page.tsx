@@ -193,6 +193,14 @@ const ROOM_CONFIGS: Record<RoomSlug, ResponsiveRoomConfig> = {
           imageSrc: '/images/ruang/literasi_digital/laptop.webp',
           widthPercent: 27.2,
         },
+        {
+          id: 'buku-materi',
+          top: '50%',
+          left: '60%',
+          label: 'Buku Materi Literasi Digital',
+          imageSrc: '/images/ruang/teknologi/buku.webp',
+          widthPercent: 10,
+        },
       ],
     },
     mobile: {
@@ -205,6 +213,14 @@ const ROOM_CONFIGS: Record<RoomSlug, ResponsiveRoomConfig> = {
           label: 'Laptop Deteksi Phishing',
           imageSrc: '/images/ruang/literasi_digital/laptop.webp',
           widthPercent: 30,
+        },
+        {
+          id: 'buku-materi',
+          top: '48%',
+          left: '64%',
+          label: 'Buku Materi Literasi Digital',
+          imageSrc: '/images/ruang/teknologi/buku.webp',
+          widthPercent: 18,
         },
       ],
     },
@@ -221,6 +237,14 @@ const ROOM_CONFIGS: Record<RoomSlug, ResponsiveRoomConfig> = {
           imageSrc: '/images/ruang/matematika/board.webp',
           widthPercent: 30,
         },
+        {
+          id: 'buku-materi',
+          top: '58%',
+          left: '32%',
+          label: 'Buku Materi Matematika',
+          imageSrc: '/images/ruang/teknologi/buku.webp',
+          widthPercent: 10,
+        },
       ],
     },
     mobile: {
@@ -234,19 +258,35 @@ const ROOM_CONFIGS: Record<RoomSlug, ResponsiveRoomConfig> = {
           imageSrc: '/images/ruang/matematika/board.webp',
           widthPercent: 45,
         },
+        {
+          id: 'buku-materi',
+          top: '58%',
+          left: '30%',
+          label: 'Buku Materi Matematika',
+          imageSrc: '/images/ruang/teknologi/buku.webp',
+          widthPercent: 18,
+        },
       ],
     },
   },
   'literasi-nusantara': {
-    desktop: {
+        desktop: {
       stage: { x: 0, y: 0, scale: 1 },
       spots: [
         {
           id: 'ekspedisi-globe',
-          top: '52%',
-          left: '48%',
+          top: '44.3%',
+          left: '47.6%',
           label: 'Ekspedisi Nusantara',
           imageSrc: '/images/ruang/literasi_nusantara/Ikon Globe Nusantara.webp',
+          widthPercent: 25.2,
+        },
+        {
+          id: 'buku-materi',
+          top: '54%',
+          left: '64%',
+          label: 'Buku Materi Nusantara',
+          imageSrc: '/images/ruang/teknologi/buku.webp',
           widthPercent: 10,
         },
       ],
@@ -256,10 +296,18 @@ const ROOM_CONFIGS: Record<RoomSlug, ResponsiveRoomConfig> = {
       spots: [
         {
           id: 'ekspedisi-globe',
-          top: '52%',
-          left: '48%',
+          top: '45.5%',
+          left: '48.3%',
           label: 'Ekspedisi Nusantara',
           imageSrc: '/images/ruang/literasi_nusantara/Ikon Globe Nusantara.webp',
+          widthPercent: 43.4,
+        },
+        {
+          id: 'buku-materi',
+          top: '54%',
+          left: '70%',
+          label: 'Buku Materi Nusantara',
+          imageSrc: '/images/ruang/teknologi/buku.webp',
           widthPercent: 18,
         },
       ],
@@ -487,6 +535,18 @@ function RoomCanvasContent() {
     }
     if (room.slug === 'matematika' && (spotId === 'board-matematika' || spotId === 'papan-tulis-grafik' || spotId === 'rak-bangun-ruang')) {
       router.replace('/ruang/matematika/simulasi');
+      return;
+    }
+    if (room.slug === 'literasi-digital' && spotId === 'buku-materi') {
+      router.replace('/ruang/literasi-digital/materi');
+      return;
+    }
+    if (room.slug === 'matematika' && spotId === 'buku-materi') {
+      router.replace('/ruang/matematika/materi');
+      return;
+    }
+    if (room.slug === 'literasi-nusantara' && spotId === 'buku-materi') {
+      router.replace('/ruang/literasi-nusantara/materi');
       return;
     }
     setActiveComponentId(spotId);
