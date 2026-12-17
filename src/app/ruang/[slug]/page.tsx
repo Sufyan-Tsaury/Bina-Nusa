@@ -62,7 +62,7 @@ interface ResponsiveRoomConfig {
 
 const ROOM_CONFIGS: Record<RoomSlug, ResponsiveRoomConfig> = {
   teknologi: {
-    desktop: {
+        desktop: {
       stage: { x: 0, y: 0, scale: 1 },
       spots: [
         {
@@ -75,16 +75,16 @@ const ROOM_CONFIGS: Record<RoomSlug, ResponsiveRoomConfig> = {
         },
         {
           id: 'printer-3d',
-          top: '29%',
-          left: '51%',
+          top: '26.3%',
+          left: '46%',
           label: 'TKJ',
           imageSrc: '/images/ruang/teknologi/printer-3d.webp',
-          widthPercent: 9,
+          widthPercent: 12,
         },
         {
           id: 'buku-materi',
-          top: '62%',
-          left: '64%',
+          top: '23.4%',
+          left: '54.6%',
           label: 'Buku Materi',
           imageSrc: '/images/ruang/teknologi/buku.webp',
           widthPercent: 9,
@@ -96,27 +96,27 @@ const ROOM_CONFIGS: Record<RoomSlug, ResponsiveRoomConfig> = {
       spots: [
         {
           id: 'monitor-python',
-          top: '36%',
-          left: '18%',
+          top: '32.8%',
+          left: '14.4%',
           label: 'Coding',
           imageSrc: '/images/ruang/teknologi/monitor.webp',
           widthPercent: 22,
         },
         {
           id: 'printer-3d',
-          top: '29%',
-          left: '52%',
+          top: '28.3%',
+          left: '46.6%',
           label: 'TKJ',
           imageSrc: '/images/ruang/teknologi/printer-3d.webp',
           widthPercent: 16,
         },
         {
           id: 'buku-materi',
-          top: '56%',
-          left: '62%',
+          top: '27.4%',
+          left: '57.2%',
           label: 'Buku Materi',
           imageSrc: '/images/ruang/teknologi/buku.webp',
-          widthPercent: 18,
+          widthPercent: 13.6,
         },
       ],
     },
@@ -270,7 +270,7 @@ const ROOM_CONFIGS: Record<RoomSlug, ResponsiveRoomConfig> = {
     },
   },
   'literasi-nusantara': {
-        desktop: {
+            desktop: {
       stage: { x: 0, y: 0, scale: 1 },
       spots: [
         {
@@ -283,8 +283,8 @@ const ROOM_CONFIGS: Record<RoomSlug, ResponsiveRoomConfig> = {
         },
         {
           id: 'buku-materi',
-          top: '54%',
-          left: '64%',
+          top: '42.6%',
+          left: '62.3%',
           label: 'Buku Materi Nusantara',
           imageSrc: '/images/ruang/teknologi/buku.webp',
           widthPercent: 10,
@@ -304,7 +304,7 @@ const ROOM_CONFIGS: Record<RoomSlug, ResponsiveRoomConfig> = {
         },
         {
           id: 'buku-materi',
-          top: '54%',
+          top: '43.1%',
           left: '70%',
           label: 'Buku Materi Nusantara',
           imageSrc: '/images/ruang/teknologi/buku.webp',
@@ -569,7 +569,7 @@ function RoomCanvasContent() {
           onClick={() => playSfx('click')}
           title="Kembali ke Ruang Belajar"
           aria-label="Kembali ke Ruang Belajar"
-          className="group fixed top-3 left-3 z-40 block w-12 sm:w-14 hover:scale-105 active:scale-95 transition-transform duration-200"
+          className="group fixed top-3 left-3 z-40 block w-32 sm:w-40 hover:scale-105 active:scale-95 transition-transform duration-200"
         >
           <img
             src="/images/rooms/bingkai-home.webp"
