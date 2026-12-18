@@ -9,7 +9,6 @@ import {
   CheckCircle2,
   Clock,
   HelpCircle,
-  Sparkles,
 } from 'lucide-react';
 import { LITERASI_NUSANTARA_MATERI } from '@/data/literasiNusantaraMateriData';
 import {
@@ -127,7 +126,7 @@ export default function LiterasiNusantaraMateriPage() {
                 {activeChapter.readMinutes} menit baca
               </span>
               <span className="inline-flex items-center gap-1 text-emerald-700">
-                <Sparkles className="w-3.5 h-3.5" />+{activeChapter.xpReward} XP
+                +{activeChapter.xpReward} XP
               </span>
             </div>
             <h2 className="mt-2.5 text-2xl sm:text-3xl font-black text-[#0B1741] tracking-tight">

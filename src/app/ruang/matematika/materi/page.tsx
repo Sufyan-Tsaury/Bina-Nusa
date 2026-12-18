@@ -9,7 +9,6 @@ import {
   CheckCircle2,
   Clock,
   HelpCircle,
-  Sparkles,
 } from 'lucide-react';
 import { MATEMATIKA_MATERI } from '@/data/matematikaMateriData';
 import {
@@ -126,7 +125,7 @@ export default function MatematikaMateriPage() {
                 {activeChapter.readMinutes} menit baca
               </span>
               <span className="inline-flex items-center gap-1 text-emerald-700">
-                <Sparkles className="w-3.5 h-3.5" />+{activeChapter.xpReward} XP
+                +{activeChapter.xpReward} XP
               </span>
             </div>
             <h2 className="mt-2.5 text-2xl sm:text-3xl font-black text-[#0B1741] tracking-tight">

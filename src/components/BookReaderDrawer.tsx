@@ -10,7 +10,6 @@ import {
   Copy,
   Check,
   ArrowRight,
-  Sparkles,
   HelpCircle,
 } from 'lucide-react';
 import {
@@ -224,7 +223,7 @@ export default function BookReaderDrawer({
                 {activeChapter.readMinutes} menit baca
               </span>
               <span className="inline-flex items-center gap-1 text-emerald-700">
-                <Sparkles className="w-3.5 h-3.5" />+{activeChapter.xpReward} XP
+                +{activeChapter.xpReward} XP
               </span>
             </div>
 
