@@ -25,7 +25,6 @@ Proyek ini dikembangkan untuk mengikuti **IT Competition 2026 - Cabang Web Devel
 
 ## Fitur Utama
 
-- **Fokus Identitas & Bebas Gamifikasi Berlebihan**: Dirancang tanpa sistem XP, lencana, streak, atau sertifikat agar pelajar dapat berfokus pada pemahaman materi dan refleksi belajar. Progres dicatat secara objektif per bab dan aktivitas.
 - **Narasi Audio Terintegrasi (`MentorAudioPlayer`)**: Setiap bab materi didukung pemutaran narasi suara berbahasa Indonesia otomatis (`id-ID-GadisNeural` melalui `edge-tts`) yang sinkron dengan tombol kendali suara global (`SoundToggleButton`).
 - **Tata Letak Baca Dua Kolom yang Konsisten**: Modul pembelajaran dilengkapi pencarian topik, navigasi daftar bab bernomor, kartu eksplorasi, glosarium ringkas, evaluasi pemahaman pilihan ganda, serta refleksi singkat.
 - **Formulir Identitas Lokal**: Pengguna dapat mengisi dan memperbarui identitas belajar langsung dari peramban (tersimpan di `localStorage` dengan kunci `bina_nusa_identity_v1`).
