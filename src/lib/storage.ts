@@ -1,23 +1,13 @@
 export interface BinaNusaProgress {
-  userName: string;
-  xp: number;
-  streakDays: number;
-  lastActiveDate: string;
   completedActivities: Record<string, string[]>; // roomSlug -> array of componentId / regionId
   quizScores: Record<string, number>;
-  unlockedBadges: string[];
 }
 
 const STORAGE_KEY = 'bina_nusa_visual_progress_v1';
 
 const DEFAULT_PROGRESS: BinaNusaProgress = {
-  userName: 'Pelajar Nusantara',
-  xp: 50,
-  streakDays: 1,
-  lastActiveDate: new Date().toISOString().slice(0, 10),
   completedActivities: {},
   quizScores: {},
-  unlockedBadges: ['perintis-nusantara'],
 };
 
 export function getProgress(): BinaNusaProgress {
@@ -25,7 +15,12 @@ export function getProgress(): BinaNusaProgress {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_PROGRESS;
-    return { ...DEFAULT_PROGRESS, ...JSON.parse(raw) };
+    const parsed = JSON.parse(raw) as Partial<BinaNusaProgress>;
+    if (!parsed || typeof parsed !== 'object') return DEFAULT_PROGRESS;
+    return {
+      completedActivities: parsed.completedActivities ?? {},
+      quizScores: parsed.quizScores ?? {},
+    };
   } catch {
     return DEFAULT_PROGRESS;
   }
@@ -39,8 +34,7 @@ export function saveProgress(next: BinaNusaProgress): void {
 
 export function completeRoomActivity(
   roomSlug: string,
-  activityId: string,
-  xpReward = 30
+  activityId: string
 ): BinaNusaProgress {
   const current = getProgress();
   const existing = current.completedActivities[roomSlug] || [];
@@ -48,7 +42,6 @@ export function completeRoomActivity(
 
   const updated: BinaNusaProgress = {
     ...current,
-    xp: current.xp + xpReward,
     completedActivities: {
       ...current.completedActivities,
       [roomSlug]: [...existing, activityId],
@@ -58,9 +51,10 @@ export function completeRoomActivity(
   return updated;
 }
 
-export function setUserName(name: string): BinaNusaProgress {
-  const current = getProgress();
-  const updated = { ...current, userName: name.trim() || 'Pelajar Nusantara' };
-  saveProgress(updated);
-  return updated;
+export function resetProgress(): BinaNusaProgress {
+  if (typeof window !== 'undefined') {
+    localStorage.removeItem(STORAGE_KEY);
+    window.dispatchEvent(new Event('bina-nusa-storage'));
+  }
+  return DEFAULT_PROGRESS;
 }

@@ -65,8 +65,8 @@ export default function Navbar({ onOpenProfile }: NavbarProps) {
             <button
               type="button"
               onClick={onOpenProfile}
-              aria-label="Profil & Sertifikat"
-              title="Profil & Sertifikat"
+              aria-label="Progres Belajar"
+              title="Progres Belajar"
               className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#1DB954] hover:bg-[#189e47] text-white flex items-center justify-center shadow-[0_4px_12px_rgba(29,185,84,0.35)] transition-all cursor-pointer"
             >
               <User className="w-4 h-4 stroke-[2.4]" />
@@ -79,7 +79,7 @@ export default function Navbar({ onOpenProfile }: NavbarProps) {
             <button
               type="button"
               onClick={onOpenProfile}
-              aria-label="Profil & Sertifikat"
+              aria-label="Progres Belajar"
               className="w-8 h-8 rounded-full bg-[#1DB954] text-white flex items-center justify-center"
             >
               <User className="w-4 h-4 stroke-[2.4]" />

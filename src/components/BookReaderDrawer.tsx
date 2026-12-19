@@ -126,7 +126,7 @@ export default function BookReaderDrawer({
       playSfx('success');
     }
     const updated = markChapterAsRead(activeChapter.id);
-    completeRoomActivity(roomSlug, activeChapter.id, activeChapter.xpReward);
+    completeRoomActivity(roomSlug, activeChapter.id);
     setReadIds(updated);
   };
 
@@ -221,9 +221,6 @@ export default function BookReaderDrawer({
               <span className="inline-flex items-center gap-1">
                 <Clock className="w-3.5 h-3.5" />
                 {activeChapter.readMinutes} menit baca
-              </span>
-              <span className="inline-flex items-center gap-1 text-emerald-700">
-                +{activeChapter.xpReward} XP
               </span>
             </div>
 

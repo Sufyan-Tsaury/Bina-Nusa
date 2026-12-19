@@ -376,7 +376,7 @@ export default function MicroscopeBiologyLabPage() {
     });
 
     if (!isCompleted) {
-      completeRoomActivity('sains', 'mikroskop-sel', 30);
+      completeRoomActivity('sains', 'mikroskop-sel');
       setIsCompleted(true);
     }
   };

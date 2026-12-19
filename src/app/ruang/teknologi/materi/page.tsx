@@ -133,7 +133,7 @@ export default function TeknologiMateriPage() {
 
   const handleMarkRead = (chapterId: string) => {
     playSfx('success');
-    const updated = completeRoomActivity('teknologi', `materi-${chapterId}`, 20);
+    const updated = completeRoomActivity('teknologi', `materi-${chapterId}`);
     setCompletedIds(updated.completedActivities['teknologi'] || []);
   };
 
@@ -320,7 +320,7 @@ export default function TeknologiMateriPage() {
                     </span>
                     {isChapterDone && (
                       <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
-                        Sudah Dibaca (+20 XP)
+                        Sudah Dibaca
                       </span>
                     )}
                   </div>
@@ -460,7 +460,7 @@ export default function TeknologiMateriPage() {
                   >
                     <CheckCircle2 className="w-4 h-4 text-[#1DB954]" />
                     <span>
-                      {isChapterDone ? 'Bab Selesai Dibaca' : 'Tandai Sudah Dibaca (+20 XP)'}
+                      {isChapterDone ? 'Bab Selesai Dibaca' : 'Tandai Sudah Dibaca'}
                     </span>
                   </button>
 

@@ -96,8 +96,7 @@ export default function LiterasiDigitalMateriPage() {
     if (!silent) playSfx('success');
     const updated = completeRoomActivity(
       'literasi-digital',
-      activeChapter.id,
-      activeChapter.xpReward
+      activeChapter.id
     );
     setCompletedIds(updated.completedActivities['literasi-digital'] || []);
   };
@@ -272,9 +271,6 @@ export default function LiterasiDigitalMateriPage() {
                     <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 inline-flex items-center gap-1 normal-case">
                       <Clock className="w-3 h-3" />
                       {activeChapter.readMinutes} menit baca
-                    </span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 normal-case">
-                      +{activeChapter.xpReward} XP
                     </span>
                     {isDone && (
                       <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
@@ -587,8 +583,7 @@ export default function LiterasiDigitalMateriPage() {
                       <span>Evaluasi Pemahaman Bab {activeChapter.number}</span>
                     </div>
                     <span className="text-xs font-extrabold text-emerald-700">
-                      {correctQuizCount}/{activeChapter.quizzes.length} benar (+
-                      {activeChapter.xpReward} XP)
+                      {correctQuizCount}/{activeChapter.quizzes.length} benar
                     </span>
                   </div>
 
@@ -670,7 +665,7 @@ export default function LiterasiDigitalMateriPage() {
                       <span>
                         {isDone
                           ? 'Bab Selesai Dibaca'
-                          : `Tandai Sudah Dibaca (+${activeChapter.xpReward} XP)`}
+                          : 'Tandai Sudah Dibaca'}
                       </span>
                     </button>
                   </div>

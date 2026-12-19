@@ -889,7 +889,7 @@ export default function TkjLabPage() {
           ]);
           if (missionId === 'misi-1') {
             setSolvedMissions((prev) => ({ ...prev, 'misi-1': true }));
-            completeRoomActivity('teknologi', 'tkj-misi-1', 30);
+            completeRoomActivity('teknologi', 'tkj-misi-1');
           }
           return;
         }
@@ -1000,7 +1000,7 @@ export default function TkjLabPage() {
         ]);
         if (missionId === 'misi-2' || missionId === 'misi-3') {
           setSolvedMissions((prev) => ({ ...prev, [missionId]: true }));
-          completeRoomActivity('teknologi', `tkj-${missionId}`, 30);
+          completeRoomActivity('teknologi', `tkj-${missionId}`);
         }
         return;
       }
@@ -1096,9 +1096,9 @@ export default function TkjLabPage() {
           ok: true,
           message: `Lampu LED 1–8 menyala berurutan! Susunan kabel Straight-Through (${
             matchB ? 'T568B' : 'T568A'
-          }) berhasil dikrimping (+25 XP).`,
+          }) berhasil dikrimping.`,
         });
-        completeRoomActivity('teknologi', 'tkj-crimping', 25);
+        completeRoomActivity('teknologi', 'tkj-crimping');
       } else {
         playSfx('error');
         const wrongPins = pinsA
@@ -1123,9 +1123,9 @@ export default function TkjLabPage() {
         setCrimpingResult({
           ok: true,
           message:
-            'Pin TX/RX (1↔3 dan 2↔6) bersilangan sempurna! Kabel Cross-Over siap dipakai (+25 XP).',
+            'Pin TX/RX (1↔3 dan 2↔6) bersilangan sempurna! Kabel Cross-Over siap dipakai.',
         });
-        completeRoomActivity('teknologi', 'tkj-crimping', 25);
+        completeRoomActivity('teknologi', 'tkj-crimping');
       } else {
         playSfx('error');
         setCrimpingResult({
@@ -1158,7 +1158,7 @@ export default function TkjLabPage() {
 
     if (maskOk && netOk && bcastOk && hostOk) {
       playSfx('success');
-      completeRoomActivity('teknologi', `tkj-subnet-${currentSubnet.id}`, 25);
+      completeRoomActivity('teknologi', `tkj-subnet-${currentSubnet.id}`);
     } else {
       playSfx('error');
     }
@@ -1212,7 +1212,7 @@ export default function TkjLabPage() {
     if (lower === 'sudo netplan apply' || lower === 'netplan apply') {
       playSfx('success');
       setLinuxIpConfigured(true);
-      completeRoomActivity('teknologi', 'tkj-linux-netplan', 20);
+      completeRoomActivity('teknologi', 'tkj-linux-netplan');
       setLinuxLog((prev) => [
         ...prev,
         promptPrefix,
@@ -1245,7 +1245,7 @@ export default function TkjLabPage() {
       }
       playSfx('success');
       setLinuxChmodDone(true);
-      completeRoomActivity('teknologi', 'tkj-linux-chmod', 20);
+      completeRoomActivity('teknologi', 'tkj-linux-chmod');
       setLinuxLog((prev) => [
         ...prev,
         promptPrefix,
@@ -1257,7 +1257,7 @@ export default function TkjLabPage() {
     if (lower.includes('apt install bind9')) {
       playSfx('success');
       setLinuxBindInstalled(true);
-      completeRoomActivity('teknologi', 'tkj-linux-bind9', 20);
+      completeRoomActivity('teknologi', 'tkj-linux-bind9');
       setLinuxLog((prev) => [
         ...prev,
         promptPrefix,
@@ -1459,7 +1459,7 @@ export default function TkjLabPage() {
                 <div className="rounded-xl bg-emerald-50 border border-emerald-200 border-l-4 border-l-[#1DB954] p-3.5 flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-2 text-xs sm:text-sm font-extrabold text-emerald-950">
                     <CheckCircle2 className="w-5 h-5 text-[#1DB954] shrink-0" />
-                    <span>{scenario.badge} Berhasil Diselesaikan! (+30 XP)</span>
+                    <span>{scenario.badge} Berhasil Diselesaikan!</span>
                   </div>
                   {missionId !== 'misi-3' && (
                     <button
@@ -2511,7 +2511,7 @@ export default function TkjLabPage() {
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <p className="font-extrabold">1. IP Static Netplan (+20 XP)</p>
+                  <p className="font-extrabold">1. IP Static Netplan</p>
                   {linuxIpConfigured && <CheckCircle2 className="w-4 h-4 text-[#1DB954]" />}
                 </div>
                 <p className="text-[11px] mt-0.5">Jalankan sudo netplan apply</p>
@@ -2525,7 +2525,7 @@ export default function TkjLabPage() {
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <p className="font-extrabold">2. Direktori &amp; chmod 755 (+20 XP)</p>
+                  <p className="font-extrabold">2. Direktori &amp; chmod 755</p>
                   {linuxChmodDone && <CheckCircle2 className="w-4 h-4 text-[#1DB954]" />}
                 </div>
                 <p className="text-[11px] mt-0.5">Buat &amp; atur izin /var/www/sekolah</p>
@@ -2539,7 +2539,7 @@ export default function TkjLabPage() {
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <p className="font-extrabold">3. DNS Server BIND9 (+20 XP)</p>
+                  <p className="font-extrabold">3. DNS Server BIND9</p>
                   {linuxBindInstalled && <CheckCircle2 className="w-4 h-4 text-[#1DB954]" />}
                 </div>
                 <p className="text-[11px] mt-0.5">Instal &amp; cek status paket bind9</p>

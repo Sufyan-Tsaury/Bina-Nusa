@@ -310,7 +310,7 @@ export default function ElectricityMultiLabPage() {
 
   const markLabExplored = () => {
     if (!isCompleted) {
-      completeRoomActivity('sains', 'papan-atom', 30);
+      completeRoomActivity('sains', 'papan-atom');
       setIsCompleted(true);
     }
   };

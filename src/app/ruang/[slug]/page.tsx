@@ -62,7 +62,7 @@ interface ResponsiveRoomConfig {
 
 const ROOM_CONFIGS: Record<RoomSlug, ResponsiveRoomConfig> = {
   teknologi: {
-        desktop: {
+            desktop: {
       stage: { x: 0, y: 0, scale: 1 },
       spots: [
         {
@@ -75,8 +75,8 @@ const ROOM_CONFIGS: Record<RoomSlug, ResponsiveRoomConfig> = {
         },
         {
           id: 'printer-3d',
-          top: '26.3%',
-          left: '46%',
+          top: '29.2%',
+          left: '38.8%',
           label: 'TKJ',
           imageSrc: '/images/ruang/teknologi/printer-3d.webp',
           widthPercent: 12,
@@ -96,27 +96,27 @@ const ROOM_CONFIGS: Record<RoomSlug, ResponsiveRoomConfig> = {
       spots: [
         {
           id: 'monitor-python',
-          top: '32.8%',
-          left: '14.4%',
+          top: '33.2%',
+          left: '14.9%',
           label: 'Coding',
           imageSrc: '/images/ruang/teknologi/monitor.webp',
           widthPercent: 22,
         },
         {
           id: 'printer-3d',
-          top: '28.3%',
-          left: '46.6%',
+          top: '29.5%',
+          left: '36.7%',
           label: 'TKJ',
           imageSrc: '/images/ruang/teknologi/printer-3d.webp',
           widthPercent: 16,
         },
         {
           id: 'buku-materi',
-          top: '27.4%',
-          left: '57.2%',
+          top: '27.6%',
+          left: '55.1%',
           label: 'Buku Materi',
           imageSrc: '/images/ruang/teknologi/buku.webp',
-          widthPercent: 13.6,
+          widthPercent: 11.8,
         },
       ],
     },
@@ -182,12 +182,12 @@ const ROOM_CONFIGS: Record<RoomSlug, ResponsiveRoomConfig> = {
     },
   },
   'literasi-digital': {
-    desktop: {
+        desktop: {
       stage: { x: 0, y: 0, scale: 1 },
       spots: [
         {
           id: 'laptop-phishing',
-          top: '53.7%',
+          top: '55.3%',
           left: '42.2%',
           label: 'Laptop Deteksi Phishing',
           imageSrc: '/images/ruang/literasi_digital/laptop.webp',
@@ -195,8 +195,8 @@ const ROOM_CONFIGS: Record<RoomSlug, ResponsiveRoomConfig> = {
         },
         {
           id: 'buku-materi',
-          top: '50%',
-          left: '60%',
+          top: '48.2%',
+          left: '55%',
           label: 'Buku Materi Literasi Digital',
           imageSrc: '/images/ruang/teknologi/buku.webp',
           widthPercent: 10,
@@ -208,16 +208,16 @@ const ROOM_CONFIGS: Record<RoomSlug, ResponsiveRoomConfig> = {
       spots: [
         {
           id: 'laptop-phishing',
-          top: '50.9%',
-          left: '37.2%',
+          top: '51%',
+          left: '37.6%',
           label: 'Laptop Deteksi Phishing',
           imageSrc: '/images/ruang/literasi_digital/laptop.webp',
-          widthPercent: 30,
+          widthPercent: 48,
         },
         {
           id: 'buku-materi',
-          top: '48%',
-          left: '64%',
+          top: '46%',
+          left: '57.9%',
           label: 'Buku Materi Literasi Digital',
           imageSrc: '/images/ruang/teknologi/buku.webp',
           widthPercent: 18,
@@ -226,16 +226,16 @@ const ROOM_CONFIGS: Record<RoomSlug, ResponsiveRoomConfig> = {
     },
   },
   matematika: {
-    desktop: {
+            desktop: {
       stage: { x: 0, y: 0, scale: 1 },
       spots: [
         {
           id: 'board-matematika',
-          top: '27.3%',
-          left: '78.9%',
+          top: '12.9%',
+          left: '63.2%',
           label: 'Papan Simulator Matematika',
           imageSrc: '/images/ruang/matematika/board.webp',
-          widthPercent: 30,
+          widthPercent: 31.6,
         },
         {
           id: 'buku-materi',
@@ -252,16 +252,16 @@ const ROOM_CONFIGS: Record<RoomSlug, ResponsiveRoomConfig> = {
       spots: [
         {
           id: 'board-matematika',
-          top: '24.8%',
-          left: '86.2%',
+          top: '22.7%',
+          left: '73.2%',
           label: 'Papan Simulator Matematika',
           imageSrc: '/images/ruang/matematika/board.webp',
-          widthPercent: 45,
+          widthPercent: 70,
         },
         {
           id: 'buku-materi',
-          top: '58%',
-          left: '30%',
+          top: '56.8%',
+          left: '30.9%',
           label: 'Buku Materi Matematika',
           imageSrc: '/images/ruang/teknologi/buku.webp',
           widthPercent: 18,
@@ -438,7 +438,7 @@ function RoomCanvasContent() {
 
   const handleCompleteActivity = (activityId: string) => {
     playSfx('success');
-    const updated = completeRoomActivity(room.slug, activityId, 30);
+    const updated = completeRoomActivity(room.slug, activityId);
     setProgress(updated);
   };
 
@@ -960,7 +960,7 @@ function RoomCanvasContent() {
             <div className="pt-1">
               <p className="text-xs font-extrabold text-[#0B1741] flex items-center gap-1.5">
                 <MapPin className="w-4 h-4 text-[#C2410C]" />
-                <span>Tantangan Wilayah (+30 XP): {selectedRegion.quizQuestion}</span>
+                <span>Tantangan Wilayah: {selectedRegion.quizQuestion}</span>
               </p>
               <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {selectedRegion.quizOptions.map((opt, idx) => {
@@ -984,8 +984,7 @@ function RoomCanvasContent() {
                           playSfx('success');
                           const updated = completeRoomActivity(
                             'literasi-nusantara',
-                            selectedRegion.id,
-                            30
+                            selectedRegion.id
                           );
                           setProgress(updated);
                         } else {
@@ -1010,7 +1009,7 @@ function RoomCanvasContent() {
                 >
                   <p className="font-extrabold">
                     {regionQuizChoice === selectedRegion.correctIndex
-                      ? 'Jawaban Tepat! (+30 XP)'
+                      ? 'Jawaban Tepat!'
                       : 'Belum Tepat'}
                   </p>
                   <p className="mt-1">{selectedRegion.explanation}</p>

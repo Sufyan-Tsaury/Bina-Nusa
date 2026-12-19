@@ -356,7 +356,7 @@ export default function CodingAcademyPage() {
       },
     }));
 
-    completeRoomActivity('teknologi', 'monitor-python', 30);
+    completeRoomActivity('teknologi', 'monitor-python');
   };
 
   const lessonIframeDoc = useMemo(() => {

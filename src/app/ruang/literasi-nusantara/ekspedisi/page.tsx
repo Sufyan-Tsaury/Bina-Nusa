@@ -1,510 +1,527 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
-  Compass,
-  MapPin,
-  CheckCircle2,
-  Award,
-  Sparkles,
+  ArrowRight,
   BookOpen,
-  ShieldCheck,
+  CheckCircle2,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Compass,
+  HelpCircle,
+  Lightbulb,
   RotateCcw,
+  Volume2,
 } from 'lucide-react';
-import { completeRoomActivity } from '@/lib/storage';
+import { LITERASI_NUSANTARA_MATERI } from '@/data/literasiNusantaraMateriData';
+import { completeRoomActivity, getProgress } from '@/lib/storage';
 import { playSfx } from '@/lib/soundEngine';
 import SoundToggleButton from '@/components/SoundToggleButton';
+import MentorAudioPlayer from '@/components/MentorAudioPlayer';
 
-interface ExpeditionNode {
-  id: string;
-  regionName: string;
-  islandLabel: string;
-  top: string;
-  left: string;
-  imageSrc: string;
-  fieldNote: string;
-  missionType: 'MATCHING' | 'RIDDLE';
-  // Matching challenge (Senjata, Alat Musik, Rumah Adat)
-  matchingTask?: {
-    prompt: string;
-    weaponOptions: string[];
-    correctWeapon: string;
-    musicOptions: string[];
-    correctMusic: string;
-    houseOptions: string[];
-    correctHouse: string;
-    explanation: string;
-  };
-  // Riddle / History & Custom challenge
-  riddleTask?: {
-    question: string;
-    options: string[];
-    correctIndex: number;
-    explanation: string;
-  };
-}
-
-const EXPEDITION_NODES: ExpeditionNode[] = [
-  {
-    id: 'jawa-barat',
-    regionName: 'Jawa Barat (Tatar Sunda)',
-    islandLabel: 'Jawa',
-    top: '68%',
-    left: '31%',
-    imageSrc: '/images/nusantara/jawa-madura.webp',
-    fieldNote:
-      'Masyarakat Sunda dikenal dengan filosofi "Silih Asah, Silih Asih, Silih Asuh" serta warisan musik bambu yang diakui UNESCO.',
-    missionType: 'MATCHING',
-    matchingTask: {
-      prompt: 'Cocokkan 3 identitas budaya asli Jawa Barat berikut dengan tepat:',
-      weaponOptions: ['Kujang', 'Rencong', 'Mandau'],
-      correctWeapon: 'Kujang',
-      musicOptions: ['Angklung', 'Sasando', 'Tifa'],
-      correctMusic: 'Angklung',
-      houseOptions: ['Imah Jolopong', 'Rumah Gadang', 'Honai'],
-      correctHouse: 'Imah Jolopong',
-      explanation:
-        'Tepat! Kujang adalah senjata khas Pajajaran/Sunda, Angklung adalah alat musik bambu Jawa Barat, dan Imah Jolopong adalah rumah adat Sunda.',
-    },
-  },
-  {
-    id: 'sumatra',
-    regionName: 'Aceh & Sumatra Barat',
-    islandLabel: 'Sumatra',
-    top: '44%',
-    left: '17%',
-    imageSrc: '/images/nusantara/sumatra.webp',
-    fieldNote:
-      'Wilayah barat Nusantara merupakan jalur rempah bersejarah dengan tradisi sastra Melayu dan arsitektur atap bergonjong.',
-    missionType: 'MATCHING',
-    matchingTask: {
-      prompt: 'Cocokkan warisan budaya dari wilayah Sumatra berikut:',
-      weaponOptions: ['Rencong', 'Keris', 'Badik'],
-      correctWeapon: 'Rencong',
-      musicOptions: ['Talempong', 'Gamelan', 'Kolintang'],
-      correctMusic: 'Talempong',
-      houseOptions: ['Rumah Gadang', 'Tongkonan', 'Joglo'],
-      correctHouse: 'Rumah Gadang',
-      explanation:
-        'Benar! Rencong adalah senjata tradisional Aceh, Talempong merupakan alat musik pukul Minangkabau, dan Rumah Gadang terkenal dengan atap bagonjong.',
-    },
-  },
-  {
-    id: 'kalimantan',
-    regionName: 'Kalimantan Timur (Kutai & Dayak)',
-    islandLabel: 'Kalimantan',
-    top: '42%',
-    left: '44%',
-    imageSrc: '/images/nusantara/kalimantan.webp',
-    fieldNote:
-      'Di tepi Sungai Mahakam berdiri Kerajaan Kutai Martadipura, kerajaan tertua di Indonesia yang meninggalkan Prasasti Yupa.',
-    missionType: 'RIDDLE',
-    riddleTask: {
-      question:
-        'Teka-teki Sejarah: Peneliti menemukan 7 tugu batu bertulis aksara Pallawa dan bahasa Sanskerta dari abad ke-4 Masehi di Kalimantan Timur. Apa nama peninggalan tersebut?',
-      options: ['Prasasti Yupa', 'Prasasti Kedukan Bukit', 'Prasasti Ciaruteun', 'Kitab Negarakertagama'],
-      correctIndex: 0,
-      explanation:
-        'Tepat! Prasasti Yupa peninggalan Raja Mulawarman di Kutai adalah bukti tertulis tertua dimulainya zaman sejarah di Indonesia.',
-    },
-  },
-  {
-    id: 'toraja',
-    regionName: 'Tana Toraja (Sulawesi Selatan)',
-    islandLabel: 'Sulawesi',
-    top: '48%',
-    left: '58%',
-    imageSrc: '/images/nusantara/sulawesi.webp',
-    fieldNote:
-      'Masyarakat Toraja memiliki ikatan kekerabatan kuat dengan rumah adat Tongkonan beratap melengkung seperti perahu.',
-    missionType: 'RIDDLE',
-    riddleTask: {
-      question:
-        'Teka-teki Adat Istiadat: Upacara penghormatan terakhir bagi leluhur di Tana Toraja yang melibatkan seluruh keluarga besar dan gotong royong adat disebut...',
-      options: ['Rambu Solo’', 'Ngaben', 'Sekaten', 'Kasada'],
-      correctIndex: 0,
-      explanation:
-        'Benar! Rambu Solo’ adalah upacara pemakaman adat Toraja yang sarat nilai penghormatan keluarga dan solidaritas sosial.',
-    },
-  },
-  {
-    id: 'bali-nusra',
-    regionName: 'Bali & Nusa Tenggara',
-    islandLabel: 'Bali & Nusra',
-    top: '72%',
-    left: '49%',
-    imageSrc: '/images/nusantara/bali-nusa-tenggara.webp',
-    fieldNote:
-      'Kearifan lokal Tri Hita Karana di Bali melahirkan sistem pengairan sawah terpadu yang diakui sebagai Warisan Budaya Dunia UNESCO.',
-    missionType: 'MATCHING',
-    matchingTask: {
-      prompt: 'Cocokkan ciri khas budaya Bali & Nusa Tenggara Timur (NTT):',
-      weaponOptions: ['Keris Bali', 'Mandau', 'Parang Salawaku'],
-      correctWeapon: 'Keris Bali',
-      musicOptions: ['Sasando (NTT)', 'Angklung', 'Talempong'],
-      correctMusic: 'Sasando (NTT)',
-      houseOptions: ['Gapura Candi Bentar', 'Tongkonan', 'Rumah Lamin'],
-      correctHouse: 'Gapura Candi Bentar',
-      explanation:
-        'Mantap! Sasando adalah alat musik petik dari daun lontar khas Rote (NTT), sedangkan arsitektur Bali identik dengan Gapura Candi Bentar.',
-    },
-  },
-  {
-    id: 'papua',
-    regionName: 'Papua & Kepulauan Maluku',
-    islandLabel: 'Papua',
-    top: '51%',
-    left: '82%',
-    imageSrc: '/images/nusantara/maluku-papua.webp',
-    fieldNote:
-      'Papua menyimpan kekayaan lebih dari 400 bahasa daerah, alat musik Tifa, rumah adat Honai, dan tradisi konservasi Sasi.',
-    missionType: 'RIDDLE',
-    riddleTask: {
-      question:
-        'Teka-teki Adat & Sejarah: Tradisi masyarakat pegunungan tengah Papua untuk memasak bersama di dalam lubang tanah berisi batu panas sebagai simbol persaudaraan disebut...',
-      options: ['Tradisi Bakar Batu (Barapen)', 'Tradisi Subak', 'Tradisi Lompat Batu', 'Tradisi Tabuik'],
-      correctIndex: 0,
-      explanation:
-        'Tepat! Bakar Batu (Barapen) adalah tradisi sakral masyarakat Papua untuk merayakan syukur, perdamaian, dan kebersamaan suku.',
-    },
-  },
-];
-
-export default function EkspedisiNusantaraPage() {
-  const [activeNodeId, setActiveNodeId] = useState<string>('jawa-barat');
+export default function LiterasiNusantaraMateriPage() {
+  const [activeId, setActiveId] = useState<string>(LITERASI_NUSANTARA_MATERI[0].id);
   const [completedIds, setCompletedIds] = useState<string[]>([]);
-  const [score, setScore] = useState<number>(0);
+  const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>({});
+  const [openCardIdx, setOpenCardIdx] = useState<number | null>(0);
+  const [selectedTermIdx, setSelectedTermIdx] = useState<number | null>(0);
+  const [showTranscript, setShowTranscript] = useState(false);
+  const [showReflection, setShowReflection] = useState(false);
 
-  // State Matching
-  const [pickWeapon, setPickWeapon] = useState<string>('');
-  const [pickMusic, setPickMusic] = useState<string>('');
-  const [pickHouse, setPickHouse] = useState<string>('');
+  useEffect(() => {
+    const sync = () => {
+      const progress = getProgress();
+      setCompletedIds(progress.completedActivities['literasi-nusantara'] || []);
+    };
+    sync();
+    window.addEventListener('bina-nusa-storage', sync);
+    return () => window.removeEventListener('bina-nusa-storage', sync);
+  }, []);
 
-  // State Riddle
-  const [pickRiddle, setPickRiddle] = useState<number | null>(null);
+  useEffect(() => {
+    setOpenCardIdx(0);
+    setSelectedTermIdx(0);
+    setShowTranscript(false);
+    setShowReflection(false);
+  }, [activeId]);
 
-  // Feedback
-  const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
+  const activeIndex = Math.max(
+    0,
+    LITERASI_NUSANTARA_MATERI.findIndex((c) => c.id === activeId)
+  );
+  const activeChapter = LITERASI_NUSANTARA_MATERI[activeIndex];
+  const prevChapter = activeIndex > 0 ? LITERASI_NUSANTARA_MATERI[activeIndex - 1] : null;
+  const nextChapter =
+    activeIndex < LITERASI_NUSANTARA_MATERI.length - 1
+      ? LITERASI_NUSANTARA_MATERI[activeIndex + 1]
+      : null;
 
-  const activeNode = EXPEDITION_NODES.find((n) => n.id === activeNodeId) || EXPEDITION_NODES[0];
+  const isDone = completedIds.includes(activeChapter.id);
+  const doneCount = LITERASI_NUSANTARA_MATERI.filter((c) =>
+    completedIds.includes(c.id)
+  ).length;
+  const progressPercent = Math.round(
+    (doneCount / LITERASI_NUSANTARA_MATERI.length) * 100
+  );
 
-  const selectNode = (nodeId: string) => {
+  const chapterCorrectCount = activeChapter.quizzes.reduce((total, quiz, idx) => {
+    const key = `${activeChapter.id}-${idx}`;
+    return total + (quizAnswers[key] === quiz.correctIndex ? 1 : 0);
+  }, 0);
+
+  const allQuizzesAnswered = activeChapter.quizzes.every(
+    (_, idx) => quizAnswers[`${activeChapter.id}-${idx}`] !== undefined
+  );
+
+  const handleMarkComplete = (silent = false) => {
+    if (!silent) playSfx('success');
+    const updated = completeRoomActivity('literasi-nusantara', activeChapter.id);
+    setCompletedIds(updated.completedActivities['literasi-nusantara'] || []);
+  };
+
+  const handleSelectChapter = (chapterId: string) => {
+    playSfx('pageFlip');
+    setActiveId(chapterId);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleAnswerQuiz = (quizIdx: number, optionIdx: number) => {
+    const key = `${activeChapter.id}-${quizIdx}`;
+    setQuizAnswers((prev) => {
+      const next = { ...prev, [key]: optionIdx };
+      const allCorrect = activeChapter.quizzes.every(
+        (q, i) => next[`${activeChapter.id}-${i}`] === q.correctIndex
+      );
+      if (optionIdx === activeChapter.quizzes[quizIdx].correctIndex) {
+        if (allCorrect) {
+          handleMarkComplete(false);
+        } else {
+          playSfx('success');
+        }
+      } else {
+        playSfx('error');
+      }
+      return next;
+    });
+  };
+
+  const handleResetChapterQuiz = () => {
     playSfx('click');
-    setActiveNodeId(nodeId);
-    setPickWeapon('');
-    setPickMusic('');
-    setPickHouse('');
-    setPickRiddle(null);
-    setFeedback(null);
-  };
-
-  const markRegionCompleted = (nodeId: string) => {
-    if (!completedIds.includes(nodeId)) {
-      setCompletedIds((prev) => [...prev, nodeId]);
-      setScore((s) => s + 30);
-    }
-    completeRoomActivity('literasi-nusantara', nodeId === 'jawa-barat' ? 'jawa-madura' : nodeId);
-  };
-
-  const handleSubmitMatching = () => {
-    if (!activeNode.matchingTask) return;
-    const t = activeNode.matchingTask;
-    if (!pickWeapon || !pickMusic || !pickHouse) {
-      setFeedback({ ok: false, text: 'Lengkapi pilihan Senjata, Alat Musik, dan Rumah Adat terlebih dahulu!' });
-      return;
-    }
-
-    const isAllCorrect =
-      pickWeapon === t.correctWeapon &&
-      pickMusic === t.correctMusic &&
-      pickHouse === t.correctHouse;
-
-    if (isAllCorrect) {
-      playSfx('success');
-      markRegionCompleted(activeNode.id);
-      setFeedback({ ok: true, text: t.explanation });
-    } else {
-      playSfx('error');
-      const wrongParts: string[] = [];
-      if (pickWeapon !== t.correctWeapon) wrongParts.push('Senjata');
-      if (pickMusic !== t.correctMusic) wrongParts.push('Alat Musik');
-      if (pickHouse !== t.correctHouse) wrongParts.push('Rumah Adat');
-      setFeedback({
-        ok: false,
-        text: `Masih kurang tepat pada bagian: ${wrongParts.join(', ')}. Coba periksa kembali catatan peneliti!`,
+    setQuizAnswers((prev) => {
+      const next = { ...prev };
+      activeChapter.quizzes.forEach((_, idx) => {
+        delete next[`${activeChapter.id}-${idx}`];
       });
-    }
+      return next;
+    });
   };
 
-  const handleSubmitRiddle = (idx: number) => {
-    if (!activeNode.riddleTask) return;
-    setPickRiddle(idx);
-    if (idx === activeNode.riddleTask.correctIndex) {
-      playSfx('success');
-      markRegionCompleted(activeNode.id);
-      setFeedback({ ok: true, text: activeNode.riddleTask.explanation });
-    } else {
-      playSfx('error');
-      setFeedback({
-        ok: false,
-        text: 'Belum tepat! Baca kembali petunjuk catatan lapangan peneliti di atas dan coba lagi.',
-      });
-    }
-  };
+  const activeTerm =
+    selectedTermIdx !== null ? activeChapter.glossary[selectedTermIdx] : null;
 
   return (
-    <div className="min-h-dvh w-full bg-[#F4F7FC] text-[#0B1741] flex flex-col overflow-x-hidden">
-      {/* Header Solid Konsisten Sains & Teknologi */}
-      <header className="sticky top-0 z-30 w-full bg-[#081236] text-white px-3 sm:px-6 h-14 flex items-center justify-between gap-2 border-b border-[#162766] shrink-0">
-        <Link
-          href="/ruang/literasi-nusantara"
-          onClick={() => playSfx('click')}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-xs font-extrabold text-white transition-colors shrink-0 whitespace-nowrap"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Ruang Nusantara</span>
-        </Link>
+    <div className="min-h-dvh bg-[#EEF3F9] text-slate-900">
+      <MentorAudioPlayer audioSrc={`/audio/materi/${activeChapter.id}.mp3`} />
 
-        <div className="flex items-center justify-center gap-1.5 text-xs sm:text-sm font-extrabold tracking-tight min-w-0 flex-1">
-          <Compass className="w-4 h-4 text-[#1DB954] shrink-0" />
-          <span className="truncate">Ekspedisi Nusantara</span>
-        </div>
-
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-extrabold bg-[#11225E] text-emerald-300 border border-[#223C94]">
-            <ShieldCheck className="w-3.5 h-3.5" />
-            <span>
-              {completedIds.length}/{EXPEDITION_NODES.length} Wilayah
-            </span>
-          </span>
+      <header className="sticky top-0 z-30 bg-[#081236] text-white border-b border-[#162766] shadow-sm">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <Link
+              href="/ruang/literasi-nusantara"
+              replace
+              onClick={() => playSfx('click')}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-colors shrink-0"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Kembali</span>
+            </Link>
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1">
+                <BookOpen className="w-3 h-3" />
+                <span>
+                  Pustaka Nusantara ({doneCount}/{LITERASI_NUSANTARA_MATERI.length} Bab)
+                </span>
+              </p>
+              <h1 className="text-sm sm:text-base font-extrabold truncate">
+                Buku Materi Ruang Literasi Nusantara
+              </h1>
+            </div>
+          </div>
           <SoundToggleButton />
-          <span className="px-2.5 py-1 rounded-md text-[10px] sm:text-xs font-extrabold whitespace-nowrap bg-[#11225E] text-amber-300 border border-[#223C94] inline-flex items-center gap-1">
-            <Award className="w-3.5 h-3.5" />
-            <span>{score}</span>
-          </span>
         </div>
       </header>
 
-      <main className="flex-1 w-full max-w-5xl mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4">
-        {/* KIRI: Peta Pulau WebP Interaktif Indonesia */}
-        <section className="lg:col-span-7 bg-white rounded-xl border border-slate-300 shadow-xs p-4 sm:p-5 flex flex-col justify-between space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-            <div>
-              <h2 className="text-sm sm:text-base font-extrabold text-[#0B1741]">
-                Peta Ekspedisi Kepulauan Indonesia
-              </h2>
-              <p className="text-xs text-slate-600">
-                Klik gambar pulau di bawah untuk meneliti budaya dan menyelesaikan misi lokal.
-              </p>
-            </div>
-            {completedIds.length > 0 && (
-              <button
-                type="button"
-                onClick={() => {
-                  playSfx('click');
-                  setCompletedIds([]);
-                  setScore(0);
-                  setFeedback(null);
-                }}
-                className="text-[11px] font-bold text-slate-500 hover:text-[#0B1741] inline-flex items-center gap-1"
-              >
-                <RotateCcw className="w-3 h-3" /> Reset
-              </button>
-            )}
+      <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5">
+        <section className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3 shadow-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-600">
+            <span>Progres Bacaan Literasi Nusantara</span>
+            <span className="text-[#0B1741]">
+              {doneCount} dari {LITERASI_NUSANTARA_MATERI.length} bab selesai ({progressPercent}%)
+            </span>
+          </div>
+          <div className="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+            <div
+              className="h-full bg-[#1DB954] transition-all duration-300"
+              style={{ width: `${progressPercent}%` }}
+            />
           </div>
 
-          {/* Grid Tombol Gambar Pulau .webp */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-[#EBF3FF] p-3.5 rounded-xl border border-sky-200/80">
-            {EXPEDITION_NODES.map((node) => {
-              const isSelected = node.id === activeNodeId;
-              const isDone = completedIds.includes(node.id);
+          <div className="flex items-center gap-2 overflow-x-auto pt-1 pb-1">
+            {LITERASI_NUSANTARA_MATERI.map((chap) => {
+              const active = chap.id === activeChapter.id;
+              const chapDone = completedIds.includes(chap.id);
               return (
                 <button
-                  key={node.id}
+                  key={chap.id}
                   type="button"
-                  onClick={() => selectNode(node.id)}
-                  className={`group relative rounded-xl p-2.5 border text-left transition-all cursor-pointer flex flex-col items-center justify-between gap-2 ${
-                    isSelected
-                      ? 'bg-[#081236] text-white border-[#081236] shadow-md scale-[1.02]'
-                      : isDone
-                      ? 'bg-emerald-50 text-emerald-900 border-emerald-300 hover:bg-emerald-100/70'
-                      : 'bg-white text-[#0B1741] border-slate-200 hover:border-[#1554B8] hover:shadow-xs'
+                  onClick={() => handleSelectChapter(chap.id)}
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer border ${
+                    active
+                      ? 'bg-[#081236] border-[#081236] text-white shadow-sm'
+                      : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-[#1554B8]'
                   }`}
                 >
-                  <div className="w-full aspect-[4/3] rounded-lg overflow-hidden bg-[#D9ECFF] flex items-center justify-center p-1.5">
-                    <img
-                      src={node.imageSrc}
-                      alt={node.islandLabel}
-                      draggable={false}
-                      className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-200"
-                    />
-                  </div>
-                  <div className="w-full flex items-center justify-between gap-1">
-                    <span className="text-xs font-extrabold truncate">{node.islandLabel}</span>
-                    {isDone ? (
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                    ) : (
-                      <MapPin
-                        className={`w-3.5 h-3.5 shrink-0 ${
-                          isSelected ? 'text-amber-400' : 'text-[#1554B8]'
-                        }`}
-                      />
-                    )}
-                  </div>
+                  {chapDone ? (
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#1DB954] shrink-0" />
+                  ) : (
+                    <span
+                      className={`w-4 h-4 rounded-full text-[10px] flex items-center justify-center shrink-0 ${
+                        active
+                          ? 'bg-white/20 text-white'
+                          : 'bg-slate-200 text-slate-700'
+                      }`}
+                    >
+                      {chap.number}
+                    </span>
+                  )}
+                  <span>Bab {chap.number}</span>
                 </button>
               );
             })}
           </div>
         </section>
 
-        {/* KANAN: Panel Misi Lokal Peneliti */}
-        <section className="lg:col-span-5 bg-white rounded-xl border border-slate-300 shadow-xs p-4 sm:p-5 space-y-4">
-          <div className="flex items-start justify-between gap-3 border-b border-slate-200 pb-3">
-            <div>
-              <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
-                <Sparkles className="w-3 h-3" />
-                <span>{activeNode.missionType === 'MATCHING' ? 'Misi Pencocokan Budaya' : 'Teka-Teki Sejarah & Adat'}</span>
+        <article className="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8 space-y-6">
+          <div className="border-b border-slate-200 pb-5">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-500">
+              <span className="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-900">
+                Bab {activeChapter.number}
               </span>
-              <h2 className="text-base sm:text-lg font-extrabold text-[#0B1741] mt-1.5">
-                {activeNode.regionName}
-              </h2>
+              <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                {activeChapter.theme}
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <Clock className="w-3.5 h-3.5" />
+                {activeChapter.readMinutes} menit baca
+              </span>
+              {isDone && (
+                <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                  Sudah Dibaca
+                </span>
+              )}
             </div>
-            <img
-              src={activeNode.imageSrc}
-              alt={activeNode.regionName}
-              className="w-14 h-14 rounded-xl object-cover border border-slate-200 shrink-0"
-            />
+            <h2 className="mt-2.5 text-2xl sm:text-3xl font-black text-[#0B1741] tracking-tight">
+              {activeChapter.title}
+            </h2>
+            <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
+              {activeChapter.subtitle}
+            </p>
+
+            <div className="mt-4 rounded-2xl bg-[#F2F7FF] border border-[#D8E6FF] p-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-xs font-bold text-[#0B1741]">
+                  <Volume2 className="w-4 h-4 text-[#1554B8] shrink-0" />
+                  <span>Narasi suara otomatis aktif. Gunakan tombol suara di kanan atas untuk membisukan.</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    playSfx('click');
+                    setShowTranscript((prev) => !prev);
+                  }}
+                  className="text-xs font-bold text-[#1554B8] hover:underline cursor-pointer"
+                >
+                  {showTranscript ? 'Sembunyikan Teks Narasi' : 'Baca Teks Narasi'}
+                </button>
+              </div>
+              {showTranscript && (
+                <p className="mt-3 pt-3 border-t border-[#D8E6FF] text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  {activeChapter.audioScript}
+                </p>
+              )}
+            </div>
           </div>
 
-          {/* Catatan Peneliti */}
-          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 leading-relaxed flex items-start gap-2.5">
-            <BookOpen className="w-4 h-4 text-[#1554B8] shrink-0 mt-0.5" />
-            <p>{activeNode.fieldNote}</p>
+          <div className="space-y-5">
+            {activeChapter.sections.map((sec, idx) => (
+              <section key={idx} className="space-y-3">
+                <h3 className="text-lg font-extrabold text-[#0B1741]">
+                  {sec.heading}
+                </h3>
+                {sec.paragraphs.map((p, pIdx) => (
+                  <p key={pIdx} className="text-sm sm:text-[15px] text-slate-700 leading-7">
+                    {p}
+                  </p>
+                ))}
+                {sec.callout && (
+                  <div className="mt-3 rounded-2xl bg-sky-50 border border-sky-200 p-4 sm:p-5">
+                    <p className="text-xs sm:text-sm font-extrabold text-sky-950 uppercase tracking-wide">
+                      {sec.callout.title}
+                    </p>
+                    <ul className="mt-2.5 space-y-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                      {sec.callout.points.map((pt, ptIdx) => (
+                        <li key={ptIdx} className="flex items-start gap-2">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#1554B8] mt-2 shrink-0" />
+                          <span>{pt}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </section>
+            ))}
           </div>
 
-          {/* Mekanik 1: Pencocokan Senjata, Alat Musik, Rumah Adat */}
-          {activeNode.missionType === 'MATCHING' && activeNode.matchingTask && (
-            <div className="space-y-3 text-xs">
-              <p className="font-bold text-[#0B1741]">{activeNode.matchingTask.prompt}</p>
-
-              <div className="space-y-1.5">
-                <label className="block font-bold text-[#1554B8]">1. Senjata Tradisional</label>
-                <div className="grid grid-cols-3 gap-1.5">
-                  {activeNode.matchingTask.weaponOptions.map((opt) => (
-                    <button
-                      key={opt}
-                      type="button"
-                      onClick={() => {
-                        playSfx('click');
-                        setPickWeapon(opt);
-                      }}
-                      className={`py-2 px-2 rounded-lg font-bold border transition-colors ${
-                        pickWeapon === opt
-                          ? 'bg-[#081236] border-[#081236] text-white'
-                          : 'bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200'
-                      }`}
-                    >
-                      {opt}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="block font-bold text-[#1554B8]">2. Alat Musik Tradisional</label>
-                <div className="grid grid-cols-3 gap-1.5">
-                  {activeNode.matchingTask.musicOptions.map((opt) => (
-                    <button
-                      key={opt}
-                      type="button"
-                      onClick={() => {
-                        playSfx('click');
-                        setPickMusic(opt);
-                      }}
-                      className={`py-2 px-2 rounded-lg font-bold border transition-colors ${
-                        pickMusic === opt
-                          ? 'bg-[#081236] border-[#081236] text-white'
-                          : 'bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200'
-                      }`}
-                    >
-                      {opt}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="block font-bold text-[#1554B8]">3. Rumah / Arsitektur Adat</label>
-                <div className="grid grid-cols-3 gap-1.5">
-                  {activeNode.matchingTask.houseOptions.map((opt) => (
-                    <button
-                      key={opt}
-                      type="button"
-                      onClick={() => {
-                        playSfx('click');
-                        setPickHouse(opt);
-                      }}
-                      className={`py-2 px-2 rounded-lg font-bold border transition-colors ${
-                        pickHouse === opt
-                          ? 'bg-[#081236] border-[#081236] text-white'
-                          : 'bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200'
-                      }`}
-                    >
-                      {opt}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={handleSubmitMatching}
-                className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold transition-colors"
-              >
-                Verifikasi Hasil Penelitian
-              </button>
+          <section className="space-y-3 pt-2">
+            <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#0B1741]">
+              <Compass className="w-4 h-4 text-[#1554B8]" />
+              <span>Kartu Eksplorasi Bab {activeChapter.number}</span>
             </div>
-          )}
-
-          {/* Mekanik 2: Teka-Teki Sejarah / Adat Istiadat */}
-          {activeNode.missionType === 'RIDDLE' && activeNode.riddleTask && (
-            <div className="space-y-3 text-xs">
-              <p className="font-bold text-[#0B1741] leading-relaxed">{activeNode.riddleTask.question}</p>
-              <div className="space-y-2">
-                {activeNode.riddleTask.options.map((opt, idx) => (
-                  <button
-                    key={opt}
-                    type="button"
-                    onClick={() => handleSubmitRiddle(idx)}
-                    className={`w-full text-left px-3.5 py-2.5 rounded-xl border font-bold transition-colors ${
-                      pickRiddle === idx
-                        ? idx === activeNode.riddleTask?.correctIndex
-                          ? 'bg-emerald-600 border-emerald-600 text-white'
-                          : 'bg-rose-600 border-rose-600 text-white'
-                        : 'bg-slate-50 border-slate-200 text-[#0B1741] hover:border-[#1554B8]'
+            <div className="space-y-2.5">
+              {activeChapter.exploreCards.map((card, idx) => {
+                const opened = openCardIdx === idx;
+                return (
+                  <div
+                    key={card.title}
+                    className={`rounded-2xl border transition-colors ${
+                      opened
+                        ? 'border-[#1554B8] bg-[#F6F9FF]'
+                        : 'border-slate-200 bg-white'
                     }`}
                   >
-                    {opt}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playSfx('click');
+                        setOpenCardIdx(opened ? null : idx);
+                      }}
+                      className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left cursor-pointer"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-sm font-extrabold text-[#0B1741]">
+                          {card.title}
+                        </p>
+                        <p className="text-xs text-slate-500 mt-0.5">
+                          {card.region} · {card.period}
+                        </p>
+                      </div>
+                      <ChevronDown
+                        className={`w-4 h-4 text-slate-500 shrink-0 transition-transform ${
+                          opened ? 'rotate-180 text-[#1554B8]' : ''
+                        }`}
+                      />
+                    </button>
+                    {opened && (
+                      <div className="px-4 pb-4 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed border-t border-[#D8E6FF] pt-3">
+                        <p className="font-semibold text-[#0B1741]">{card.summary}</p>
+                        <p>{card.detail}</p>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          <section className="space-y-3 pt-2">
+            <p className="text-xs font-extrabold uppercase tracking-wider text-[#0B1741]">
+              Glosarium Ringkas
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {activeChapter.glossary.map((item, idx) => {
+                const selected = selectedTermIdx === idx;
+                return (
+                  <button
+                    key={item.term}
+                    type="button"
+                    onClick={() => {
+                      playSfx('click');
+                      setSelectedTermIdx(idx);
+                    }}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-bold border transition-colors cursor-pointer ${
+                      selected
+                        ? 'bg-[#0B1741] border-[#0B1741] text-white'
+                        : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-[#1554B8]'
+                    }`}
+                  >
+                    {item.term}
                   </button>
-                ))}
+                );
+              })}
+            </div>
+            {activeTerm && (
+              <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                <span className="font-extrabold text-[#0B1741]">{activeTerm.term}: </span>
+                {activeTerm.definition}
+              </div>
+            )}
+          </section>
+
+          <div className="rounded-2xl border-2 border-slate-200 bg-slate-50 p-5 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#0B1741]">
+                <HelpCircle className="w-4 h-4 text-[#1DB954]" />
+                <span>Cek Pemahaman Bab {activeChapter.number}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-extrabold text-emerald-700">
+                  {chapterCorrectCount}/{activeChapter.quizzes.length} benar
+                </span>
+                {Object.keys(quizAnswers).some((k) =>
+                  k.startsWith(`${activeChapter.id}-`)
+                ) && (
+                  <button
+                    type="button"
+                    onClick={handleResetChapterQuiz}
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-600 hover:text-[#0B1741] cursor-pointer"
+                  >
+                    <RotateCcw className="w-3 h-3" />
+                    <span>Ulangi</span>
+                  </button>
+                )}
               </div>
             </div>
-          )}
 
-          {feedback && (
-            <div
-              className={`p-3.5 rounded-xl border text-xs font-semibold leading-relaxed ${
-                feedback.ok
-                  ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                  : 'bg-rose-50 border-rose-200 text-rose-900'
+            {activeChapter.quizzes.map((quiz, qIdx) => {
+              const key = `${activeChapter.id}-${qIdx}`;
+              const chosen = quizAnswers[key];
+              const answered = chosen !== undefined;
+              return (
+                <div key={key} className="space-y-2.5 pt-2 border-t border-slate-200 first:border-t-0 first:pt-0">
+                  <p className="text-sm font-bold text-slate-900">
+                    {qIdx + 1}. {quiz.question}
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {quiz.options.map((opt, optIdx) => {
+                      const isCorrect = optIdx === quiz.correctIndex;
+                      const isChosen = chosen === optIdx;
+                      let style =
+                        'bg-white border-slate-200 text-slate-800 hover:border-[#0B1741]';
+                      if (answered) {
+                        if (isCorrect) {
+                          style =
+                            'bg-emerald-50 border-emerald-500 text-emerald-950 font-bold';
+                        } else if (isChosen) {
+                          style = 'bg-rose-50 border-rose-400 text-rose-900';
+                        }
+                      }
+                      return (
+                        <button
+                          key={optIdx}
+                          type="button"
+                          onClick={() => handleAnswerQuiz(qIdx, optIdx)}
+                          className={`p-3 rounded-xl border text-left text-xs sm:text-sm transition-all cursor-pointer ${style}`}
+                        >
+                          {opt}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {answered && (
+                    <p className="p-3 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                      {quiz.explanation}
+                    </p>
+                  )}
+                </div>
+              );
+            })}
+
+            {allQuizzesAnswered && chapterCorrectCount === activeChapter.quizzes.length && (
+              <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs sm:text-sm font-bold text-emerald-900 flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-[#1DB954] shrink-0" />
+                <span>Semua soal bab ini terjawab benar dan progres bacaan sudah tersimpan.</span>
+              </div>
+            )}
+          </div>
+
+          <section className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 sm:p-5">
+            <button
+              type="button"
+              onClick={() => {
+                playSfx('click');
+                setShowReflection((prev) => !prev);
+              }}
+              className="w-full flex items-center justify-between gap-2 text-left cursor-pointer"
+            >
+              <span className="inline-flex items-center gap-2 text-xs sm:text-sm font-extrabold text-amber-950">
+                <Lightbulb className="w-4 h-4 text-amber-600 shrink-0" />
+                <span>Refleksi Singkat</span>
+              </span>
+              <ChevronDown
+                className={`w-4 h-4 text-amber-700 transition-transform ${
+                  showReflection ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
+            {showReflection && (
+              <p className="mt-2.5 text-xs sm:text-sm text-amber-950/90 leading-relaxed">
+                {activeChapter.reflectionPrompt}
+              </p>
+            )}
+          </section>
+
+          <div className="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => handleMarkComplete(false)}
+              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                isDone
+                  ? 'bg-emerald-100 text-emerald-900'
+                  : 'bg-slate-100 hover:bg-slate-200 text-slate-800'
               }`}
             >
-              {feedback.text}
+              <CheckCircle2 className="w-4 h-4 text-[#1DB954]" />
+              <span>{isDone ? 'Bab Selesai Dibaca' : 'Tandai Sudah Dibaca'}</span>
+            </button>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {prevChapter && (
+                <button
+                  type="button"
+                  onClick={() => handleSelectChapter(prevChapter.id)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition-colors cursor-pointer"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                  <span>Bab {prevChapter.number}</span>
+                </button>
+              )}
+
+              {nextChapter ? (
+                <button
+                  type="button"
+                  onClick={() => handleSelectChapter(nextChapter.id)}
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0B1741] hover:bg-[#15286B] text-white text-xs font-bold transition-colors cursor-pointer"
+                >
+                  <span>Bab {nextChapter.number}</span>
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              ) : (
+                <Link
+                  href={activeChapter.labRoute}
+                  onClick={() => handleMarkComplete(true)}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1DB954] hover:bg-[#189e47] text-white text-xs font-bold shadow-sm transition-colors"
+                >
+                  <span>{activeChapter.labLabel}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              )}
             </div>
-          )}
-        </section>
+          </div>
+        </article>
       </main>
     </div>
   );

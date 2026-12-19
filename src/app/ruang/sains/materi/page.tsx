@@ -92,7 +92,7 @@ export default function BukuMateriSainsPage() {
   };
 
   const handleMarkDone = () => {
-    const updated = completeRoomActivity('sains', activeChapter.id, 30);
+    const updated = completeRoomActivity('sains', activeChapter.id);
     setCompletedIds(updated.completedActivities['sains'] ?? []);
     playSfx('success');
   };
@@ -360,7 +360,7 @@ export default function BukuMateriSainsPage() {
               >
                 <CheckCircle2 className="w-4 h-4" />
                 <span>
-                  {isChapterDone ? 'Sudah Dipelajari' : 'Tandai Selesai (+30 XP)'}
+                  {isChapterDone ? 'Sudah Dipelajari' : 'Tandai Selesai'}
                 </span>
               </button>
 

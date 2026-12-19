@@ -40,7 +40,6 @@ export interface BookChapter {
   title: string;
   subtitle: string;
   readMinutes: number;
-  xpReward: number;
   labLabel: string;
   labRoute: string;
   blocks: ArticleBlock[];
@@ -70,7 +69,6 @@ export const BOOKS_DATA: Record<string, RoomBook> = {
         subtitle:
           'Pembahasan rinci seluruh 17 topik HTML dari kerangka dasar hingga penyematan audio, video, dan tag semantik',
         readMinutes: 12,
-        xpReward: 30,
         labLabel: 'Praktik HTML di Akademi Web',
         labRoute: '/ruang/teknologi/coding',
         blocks: [
@@ -250,7 +248,6 @@ export const BOOKS_DATA: Record<string, RoomBook> = {
         subtitle:
           'Pembahasan lengkap seluruh 22 topik CSS dari sistem warna, prioritas selector, tata letak modern, hingga media query',
         readMinutes: 13,
-        xpReward: 30,
         labLabel: 'Praktik CSS di Akademi Web',
         labRoute: '/ruang/teknologi/coding',
         blocks: [
@@ -403,7 +400,6 @@ body {
         subtitle:
           'Pembahasan menyeluruh seluruh 29 topik JavaScript dari tipe data, percabangan, perulangan, hingga manipulasi halaman langsung',
         readMinutes: 14,
-        xpReward: 35,
         labLabel: 'Praktik JS di Akademi Web',
         labRoute: '/ruang/teknologi/coding',
         blocks: [
@@ -519,7 +515,6 @@ if (tombolCek && outputTeks) {
         subtitle:
           'Panduan arsitektur penuh menggabungkan struktur HTML, tata gaya CSS, dan interaksi JavaScript menjadi satu halaman siap pakai',
         readMinutes: 10,
-        xpReward: 40,
         labLabel: 'Buka Mini Project di Akademi Web',
         labRoute: '/ruang/teknologi/coding',
         blocks: [
@@ -668,7 +663,6 @@ if (tombolCek && outputTeks) {
         subtitle:
           'Mengenal cara kerja lensa mikroskop serta membedakan struktur sel tumbuhan, sel hewan, bakteri, dan protista',
         readMinutes: 10,
-        xpReward: 30,
         labLabel: 'Praktik di Lab Mikroskop Sel',
         labRoute: '/ruang/sains',
         blocks: [
@@ -735,7 +729,6 @@ if (tombolCek && outputTeks) {
         subtitle:
           'Memahami syarat mengalirnya arus listrik, fungsi sakelar, serta perbedaan pembagian tegangan pada rangkaian seri dan paralel',
         readMinutes: 9,
-        xpReward: 30,
         labLabel: 'Praktik di Lab Listrik & Energi',
         labRoute: '/ruang/sains',
         blocks: [
@@ -786,7 +779,6 @@ if (tombolCek && outputTeks) {
         subtitle:
           'Menghitung kuat arus I = V / R dan daya P = V × I serta mencegah kerusakan komponen akibat arus berlebih',
         readMinutes: 11,
-        xpReward: 35,
         labLabel: 'Uji Hukum Ohm di Lab Listrik',
         labRoute: '/ruang/sains',
         blocks: [
@@ -833,7 +825,6 @@ if (tombolCek && outputTeks) {
         subtitle:
           'Menguji daya hantar listrik berbagai benda di sekitar kita serta membangkitkan listrik dari surya, angin, dan buah jeruk',
         readMinutes: 10,
-        xpReward: 35,
         labLabel: 'Eksperimen Bahan & Energi di Lab',
         labRoute: '/ruang/sains',
         blocks: [

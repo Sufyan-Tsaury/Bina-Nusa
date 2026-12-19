@@ -11,7 +11,6 @@ export interface MatematikaMateriChapter {
   title: string;
   subtitle: string;
   readMinutes: number;
-  xpReward: number;
   labRoute: string;
   labLabel: string;
   sections: {
@@ -32,7 +31,6 @@ export const MATEMATIKA_MATERI: MatematikaMateriChapter[] = [
     title: 'Teorema Pythagoras dan Geometri Segitiga',
     subtitle: 'Menghitung panjang sisi segitiga siku-siku dan penerapannya dalam kehidupan nyata.',
     readMinutes: 4,
-    xpReward: 30,
     labRoute: '/ruang/matematika/simulasi',
     labLabel: 'Buka Simulator Matematika',
     sections: [
@@ -72,7 +70,6 @@ export const MATEMATIKA_MATERI: MatematikaMateriChapter[] = [
     title: 'Persamaan Kuadrat dan Rumus ABC',
     subtitle: 'Menentukan akar-akar persamaan kuadrat menggunakan pemfaktoran dan rumus kuadratik.',
     readMinutes: 5,
-    xpReward: 30,
     labRoute: '/ruang/matematika/simulasi',
     labLabel: 'Coba di Papan Simulator',
     sections: [
@@ -116,7 +113,6 @@ export const MATEMATIKA_MATERI: MatematikaMateriChapter[] = [
     title: 'Fungsi Linear dan Gradien Garis',
     subtitle: 'Memahami kemiringan grafik y = mx + c dan perpotongan sumbu.',
     readMinutes: 4,
-    xpReward: 30,
     labRoute: '/ruang/matematika/simulasi',
     labLabel: 'Eksplorasi Grafik',
     sections: [
@@ -154,7 +150,6 @@ export const MATEMATIKA_MATERI: MatematikaMateriChapter[] = [
     title: 'Statistika Dasar dan Peluang',
     subtitle: 'Membaca rata-rata, median, modus, serta menghitung kemungkinan suatu kejadian.',
     readMinutes: 4,
-    xpReward: 30,
     labRoute: '/ruang/matematika/simulasi',
     labLabel: 'Kembali ke Lab Matematika',
     sections: [

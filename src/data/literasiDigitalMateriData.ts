@@ -68,7 +68,6 @@ export interface DigitalMateriChapter {
   title: string;
   subtitle: string;
   readMinutes: number;
-  xpReward: number;
   labRoute: string;
   labLabel: string;
   learningObjectives: string[];
@@ -83,7 +82,6 @@ export const LITERASI_DIGITAL_MATERI: DigitalMateriChapter[] = [
     title: 'Empat Pilar Literasi Digital',
     subtitle: 'Fondasi kecakapan, keamanan, etika, dan budaya di ruang daring.',
     readMinutes: 5,
-    xpReward: 30,
     labRoute: '/ruang/literasi-digital/simulasi?tab=hoaks',
     labLabel: 'Coba Simulasi Detektif Hoaks',
     learningObjectives: [
@@ -240,7 +238,6 @@ export const LITERASI_DIGITAL_MATERI: DigitalMateriChapter[] = [
     title: 'Deteksi Phishing dan Keamanan Akun',
     subtitle: 'Cara mengenali pesan jebakan, file .apk berbahaya, dan mengamankan akun.',
     readMinutes: 6,
-    xpReward: 30,
     labRoute: '/ruang/literasi-digital/simulasi?tab=phishing',
     labLabel: 'Latihan Radar Phishing',
     learningObjectives: [
@@ -403,7 +400,6 @@ export const LITERASI_DIGITAL_MATERI: DigitalMateriChapter[] = [
     title: 'Verifikasi Informasi dan Anti-Hoaks',
     subtitle: 'Metode praktis menyaring berita palsu, klaim kesehatan, dan foto daur ulang.',
     readMinutes: 6,
-    xpReward: 30,
     labRoute: '/ruang/literasi-digital/simulasi?tab=hoaks',
     labLabel: 'Cek Fakta di Simulasi',
     learningObjectives: [
@@ -578,7 +574,6 @@ export const LITERASI_DIGITAL_MATERI: DigitalMateriChapter[] = [
     title: 'Jejak Digital dan Etika Berinternet',
     subtitle: 'Menjaga reputasi jangka panjang dan menerapkan netiket di ruang publik.',
     readMinutes: 5,
-    xpReward: 30,
     labRoute: '/ruang/literasi-digital/simulasi?tab=hoaks',
     labLabel: 'Latihan Misi Netiket',
     learningObjectives: [
@@ -722,7 +717,6 @@ export const LITERASI_DIGITAL_MATERI: DigitalMateriChapter[] = [
     title: 'Hak Cipta, Lisensi, dan Anti-Plagiarisme',
     subtitle: 'Menggunakan foto, musik, dan karya tulis orang lain secara legal dan etis.',
     readMinutes: 5,
-    xpReward: 30,
     labRoute: '/ruang/literasi-digital/simulasi?tab=hoaks',
     labLabel: 'Coba Misi Lisensi',
     learningObjectives: [
@@ -867,7 +861,6 @@ export const LITERASI_DIGITAL_MATERI: DigitalMateriChapter[] = [
     title: 'Manajemen Izin Aplikasi dan Privasi Perangkat',
     subtitle: 'Memeriksa izin kamera, mikrofon, kontak, dan lokasi agar data HP tetap aman.',
     readMinutes: 5,
-    xpReward: 30,
     labRoute: '/ruang/literasi-digital/simulasi?tab=hoaks',
     labLabel: 'Coba Misi Izin App',
     learningObjectives: [

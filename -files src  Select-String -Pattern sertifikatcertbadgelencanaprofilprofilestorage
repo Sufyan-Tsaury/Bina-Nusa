@@ -1,0 +1,123 @@
+[35msrc/app/ruang/[slug]/page.tsx[m[36m:[m[32m963[m[36m:[m                <span>Tantangan Wilayah (+30[1;31m XP)[m: {selectedRegion.quizQuestion}</span>
+[35msrc/app/ruang/[slug]/page.tsx[m[36m:[m[32m1013[m[36m:[m                      ? 'Jawaban Tepat! (+30[1;31m XP)[m'
+[35msrc/app/ruang/literasi-digital/materi/page.tsx[m[36m:[m[32m100[m[36m:[m      activeChapter.[1;31mxpReward[m
+[35msrc/app/ruang/literasi-digital/materi/page.tsx[m[36m:[m[32m277[m[36m:[m                      +{activeChapter.[1;31mxpReward[m}[1;31m XP[m
+[35msrc/app/ruang/literasi-digital/materi/page.tsx[m[36m:[m[32m591[m[36m:[m                      {activeChapter.[1;31mxpReward[m}[1;31m XP)[m
+[35msrc/app/ruang/literasi-digital/materi/page.tsx[m[36m:[m[32m673[m[36m:[m                          : `Tandai Sudah Dibaca (+${activeChapter.[1;31mxpReward[m}[1;31m XP)[m`}
+[35msrc/app/ruang/literasi-digital/simulasi/page.tsx[m[36m:[m[32m462[m[36m:[m  license[1;31mBadge[m: string;
+[35msrc/app/ruang/literasi-digital/simulasi/page.tsx[m[36m:[m[32m474[m[36m:[m    license[1;31mBadge[m: 'All Rights Reserved (Berbayar)',
+[35msrc/app/ruang/literasi-digital/simulasi/page.tsx[m[36m:[m[32m484[m[36m:[m    license[1;31mBadge[m: 'CC-BY 4.0',
+[35msrc/app/ruang/literasi-digital/simulasi/page.tsx[m[36m:[m[32m494[m[36m:[m    license[1;31mBadge[m: 'CC0 Public Domain',
+[35msrc/app/ruang/literasi-digital/simulasi/page.tsx[m[36m:[m[32m504[m[36m:[m    license[1;31mBadge[m: 'Copyright Label Resmi',
+[35msrc/app/ruang/literasi-digital/simulasi/page.tsx[m[36m:[m[32m514[m[36m:[m    license[1;31mBadge[m: 'Plagiarisme / Hak Cipta',
+[35msrc/app/ruang/literasi-digital/simulasi/page.tsx[m[36m:[m[32m524[m[36m:[m    license[1;31mBadge[m: 'Free License',
+[35msrc/app/ruang/literasi-digital/simulasi/page.tsx[m[36m:[m[32m1461[m[36m:[m                        {asset.license[1;31mBadge[m}
+[35msrc/app/ruang/literasi-nusantara/ekspedisi/page.tsx[m[36m:[m[32m66[m[36m:[m  [1;31mxpReward[m: number;
+[35msrc/app/ruang/literasi-nusantara/ekspedisi/page.tsx[m[36m:[m[32m68[m[36m:[m  mission[1;31mBadge[m: string;
+[35msrc/app/ruang/literasi-nusantara/ekspedisi/page.tsx[m[36m:[m[32m114[m[36m:[m    [1;31mxpReward[m: 30,
+[35msrc/app/ruang/literasi-nusantara/ekspedisi/page.tsx[m[36m:[m[32m116[m[36m:[m    mission[1;31mBadge[m: 'Susun Pantun Nusantara',
+[35msrc/app/ruang/literasi-nusantara/ekspedisi/page.tsx[m[36m:[m[32m150[m[36m:[m    [1;31mxpReward[m: 30,
+[35msrc/app/ruang/literasi-nusantara/ekspedisi/page.tsx[m[36m:[m[32m152[m[36m:[m    mission[1;31mBadge[m: 'Pencocokan Budaya',
+[35msrc/app/ruang/literasi-nusantara/ekspedisi/page.tsx[m[36m:[m[32m189[m[36m:[m      'Di kawasan Muara Kaman, tepi Sungai Mahakam, ditemukan bukti tertulis paling tua mengenai awal kerajaan Hindu di Nusantara. Buka petunjuk seperlunya aja biar[1;31m XP [mmakin gede!',
+[35msrc/app/ruang/literasi-nusantara/ekspedisi/page.tsx[m[36m:[m[32m190[m[36m:[m    [1;31mxpReward[m: 40,
+[35msrc/app/ruang/literasi-nusantara/ekspedisi/page.tsx[m[36m:[m[32m192[m[36m:[m    mission[1;31mBadge[m: 'Detektif Sejarah',
+[35msrc/app/ruang/literasi-nusantara/ekspedisi/page.tsx[m[36m:[m[32m223[m[36m:[m    [1;31mxpReward[m: 30,
+[35msrc/app/ruang/literasi-nusantara/ekspedisi/page.tsx[m[36m:[m[32m225[m[36m:[m    mission[1;31mBadge[m: 'Studi Kasus Adat',
+[35msrc/app/ruang/literasi-nusantara/ekspedisi/page.tsx[m[36m:[m[32m267[m[36m:[m    [1;31mxpReward[m: 30,
+[35msrc/app/ruang/literasi-nusantara/ekspedisi/page.tsx[m[36m:[m[32m269[m[36m:[m    mission[1;31mBadge[m: 'Arsip Lontar & Budaya',
+[35msrc/app/ruang/literasi-nusantara/ekspedisi/page.tsx[m[36m:[m[32m307[m[36m:[m    [1;31mxpReward[m: 35,
+[35msrc/app/ruang/literasi-nusantara/ekspedisi/page.tsx[m[36m:[m[32m309[m[36m:[m    mission[1;31mBadge[m: 'Kurator Digital',
+[35msrc/app/ruang/literasi-nusantara/ekspedisi/page.tsx[m[36m:[m[32m410[m[36m:[m  const [1;31mtotalXp[m = completedIds.reduce((sum, id) => {
+[35msrc/app/ruang/literasi-nusantara/ekspedisi/page.tsx[m[36m:[m[32m412[m[36m:[m    return sum + (earnedXpMap[id] ?? node?.[1;31mxpReward[m ?? 0);
+[35msrc/app/ruang/literasi-nusantara/ekspedisi/page.tsx[m[36m:[m[32m493[m[36m:[m      markRegionCompleted(activeNode, activeNode.[1;31mxpReward[m);
+[35msrc/app/ruang/literasi-nusantara/ekspedisi/page.tsx[m[36m:[m[32m557[m[36m:[m      markRegionCompleted(activeNode, activeNode.[1;31mxpReward[m);
+[35msrc/app/ruang/literasi-nusantara/ekspedisi/page.tsx[m[36m:[m[32m571[m[36m:[m    activeNode.[1;31mxpReward[m - revealedHints.length * 5
+[35msrc/app/ruang/literasi-nusantara/ekspedisi/page.tsx[m[36m:[m[32m588[m[36m:[m        text: `${activeNode.detectiveTask.explanation} (+${currentDetectiveXp}[1;31m XP)[m`,
+[35msrc/app/ruang/literasi-nusantara/ekspedisi/page.tsx[m[36m:[m[32m616[m[36m:[m        markRegionCompleted(activeNode, activeNode.[1;31mxpReward[m);
+[35msrc/app/ruang/literasi-nusantara/ekspedisi/page.tsx[m[36m:[m[32m680[m[36m:[m      markRegionCompleted(activeNode, activeNode.[1;31mxpReward[m);
+[35msrc/app/ruang/literasi-nusantara/ekspedisi/page.tsx[m[36m:[m[32m722[m[36m:[m            <span>{[1;31mtotalXp[m}[1;31m XP<[m/span>
+[35msrc/app/ruang/literasi-nusantara/ekspedisi/page.tsx[m[36m:[m[32m953[m[36m:[m                  Keenam ruang lingkup udah kamu jelajahi dengan total {[1;31mtotalXp[m}[1;31m XP.[m
+[35msrc/app/ruang/literasi-nusantara/ekspedisi/page.tsx[m[36m:[m[32m975[m[36m:[m                  <span>{activeNode.mission[1;31mBadge[m}</span>
+[35msrc/app/ruang/literasi-nusantara/ekspedisi/page.tsx[m[36m:[m[32m1185[m[36m:[m          {/* Mekanik 3: DETEKTIF SEJARAH (3 Petunjuk +[1;31m XP [mDinamis) */}
+[35msrc/app/ruang/literasi-nusantara/ekspedisi/page.tsx[m[36m:[m[32m1193[m[36m:[m                  Hadiah saat ini: +{currentDetectiveXp}[1;31m XP[m
+[35msrc/app/ruang/literasi-nusantara/ekspedisi/page.tsx[m[36m:[m[32m1223[m[36m:[m                        -5[1;31m XP[m
+[35msrc/app/ruang/literasi-nusantara/materi/page.tsx[m[36m:[m[32m53[m[36m:[m      activeChapter.[1;31mxpReward[m
+[35msrc/app/ruang/literasi-nusantara/materi/page.tsx[m[36m:[m[32m129[m[36m:[m                +{activeChapter.[1;31mxpReward[m}[1;31m XP[m
+[35msrc/app/ruang/matematika/materi/page.tsx[m[36m:[m[32m116[m[36m:[m    keywords: 'evaluasi kuis latihan soal pilihan ganda uraian[1;31m xp'[m,
+[35msrc/app/ruang/matematika/materi/page.tsx[m[36m:[m[32m175[m[36m:[m    keywords: 'evaluasi kuis latihan soal pilihan ganda uraian[1;31m xp'[m,
+[35msrc/app/ruang/matematika/materi/page.tsx[m[36m:[m[32m1217[m[36m:[m                ? 'Modul Selesai (+60[1;31m XP)[m'
+[35msrc/app/ruang/matematika/materi/page.tsx[m[36m:[m[32m1218[m[36m:[m                : 'Tandai Modul Selesai (+60[1;31m XP)[m'}
+[35msrc/app/ruang/matematika/materi/page.tsx[m[36m:[m[32m1323[m[36m:[m  const [1;31mtotalXp[m = progress.completedModules.length * 60;
+[35msrc/app/ruang/matematika/materi/page.tsx[m[36m:[m[32m1416[m[36m:[m  const module[1;31mBadge[mText = activeModule === 'aljabar' ? 'Modul Aljabar' : 'Modul Geometri';
+[35msrc/app/ruang/matematika/materi/page.tsx[m[36m:[m[32m1459[m[36m:[m        {/* Pemilih Bidang Utama: Aljabar vs Geometri + Ringkasan[1;31m XP [m*/}
+[35msrc/app/ruang/matematika/materi/page.tsx[m[36m:[m[32m1506[m[36m:[m              <span>Aljabar: {aljabarDone ? '60/60[1;31m XP'[m : '0/60[1;31m XP'[m}</span>
+[35msrc/app/ruang/matematika/materi/page.tsx[m[36m:[m[32m1517[m[36m:[m              <span>Geometri: {geometriDone ? '60/60[1;31m XP'[m : '0/60[1;31m XP'[m}</span>
+[35msrc/app/ruang/matematika/materi/page.tsx[m[36m:[m[32m1522[m[36m:[m              <span>{[1;31mtotalXp[m}/120[1;31m XP<[m/span>
+[35msrc/app/ruang/matematika/materi/page.tsx[m[36m:[m[32m1616[m[36m:[m                      {module[1;31mBadge[mText} • Bab {String(activeChapter.num).padStart(2, '0')}
+[35msrc/app/ruang/matematika/materi/page.tsx[m[36m:[m[32m1623[m[36m:[m                      +60[1;31m XP [m/ modul
+[35msrc/app/ruang/sains/materi/page.tsx[m[36m:[m[32m363[m[36m:[m                  {isChapterDone ? 'Sudah Dipelajari' : 'Tandai Selesai (+30[1;31m XP)[m'}
+[35msrc/app/ruang/teknologi/coding/page.tsx[m[36m:[m[32m46[m[36m:[m  lang[1;31mBadge[m: 'HTML' | 'CSS' | 'JS';
+[35msrc/app/ruang/teknologi/coding/page.tsx[m[36m:[m[32m47[m[36m:[m  [1;31mbadge[mColor: string;
+[35msrc/app/ruang/teknologi/coding/page.tsx[m[36m:[m[32m66[m[36m:[m    lang[1;31mBadge[m: 'HTML',
+[35msrc/app/ruang/teknologi/coding/page.tsx[m[36m:[m[32m67[m[36m:[m    [1;31mbadge[mColor: 'text-orange-400',
+[35msrc/app/ruang/teknologi/coding/page.tsx[m[36m:[m[32m97[m[36m:[m    lang[1;31mBadge[m: 'CSS',
+[35msrc/app/ruang/teknologi/coding/page.tsx[m[36m:[m[32m98[m[36m:[m    [1;31mbadge[mColor: 'text-sky-400',
+[35msrc/app/ruang/teknologi/coding/page.tsx[m[36m:[m[32m123[m[36m:[m    lang[1;31mBadge[m: 'JS',
+[35msrc/app/ruang/teknologi/coding/page.tsx[m[36m:[m[32m124[m[36m:[m    [1;31mbadge[mColor: 'text-amber-300',
+[35msrc/app/ruang/teknologi/coding/page.tsx[m[36m:[m[32m621[m[36m:[m                                isSelected ? 'text-white' : file.[1;31mbadge[mColor
+[35msrc/app/ruang/teknologi/coding/page.tsx[m[36m:[m[32m637[m[36m:[m                              {file.lang[1;31mBadge[m}
+[35msrc/app/ruang/teknologi/materi/page.tsx[m[36m:[m[32m323[m[36m:[m                        Sudah Dibaca (+20[1;31m XP)[m
+[35msrc/app/ruang/teknologi/materi/page.tsx[m[36m:[m[32m463[m[36m:[m                      {isChapterDone ? 'Bab Selesai Dibaca' : 'Tandai Sudah Dibaca (+20[1;31m XP)[m'}
+[35msrc/app/ruang/teknologi/tkj/page.tsx[m[36m:[m[32m83[m[36m:[m  [1;31mbadge[m: string;
+[35msrc/app/ruang/teknologi/tkj/page.tsx[m[36m:[m[32m100[m[36m:[m    [1;31mbadge[m: 'Misi 1 • Dasar LAN',
+[35msrc/app/ruang/teknologi/tkj/page.tsx[m[36m:[m[32m145[m[36m:[m    [1;31mbadge[m: 'Misi 2 • Routing & NAT',
+[35msrc/app/ruang/teknologi/tkj/page.tsx[m[36m:[m[32m200[m[36m:[m    [1;31mbadge[m: 'Misi 3 • Troubleshooting',
+[35msrc/app/ruang/teknologi/tkj/page.tsx[m[36m:[m[32m1099[m[36m:[m          }) berhasil dikrimping (+25[1;31m XP)[m.`,
+[35msrc/app/ruang/teknologi/tkj/page.tsx[m[36m:[m[32m1126[m[36m:[m            'Pin TX/RX (1↔3 dan 2↔6) bersilangan sempurna! Kabel Cross-Over siap dipakai (+25[1;31m XP)[m.',
+[35msrc/app/ruang/teknologi/tkj/page.tsx[m[36m:[m[32m1429[m[36m:[m                    {scenario.[1;31mbadge[m}
+[35msrc/app/ruang/teknologi/tkj/page.tsx[m[36m:[m[32m1462[m[36m:[m                    <span>{scenario.[1;31mbadge[m} Berhasil Diselesaikan! (+30[1;31m XP)[m</span>
+[35msrc/app/ruang/teknologi/tkj/page.tsx[m[36m:[m[32m1607[m[36m:[m                      key={`[1;31mbadge[m-${cab.id}`}
+[35msrc/app/ruang/teknologi/tkj/page.tsx[m[36m:[m[32m2514[m[36m:[m                  <p className="font-extrabold">1. IP Static Netplan (+20[1;31m XP)[m</p>
+[35msrc/app/ruang/teknologi/tkj/page.tsx[m[36m:[m[32m2528[m[36m:[m                  <p className="font-extrabold">2. Direktori &amp; chmod 755 (+20[1;31m XP)[m</p>
+[35msrc/app/ruang/teknologi/tkj/page.tsx[m[36m:[m[32m2542[m[36m:[m                  <p className="font-extrabold">3. DNS Server BIND9 (+20[1;31m XP)[m</p>
+[35msrc/components/BookReaderDrawer.tsx[m[36m:[m[32m129[m[36m:[m    completeRoomActivity(roomSlug, activeChapter.id, activeChapter.[1;31mxpReward[m);
+[35msrc/components/BookReaderDrawer.tsx[m[36m:[m[32m226[m[36m:[m                +{activeChapter.[1;31mxpReward[m}[1;31m XP[m
+[35msrc/components/CertificateModal.tsx[m[36m:[m[32m6[m[36m:[minterface [1;31mCertificate[mModalProps {
+[35msrc/components/CertificateModal.tsx[m[36m:[m[32m13[m[36m:[mexport default function [1;31mCertificate[mModal({
+[35msrc/components/CertificateModal.tsx[m[36m:[m[32m18[m[36m:[m}: [1;31mCertificate[mModalProps) {
+[35msrc/components/CertificateModal.tsx[m[36m:[m[32m33[m[36m:[m            <span className="font-bold text-sm">[1;31mSertifikat[m Kelulusan Bina Nusa</span>
+[35msrc/components/CertificateModal.tsx[m[36m:[m[32m38[m[36m:[m            aria-label="Tutup [1;31mSertifikat[m"
+[35msrc/components/CertificateModal.tsx[m[36m:[m[32m49[m[36m:[m              <span>[1;31mSertifikat[m Kelulusan Resmi</span>
+[35msrc/components/CtaBannerSection.tsx[m[36m:[m[32m27[m[36m:[m          Masukkan namamu untuk dicetak pada [1;31msertifikat[m kelulusan ruang belajar Bina Nusa.
+[35msrc/components/HowItWorksSection.tsx[m[36m:[m[32m18[m[36m:[m    title: 'Kumpulkan[1;31m XP [m& [1;31mSertifikat[m',
+[35msrc/components/HowItWorksSection.tsx[m[36m:[m[32m20[m[36m:[m      'Selesaikan simulasi serta kuis pemahaman untuk membuka [1;31mlencana[m dan [1;31msertifikat[m kelulusan.',
+[35msrc/components/Navbar.tsx[m[36m:[m[32m68[m[36m:[m              aria-label="Profil & [1;31mSertifikat[m"
+[35msrc/components/Navbar.tsx[m[36m:[m[32m69[m[36m:[m              title="Profil & [1;31mSertifikat[m"
+[35msrc/components/Navbar.tsx[m[36m:[m[32m82[m[36m:[m              aria-label="Profil & [1;31mSertifikat[m"
+[35msrc/components/ProfileStatsModal.tsx[m[36m:[m[32m13[m[36m:[mconst [1;31mBADGE[m_LIST = [
+[35msrc/components/ProfileStatsModal.tsx[m[36m:[m[32m23[m[36m:[m    desc: 'Mengumpulkan minimal 120[1;31m XP [mdari praktikum visual',
+[35msrc/components/ProfileStatsModal.tsx[m[36m:[m[32m29[m[36m:[m    desc: 'Mengumpulkan minimal 250[1;31m XP [mdan menuntaskan ruang belajar',
+[35msrc/components/ProfileStatsModal.tsx[m[36m:[m[32m90[m[36m:[m              <p className="font-extrabold text-lg text-[#081236]">{progress[1;31m.xp}[m</p>
+[35msrc/components/ProfileStatsModal.tsx[m[36m:[m[32m91[m[36m:[m              <p className="text-[10px] font-semibold text-slate-500">Total[1;31m XP<[m/p>
+[35msrc/components/ProfileStatsModal.tsx[m[36m:[m[32m102[m[36m:[m              <p className="font-extrabold text-lg text-[#081236]">{progress.[1;31mstreak[mDays} Hari</p>
+[35msrc/components/ProfileStatsModal.tsx[m[36m:[m[32m103[m[36m:[m              <p className="text-[10px] font-semibold text-slate-500">[1;31mStreak[m Belajar</p>
+[35msrc/components/ProfileStatsModal.tsx[m[36m:[m[32m109[m[36m:[m              Nama Lengkap (Untuk Tercetak di [1;31mSertifikat[m)
+[35msrc/components/ProfileStatsModal.tsx[m[36m:[m[32m128[m[36m:[m                Nama berhasil disimpan untuk [1;31msertifikat[m kelulusan!
+[35msrc/components/ProfileStatsModal.tsx[m[36m:[m[32m136[m[36m:[m              <span>Koleksi [1;31mLencana[m Nusantara</span>
+[35msrc/components/ProfileStatsModal.tsx[m[36m:[m[32m139[m[36m:[m              {[1;31mBADGE[m_LIST.map(([1;31mbadge[m) => {
+[35msrc/components/ProfileStatsModal.tsx[m[36m:[m[32m140[m[36m:[m                const isUnlocked = progress[1;31m.xp [m>= [1;31mbadge[m.minXp;
+[35msrc/components/ProfileStatsModal.tsx[m[36m:[m[32m143[m[36m:[m                    key={[1;31mbadge[m.id}
+[35msrc/components/ProfileStatsModal.tsx[m[36m:[m[32m151[m[36m:[m                      <p className="text-xs font-bold text-[#081236]">{[1;31mbadge[m.title}</p>
+[35msrc/components/ProfileStatsModal.tsx[m[36m:[m[32m152[m[36m:[m                      <p className="text-[11px] text-slate-500 mt-0.5">{[1;31mbadge[m.desc}</p>
+[35msrc/components/ProfileStatsModal.tsx[m[36m:[m[32m161[m[36m:[m                      {isUnlocked ? 'Terbuka' : `${[1;31mbadge[m.minXp}[1;31m XP`[m}
+[35msrc/components/RoomSimulatorPanel.tsx[m[36m:[m[32m32[m[36m:[m  [1;31mbadge[mColor: string;
+[35msrc/components/RoomSimulatorPanel.tsx[m[36m:[m[32m56[m[36m:[m        [1;31mbadge[mColor: 'bg-emerald-600 text-white',
+[35msrc/components/RoomSimulatorPanel.tsx[m[36m:[m[32m64[m[36m:[m        [1;31mbadge[mColor: 'bg-lime-600 text-white',
+[35msrc/components/RoomSimulatorPanel.tsx[m[36m:[m[32m72[m[36m:[m        [1;31mbadge[mColor: 'bg-amber-500 text-slate-950',
+[35msrc/components/RoomSimulatorPanel.tsx[m[36m:[m[32m80[m[36m:[m        [1;31mbadge[mColor: 'bg-sky-500 text-white',
+[35msrc/components/RoomSimulatorPanel.tsx[m[36m:[m[32m96[m[36m:[m        [1;31mbadge[mColor: 'bg-rose-600 text-white',
+[35msrc/components/RoomSimulatorPanel.tsx[m[36m:[m[32m104[m[36m:[m        [1;31mbadge[mColor: 'bg-amber-500 text-slate-950',
+[35msrc/components/RoomSimulatorPanel.tsx[m[36m:[m[32m112[m[36m:[m        [1;31mbadge[mColor: 'bg-orange-600 text-white',
+[35msrc/components/RoomSimulatorPanel.tsx[m[36m:[m[32m120[m[36m:[m        [1;31mbadge[mColor: 'bg-indigo-600 text-white',
+[35msrc/components/RoomSimulatorPanel.tsx[m[36m:[m[32m622[m[36m:[m                  {/* [1;31mBadge[m perbesaran di sudut lensa */}
+[35msrc/components/RoomSimulatorPanel.tsx[m[36m:[m[32m677[m[36m:[m                    <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${activeOrganelle.[1;31mbadge[mColor}`}>
