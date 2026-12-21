@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
@@ -8,39 +8,32 @@ import {
   Search,
   Microscope,
   Zap,
-  Volume2,
-  VolumeX,
   Lightbulb,
   CheckCircle2,
-  ArrowRight,
   ChevronLeft,
   ChevronRight,
 } from 'lucide-react';
 import { SAINS_MATERI_LIST, SainsTrack } from '@/data/sainsMateriData';
 import MentorAudioPlayer from '@/components/MentorAudioPlayer';
-import {
-  playSfx,
-  isSoundMuted,
-  toggleSoundMuted,
-  SOUND_EVENT_NAME,
-} from '@/lib/soundEngine';
+import SoundToggleButton from '@/components/SoundToggleButton';
+import { playSfx } from '@/lib/soundEngine';
 import { completeRoomActivity, getProgress } from '@/lib/storage';
 
 export default function BukuMateriSainsPage() {
+  const articleRef = useRef<HTMLElement | null>(null);
   const [activeTrack, setActiveTrack] = useState<SainsTrack>('biologi');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedId, setSelectedId] = useState<string>(SAINS_MATERI_LIST[0].id);
-  const [muted, setMuted] = useState(false);
   const [completedIds, setCompletedIds] = useState<string[]>([]);
 
   useEffect(() => {
-    setMuted(isSoundMuted());
-    const progress = getProgress();
-    setCompletedIds(progress.completedActivities['sains'] ?? []);
-
-    const syncSound = () => setMuted(isSoundMuted());
-    window.addEventListener(SOUND_EVENT_NAME, syncSound);
-    return () => window.removeEventListener(SOUND_EVENT_NAME, syncSound);
+    const syncProgress = () => {
+      const progress = getProgress();
+      setCompletedIds(progress.completedActivities['sains'] ?? []);
+    };
+    syncProgress();
+    window.addEventListener('bina-nusa-storage', syncProgress);
+    return () => window.removeEventListener('bina-nusa-storage', syncProgress);
   }, []);
 
   const biologiList = useMemo(
@@ -75,6 +68,27 @@ export default function BukuMateriSainsPage() {
   const activeIndex = filteredChapters.findIndex(
     (item) => item.id === activeChapter.id
   );
+  const prevChapter = activeIndex > 0 ? filteredChapters[activeIndex - 1] : null;
+  const nextChapter =
+    activeIndex >= 0 && activeIndex < filteredChapters.length - 1
+      ? filteredChapters[activeIndex + 1]
+      : null;
+  const hasSearch = Boolean(searchQuery.trim());
+
+  useEffect(() => {
+    if (hasSearch || filteredChapters.length === 0 || nextChapter) return;
+    const current = getProgress().completedActivities['sains'] ?? [];
+    if (!current.includes(activeChapter.id)) {
+      const updated = completeRoomActivity('sains', activeChapter.id);
+      setCompletedIds(updated.completedActivities['sains'] ?? []);
+    }
+  }, [activeChapter.id, hasSearch, filteredChapters.length, nextChapter]);
+
+  const scrollToArticle = () => {
+    requestAnimationFrame(() => {
+      articleRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  };
 
   const handleChangeTrack = (nextTrack: SainsTrack) => {
     if (nextTrack === activeTrack) return;
@@ -89,61 +103,45 @@ export default function BukuMateriSainsPage() {
     if (id === activeChapter.id) return;
     playSfx('pageFlip');
     setSelectedId(id);
+    scrollToArticle();
   };
 
-  const handleMarkDone = () => {
-    const updated = completeRoomActivity('sains', activeChapter.id);
+  const markChapterDone = (id: string) => {
+    const current = getProgress().completedActivities['sains'] ?? [];
+    if (current.includes(id)) return;
+    const updated = completeRoomActivity('sains', id);
     setCompletedIds(updated.completedActivities['sains'] ?? []);
-    playSfx('success');
+  };
+
+  const handleNext = () => {
+    if (!nextChapter) return;
+    markChapterDone(activeChapter.id);
+    handleSelectChapter(nextChapter.id);
   };
 
   const isChapterDone = completedIds.includes(activeChapter.id);
 
   return (
     <div className="min-h-screen bg-[#F4F7FC] text-[#0B1741] flex flex-col">
-      {/* Pemutar Narasi Audio Bab Aktif */}
-      <MentorAudioPlayer audioSrc={`/audio/materi/${activeChapter.id}.mp3`} />
-
       {/* Header Atas */}
-      <header className="sticky top-0 z-30 bg-[#081236] text-white border-b border-[#162766] px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <header className="sticky top-0 z-30 bg-[#081236] text-white border-b border-[#162766] px-3 sm:px-6 h-14 flex items-center justify-between gap-2 shrink-0">
         <Link
           href="/ruang/sains"
           onClick={() => playSfx('click')}
-          className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-200 hover:text-white transition-colors"
+          aria-label="Kembali ke Ruang Sains"
+          title="Kembali ke Ruang Sains"
+          className="w-9 h-9 rounded-lg bg-red-600 hover:bg-red-700 text-white inline-flex items-center justify-center transition-colors shrink-0"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Ruang Sains</span>
         </Link>
 
-        <div className="flex items-center gap-2">
-          <BookOpen className="w-5 h-5 text-[#1DB954]" />
-          <h1 className="text-sm sm:text-base font-extrabold tracking-tight">
-            Buku Materi Sains
-          </h1>
+        <div className="flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold tracking-tight min-w-0">
+          <BookOpen className="w-4 h-4 text-[#1DB954] shrink-0" />
+          <h1 className="truncate">Buku Materi Sains</h1>
         </div>
 
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setMuted(toggleSoundMuted())}
-            aria-label={muted ? 'Nyalakan Efek Suara' : 'Matikan Efek Suara'}
-            className="w-9 h-9 rounded-lg bg-[#1D63ED] hover:bg-[#1752C7] text-white flex items-center justify-center transition-colors cursor-pointer"
-          >
-            {muted ? (
-              <VolumeX className="w-4 h-4" />
-            ) : (
-              <Volume2 className="w-4 h-4" />
-            )}
-          </button>
-
-          <Link
-            href="/ruang/sains"
-            onClick={() => playSfx('click')}
-            className="h-9 px-3.5 rounded-lg bg-[#1DB954] hover:bg-[#189e47] text-white text-xs font-extrabold inline-flex items-center gap-1.5 transition-colors"
-          >
-            <span>Lab Sains</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
+        <div className="flex items-center shrink-0">
+          <SoundToggleButton />
         </div>
       </header>
 
@@ -183,7 +181,7 @@ export default function BukuMateriSainsPage() {
         {/* Grid 2 Kolom: Daftar Bab di Kiri & Bacaan di Kanan */}
         <div className="grid grid-cols-1 lg:grid-cols-[310px_1fr] gap-5 items-start">
           {/* Sidebar Daftar Bab */}
-          <aside className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-4 space-y-3 lg:sticky lg:top-21">
+          <aside className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-4 space-y-3 lg:sticky lg:top-[72px]">
             <div className="relative">
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
@@ -238,7 +236,10 @@ export default function BukuMateriSainsPage() {
           </aside>
 
           {/* Area Artikel Utama */}
-          <article className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-6 sm:p-8 space-y-6">
+          <article
+            ref={articleRef}
+            className="scroll-mt-[72px] bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-6 sm:p-8 space-y-6"
+          >
             {/* Tajuk Bab */}
             <div className="space-y-2.5 border-b border-slate-200/80 pb-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -262,6 +263,13 @@ export default function BukuMateriSainsPage() {
                 {activeChapter.summary}
               </p>
             </div>
+
+            {/* Pemutar Narasi Audio Bab Aktif */}
+            <MentorAudioPlayer
+              key={activeChapter.id}
+              audioSrc={`/audio/materi/${activeChapter.id}.mp3`}
+              label={`Audio Mentor • Bab ${activeChapter.number}`}
+            />
 
             {/* Paragraf Penjelasan */}
             <div className="space-y-4 text-sm sm:text-[15px] text-slate-700 leading-7">
@@ -334,50 +342,25 @@ export default function BukuMateriSainsPage() {
             )}
 
             {/* Navigasi Bawah Bab */}
-            <div className="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div className="pt-4 border-t border-slate-200 flex items-center justify-between gap-3">
               <button
                 type="button"
-                disabled={activeIndex <= 0}
-                onClick={() => {
-                  if (activeIndex > 0) {
-                    handleSelectChapter(filteredChapters[activeIndex - 1].id);
-                  }
-                }}
-                className="h-10 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-extrabold text-slate-700 disabled:opacity-40 disabled:pointer-events-none inline-flex items-center gap-1.5 cursor-pointer"
+                disabled={!prevChapter}
+                onClick={() => prevChapter && handleSelectChapter(prevChapter.id)}
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-extrabold text-slate-700 disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer shrink-0"
               >
-                <ChevronLeft className="w-4 h-4" />
-                <span>Bab Sebelumnya</span>
+                <ChevronLeft className="w-4 h-4 shrink-0" />
+                <span>Sebelumnya</span>
               </button>
 
               <button
                 type="button"
-                onClick={handleMarkDone}
-                className={`h-10 px-4 rounded-xl text-xs font-extrabold inline-flex items-center gap-1.5 transition-all cursor-pointer ${
-                  isChapterDone
-                    ? 'bg-emerald-100 text-emerald-900'
-                    : 'bg-[#1DB954] hover:bg-[#189e47] text-white shadow-xs'
-                }`}
+                disabled={!nextChapter}
+                onClick={handleNext}
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-5 py-2.5 rounded-xl bg-[#1554B8] hover:bg-[#114496] text-white text-xs font-extrabold disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer shrink-0"
               >
-                <CheckCircle2 className="w-4 h-4" />
-                <span>
-                  {isChapterDone ? 'Sudah Dipelajari' : 'Tandai Selesai'}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                disabled={
-                  activeIndex === -1 || activeIndex >= filteredChapters.length - 1
-                }
-                onClick={() => {
-                  if (activeIndex < filteredChapters.length - 1) {
-                    handleSelectChapter(filteredChapters[activeIndex + 1].id);
-                  }
-                }}
-                className="h-10 px-4 rounded-xl bg-[#081236] hover:bg-[#11225E] text-xs font-extrabold text-white disabled:opacity-40 disabled:pointer-events-none inline-flex items-center gap-1.5 cursor-pointer"
-              >
-                <span>Bab Berikutnya</span>
-                <ChevronRight className="w-4 h-4" />
+                <span>Selanjutnya</span>
+                <ChevronRight className="w-4 h-4 shrink-0" />
               </button>
             </div>
           </article>

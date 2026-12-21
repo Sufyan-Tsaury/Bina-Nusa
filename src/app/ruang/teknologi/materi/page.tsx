@@ -11,7 +11,8 @@ import {
   Copy,
   Check,
   CheckCircle2,
-  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
   Lightbulb,
 } from 'lucide-react';
 import {
@@ -78,12 +79,46 @@ export default function TeknologiMateriPage() {
     );
   }, [filteredChapters, selectedChapterId]);
 
-  const nextChapter = useMemo(() => {
-    if (!activeChapter) return null;
-    const currentIdx = filteredChapters.findIndex((c) => c.id === activeChapter.id);
-    if (currentIdx === -1 || currentIdx >= filteredChapters.length - 1) return null;
-    return filteredChapters[currentIdx + 1];
-  }, [filteredChapters, activeChapter]);
+  const currentIdx = activeChapter
+    ? filteredChapters.findIndex((c) => c.id === activeChapter.id)
+    : -1;
+  const prevChapter = currentIdx > 0 ? filteredChapters[currentIdx - 1] : null;
+  const nextChapter =
+    currentIdx >= 0 && currentIdx < filteredChapters.length - 1
+      ? filteredChapters[currentIdx + 1]
+      : null;
+
+  const isUnfiltered = !searchQuery.trim();
+  const prevTrack: CodingTrack | null =
+    subjectTab === 'coding' && isUnfiltered
+      ? codingTrack === 'js'
+        ? 'css'
+        : codingTrack === 'css'
+          ? 'html'
+          : null
+      : null;
+  const nextTrack: CodingTrack | null =
+    subjectTab === 'coding' && isUnfiltered
+      ? codingTrack === 'html'
+        ? 'css'
+        : codingTrack === 'css'
+          ? 'js'
+          : null
+      : null;
+
+  const hasPrevTarget = Boolean(prevChapter || prevTrack);
+  const hasNextTarget = Boolean(nextChapter || nextTrack);
+  const activeChapterId = activeChapter?.id ?? '';
+
+  useEffect(() => {
+    if (!activeChapterId || !isUnfiltered || hasNextTarget) return;
+    const actKey = `materi-${activeChapterId}`;
+    const current = getProgress().completedActivities['teknologi'] || [];
+    if (!current.includes(actKey)) {
+      const updated = completeRoomActivity('teknologi', actKey);
+      setCompletedIds(updated.completedActivities['teknologi'] || []);
+    }
+  }, [activeChapterId, isUnfiltered, hasNextTarget]);
 
   const scrollToArticle = () => {
     requestAnimationFrame(() => {
@@ -109,12 +144,17 @@ export default function TeknologiMateriPage() {
     }
   };
 
-  const handleSwitchCodingTrack = (nextTrack: CodingTrack, jumpToContent = false) => {
+  const handleSwitchCodingTrack = (
+    nextTrackItem: CodingTrack,
+    jumpToContent = false,
+    edge: 'first' | 'last' = 'first'
+  ) => {
     playSfx('tab');
-    setCodingTrack(nextTrack);
+    setCodingTrack(nextTrackItem);
     setSearchQuery('');
-    const first = CODING_MATERI_LIST.find((m) => m.track === nextTrack);
-    if (first) setSelectedChapterId(first.id);
+    const list = CODING_MATERI_LIST.filter((m) => m.track === nextTrackItem);
+    const target = edge === 'last' ? list[list.length - 1] : list[0];
+    if (target) setSelectedChapterId(target.id);
     if (jumpToContent) {
       scrollToArticle();
     }
@@ -131,10 +171,30 @@ export default function TeknologiMateriPage() {
     }
   };
 
-  const handleMarkRead = (chapterId: string) => {
-    playSfx('success');
-    const updated = completeRoomActivity('teknologi', `materi-${chapterId}`);
+  const markChapterRead = (chapterId: string) => {
+    const actKey = `materi-${chapterId}`;
+    const current = getProgress().completedActivities['teknologi'] || [];
+    if (current.includes(actKey)) return;
+    const updated = completeRoomActivity('teknologi', actKey);
     setCompletedIds(updated.completedActivities['teknologi'] || []);
+  };
+
+  const handlePrev = () => {
+    if (prevChapter) {
+      handleSelectChapter(prevChapter.id);
+    } else if (prevTrack) {
+      handleSwitchCodingTrack(prevTrack, true, 'last');
+    }
+  };
+
+  const handleNext = () => {
+    if (!activeChapter || !hasNextTarget) return;
+    markChapterRead(activeChapter.id);
+    if (nextChapter) {
+      handleSelectChapter(nextChapter.id);
+    } else if (nextTrack) {
+      handleSwitchCodingTrack(nextTrack, true, 'first');
+    }
   };
 
   const isChapterDone = activeChapter
@@ -144,39 +204,27 @@ export default function TeknologiMateriPage() {
   return (
     <div className="min-h-dvh w-full bg-[#F4F7FC] text-[#0B1741] flex flex-col">
       {/* Header Atas */}
-      <header className="sticky top-0 z-30 bg-[#081236] text-white px-3 sm:px-6 h-14 flex items-center justify-between border-b border-[#162766] shrink-0">
+      <header className="sticky top-0 z-30 bg-[#081236] text-white px-3 sm:px-6 h-14 flex items-center justify-between gap-2 border-b border-[#162766] shrink-0">
         <button
           type="button"
           onClick={() => {
             playSfx('click');
             router.replace('/ruang/teknologi');
           }}
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-200 hover:text-white transition-colors cursor-pointer"
+          aria-label="Kembali ke Ruang Teknologi"
+          title="Kembali ke Ruang Teknologi"
+          className="w-9 h-9 rounded-lg bg-red-600 hover:bg-red-700 text-white inline-flex items-center justify-center transition-colors shrink-0 cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Ruang Teknologi</span>
         </button>
 
-        <div className="flex items-center gap-2 text-xs sm:text-sm font-extrabold tracking-tight">
-          <BookOpen className="w-4 h-4 text-[#1DB954]" />
-          <span>Buku Materi Teknologi</span>
+        <div className="flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold tracking-tight min-w-0">
+          <BookOpen className="w-4 h-4 text-[#1DB954] shrink-0" />
+          <span className="truncate">Buku Materi Teknologi</span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center shrink-0">
           <SoundToggleButton />
-          <button
-            type="button"
-            onClick={() => {
-              playSfx('enterRoom');
-              router.replace(
-                subjectTab === 'coding' ? '/ruang/teknologi/coding' : '/ruang/teknologi/tkj'
-              );
-            }}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#1DB954] hover:bg-[#189e47] text-white text-[11px] font-extrabold transition-colors cursor-pointer"
-          >
-            <span>{subjectTab === 'coding' ? 'Lab Coding' : 'Lab TKJ'}</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
         </div>
       </header>
 
@@ -448,70 +496,26 @@ export default function TeknologiMateriPage() {
                 )}
 
                 {/* Aksi Bawah Bab */}
-                <div className="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                <div className="pt-4 border-t border-slate-200 flex items-center justify-between gap-3">
                   <button
                     type="button"
-                    onClick={() => handleMarkRead(activeChapter.id)}
-                    className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-extrabold transition-colors cursor-pointer ${
-                      isChapterDone
-                        ? 'bg-emerald-100 text-emerald-900'
-                        : 'bg-slate-100 hover:bg-slate-200 text-[#0B1741]'
-                    }`}
+                    disabled={!hasPrevTarget}
+                    onClick={handlePrev}
+                    className="inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-extrabold text-slate-700 disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer shrink-0"
                   >
-                    <CheckCircle2 className="w-4 h-4 text-[#1DB954]" />
-                    <span>
-                      {isChapterDone ? 'Bab Selesai Dibaca' : 'Tandai Sudah Dibaca'}
-                    </span>
+                    <ChevronLeft className="w-4 h-4 shrink-0" />
+                    <span>Sebelumnya</span>
                   </button>
 
-                  {nextChapter ? (
-                    <button
-                      type="button"
-                      onClick={() => handleSelectChapter(nextChapter.id)}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1554B8] hover:bg-[#114496] text-white text-xs font-extrabold transition-colors cursor-pointer"
-                    >
-                      <span>Lanjut Bab Selanjutnya</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </button>
-                  ) : subjectTab === 'coding' && codingTrack === 'html' ? (
-                    <button
-                      type="button"
-                      onClick={() => handleSwitchCodingTrack('css', true)}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1554B8] hover:bg-[#114496] text-white text-xs font-extrabold transition-colors cursor-pointer"
-                    >
-                      <span>Lanjut Modul CSS3</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </button>
-                  ) : subjectTab === 'coding' && codingTrack === 'css' ? (
-                    <button
-                      type="button"
-                      onClick={() => handleSwitchCodingTrack('js', true)}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1554B8] hover:bg-[#114496] text-white text-xs font-extrabold transition-colors cursor-pointer"
-                    >
-                      <span>Lanjut Modul JavaScript</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        playSfx('enterRoom');
-                        router.replace(
-                          subjectTab === 'coding'
-                            ? '/ruang/teknologi/coding'
-                            : '/ruang/teknologi/tkj'
-                        );
-                      }}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1554B8] hover:bg-[#114496] text-white text-xs font-extrabold transition-colors cursor-pointer"
-                    >
-                      <span>
-                        {subjectTab === 'coding'
-                          ? 'Praktik di Lab Coding'
-                          : 'Praktik di Lab TKJ'}
-                      </span>
-                      <ArrowRight className="w-4 h-4" />
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    disabled={!hasNextTarget}
+                    onClick={handleNext}
+                    className="inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-5 py-2.5 rounded-xl bg-[#1554B8] hover:bg-[#114496] text-white text-xs font-extrabold disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer shrink-0"
+                  >
+                    <span>Selanjutnya</span>
+                    <ChevronRight className="w-4 h-4 shrink-0" />
+                  </button>
                 </div>
               </>
             )}
