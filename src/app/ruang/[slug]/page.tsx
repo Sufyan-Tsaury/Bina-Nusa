@@ -62,7 +62,7 @@ interface ResponsiveRoomConfig {
 
 const ROOM_CONFIGS: Record<RoomSlug, ResponsiveRoomConfig> = {
   teknologi: {
-            desktop: {
+    desktop: {
       stage: { x: 0, y: 0, scale: 1 },
       spots: [
         {
@@ -182,7 +182,7 @@ const ROOM_CONFIGS: Record<RoomSlug, ResponsiveRoomConfig> = {
     },
   },
   'literasi-digital': {
-        desktop: {
+    desktop: {
       stage: { x: 0, y: 0, scale: 1 },
       spots: [
         {
@@ -226,7 +226,7 @@ const ROOM_CONFIGS: Record<RoomSlug, ResponsiveRoomConfig> = {
     },
   },
   matematika: {
-            desktop: {
+    desktop: {
       stage: { x: 0, y: 0, scale: 1 },
       spots: [
         {
@@ -270,7 +270,7 @@ const ROOM_CONFIGS: Record<RoomSlug, ResponsiveRoomConfig> = {
     },
   },
   'literasi-nusantara': {
-            desktop: {
+    desktop: {
       stage: { x: 0, y: 0, scale: 1 },
       spots: [
         {
@@ -433,8 +433,6 @@ function RoomCanvasContent() {
   const activeStage = isEditMode ? editStage : ROOM_CONFIGS[room.slug][modeKey].stage;
 
   const currentSpots = isEditMode ? editableSpots : ROOM_CONFIGS[room.slug][modeKey].spots;
-
-  const hasCustomObjects = currentSpots.some((spot) => Boolean(spot.imageSrc));
 
   const handleCompleteActivity = (activityId: string) => {
     playSfx('success');
@@ -787,9 +785,13 @@ function RoomCanvasContent() {
             src={isMobileView ? room.roomBgMobileSrc : room.roomBgSrc}
             alt={room.title}
             draggable={false}
-            className={`w-full h-full object-cover transition-all duration-300 ${
-              hasCustomObjects ? 'brightness-[0.9] contrast-[1.04]' : ''
-            }`}
+            className="w-full h-full object-cover transition-all duration-300 brightness-[0.85] contrast-[1.05]"
+          />
+
+          {/* Overlay gelap untuk memperjelas kontras tombol gambar di seluruh ruangan */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-[1] bg-[#081236]/45"
           />
 
           {currentSpots.map((spot) => {
