@@ -609,4 +609,3 @@ export default function LiterasiNusantaraMateriPage() {
     </div>
   );
 }
-```[cite: 17]
