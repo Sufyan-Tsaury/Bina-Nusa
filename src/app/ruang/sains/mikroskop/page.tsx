@@ -399,25 +399,26 @@ export default function MicroscopeBiologyLabPage() {
   return (
     <div className="min-h-dvh w-full bg-[#F4F7FC] text-[#0B1741] flex flex-col">
       {/* Header Solid */}
-      <header className="sticky top-0 z-30 bg-[#081236] text-white px-3 sm:px-6 h-13 flex items-center justify-between border-b border-[#162766] shrink-0">
+      <header className="sticky top-0 z-30 bg-[#081236] text-white px-3 sm:px-6 h-14 flex items-center justify-between gap-2 border-b border-[#162766] shrink-0">
         <button
           type="button"
           onClick={() => {
             playSfx('click');
             router.replace('/ruang/sains');
           }}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-xs font-extrabold text-white transition-colors cursor-pointer"
+          aria-label="Kembali ke Ruang Sains"
+          title="Kembali ke Ruang Sains"
+          className="w-9 h-9 rounded-lg bg-red-600 hover:bg-red-700 text-white inline-flex items-center justify-center transition-colors shrink-0 cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Ruang Sains</span>
         </button>
 
-        <div className="flex items-center gap-1.5 text-xs sm:text-sm font-extrabold tracking-tight">
-          <Microscope className="w-4 h-4 text-[#1DB954]" />
-          <span>Lab Mikroskop Sel</span>
+        <div className="flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold tracking-tight min-w-0">
+          <Microscope className="w-4 h-4 text-[#1DB954] shrink-0" />
+          <span className="truncate">Lab Mikroskop Sel</span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <SoundToggleButton />
           <span
             className={`px-2.5 py-1 rounded-md text-[10px] sm:text-xs font-extrabold ${

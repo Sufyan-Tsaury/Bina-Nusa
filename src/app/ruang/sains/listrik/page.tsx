@@ -376,7 +376,6 @@ export default function ElectricityMultiLabPage() {
 
   return (
     <div className="min-h-dvh w-full bg-[#F4F7FC] text-[#0B1741] flex flex-col overflow-x-hidden">
-      {/* Header Solid */}
       <header className="sticky top-0 z-30 w-full bg-[#081236] text-white px-3 sm:px-6 h-14 flex items-center justify-between gap-2 border-b border-[#162766] shrink-0">
         <button
           type="button"
@@ -384,13 +383,14 @@ export default function ElectricityMultiLabPage() {
             playSfx('click');
             router.replace('/ruang/sains');
           }}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-xs font-extrabold text-white transition-colors shrink-0 whitespace-nowrap cursor-pointer"
+          aria-label="Kembali ke Ruang Sains"
+          title="Kembali ke Ruang Sains"
+          className="w-9 h-9 rounded-lg bg-red-600 hover:bg-red-700 text-white inline-flex items-center justify-center transition-colors shrink-0 cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Ruang Sains</span>
         </button>
 
-        <div className="flex items-center justify-center gap-1.5 text-xs sm:text-sm font-extrabold tracking-tight min-w-0 flex-1">
+        <div className="flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold tracking-tight min-w-0">
           <Zap className="w-4 h-4 text-[#1DB954] shrink-0" />
           <span className="truncate">Lab Listrik &amp; Energi</span>
         </div>

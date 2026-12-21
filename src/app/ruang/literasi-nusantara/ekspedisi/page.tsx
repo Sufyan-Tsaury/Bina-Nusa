@@ -657,14 +657,14 @@ export default function EkspedisiNusantaraPage() {
         <Link
           href="/ruang/literasi-nusantara"
           onClick={() => playSfx('click')}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-xs font-extrabold text-white transition-colors shrink-0 whitespace-nowrap"
+          aria-label="Kembali ke Ruang Nusantara"
+          title="Kembali ke Ruang Nusantara"
+          className="w-9 h-9 rounded-lg bg-red-600 hover:bg-red-700 text-white inline-flex items-center justify-center transition-colors shrink-0"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span className="hidden sm:inline">Ruang Nusantara</span>
-          <span className="sm:hidden">Kembali</span>
         </Link>
 
-        <div className="flex items-center justify-center gap-1.5 text-xs sm:text-sm font-extrabold tracking-tight min-w-0 flex-1">
+        <div className="flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold tracking-tight min-w-0">
           <Compass className="w-4 h-4 text-[#1DB954] shrink-0" />
           <span className="truncate">Ekspedisi Nusantara</span>
         </div>

@@ -685,18 +685,18 @@ function MatematikaSimContent() {
   return (
     <div className="min-h-dvh w-full bg-[#F4F7FC] text-[#0B1741] flex flex-col overflow-x-hidden">
       {/* Header */}
-      <header className="sticky top-0 z-30 w-full bg-[#081236] text-white px-3 sm:px-5 h-14 flex items-center justify-between gap-2 border-b border-[#162766] shrink-0">
+      <header className="sticky top-0 z-30 w-full bg-[#081236] text-white px-3 sm:px-6 h-14 flex items-center justify-between gap-2 border-b border-[#162766] shrink-0">
         <Link
           href="/ruang/matematika"
           onClick={() => playSfx('click')}
-          className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-xs font-extrabold text-white transition-colors shrink-0 whitespace-nowrap"
+          aria-label="Kembali ke Ruang Matematika"
+          title="Kembali ke Ruang Matematika"
+          className="w-9 h-9 rounded-lg bg-red-600 hover:bg-red-700 text-white inline-flex items-center justify-center transition-colors shrink-0"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span className="hidden sm:inline">Ruang Matematika</span>
-          <span className="sm:hidden">Kembali</span>
         </Link>
 
-        <div className="flex items-center justify-center gap-1.5 text-xs sm:text-sm font-extrabold tracking-tight min-w-0 flex-1 text-center">
+        <div className="flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold tracking-tight min-w-0">
           <Ruler className="w-4 h-4 text-[#1DB954] shrink-0" />
           <span className="truncate">Lab Simulasi Matematika</span>
         </div>
