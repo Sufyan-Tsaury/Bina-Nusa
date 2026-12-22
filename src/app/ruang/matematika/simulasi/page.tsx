@@ -702,22 +702,9 @@ function MatematikaSimContent() {
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
-          <Link
-            href="/ruang/matematika/materi"
-            onClick={() => playSfx('click')}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#11225E] hover:bg-[#1D358C] text-[11px] font-bold text-slate-100 border border-[#223C94] transition-colors whitespace-nowrap"
-          >
-            <BookOpen className="w-3.5 h-3.5 text-emerald-400" />
-            <span className="hidden sm:inline">Materi</span>
-          </Link>
+          
           <SoundToggleButton />
-          <span
-            title="Skor tersimpan otomatis di perangkat ini"
-            className="px-2.5 py-1 rounded-md text-[11px] font-extrabold whitespace-nowrap bg-[#11225E] text-amber-300 border border-[#223C94] inline-flex items-center gap-1"
-          >
-            <Award className="w-3.5 h-3.5" />
-            <span>{score}</span>
-          </span>
+          
         </div>
       </header>
 

@@ -670,12 +670,7 @@ export default function EkspedisiNusantaraPage() {
         </div>
 
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <span className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-md text-[10px] sm:text-[11px] font-extrabold bg-[#11225E] text-emerald-300 border border-[#223C94] whitespace-nowrap">
-            <ShieldCheck className="w-3.5 h-3.5" />
-            <span>
-              {completedIds.length}/{EXPEDITION_NODES.length} Stempel
-            </span>
-          </span>
+          
           <SoundToggleButton />
         </div>
       </header>

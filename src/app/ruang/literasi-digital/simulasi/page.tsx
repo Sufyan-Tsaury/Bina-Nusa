@@ -734,32 +734,11 @@ function LiterasiDigitalSimContent() {
         </div>
 
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <div className="hidden sm:flex items-center gap-1 px-2 py-1 rounded-md bg-[#11225E] border border-[#223C94]">
-            {[1, 2, 3].map((idx) => (
-              <Shield
-                key={idx}
-                className={`w-3.5 h-3.5 ${
-                  idx <= shields ? 'text-[#1DB954] fill-[#1DB954]/25' : 'text-slate-500'
-                }`}
-              />
-            ))}
-            {shields === 0 && (
-              <button
-                type="button"
-                onClick={resetShields}
-                className="ml-1 text-[10px] font-bold text-amber-300 hover:underline inline-flex items-center gap-0.5"
-              >
-                <RotateCcw className="w-3 h-3" />
-              </button>
-            )}
-          </div>
+          
 
           <SoundToggleButton />
 
-          <span className="px-2.5 py-1 rounded-md text-[10px] sm:text-xs font-extrabold whitespace-nowrap bg-[#11225E] text-amber-300 border border-[#223C94] inline-flex items-center gap-1">
-            <Award className="w-3.5 h-3.5" />
-            <span>{score}</span>
-          </span>
+          
         </div>
       </header>
 

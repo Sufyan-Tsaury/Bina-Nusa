@@ -420,15 +420,7 @@ export default function MicroscopeBiologyLabPage() {
 
         <div className="flex items-center gap-2 shrink-0">
           <SoundToggleButton />
-          <span
-            className={`px-2.5 py-1 rounded-md text-[10px] sm:text-xs font-extrabold ${
-              isCompleted
-                ? 'bg-[#1DB954] text-white'
-                : 'bg-[#11225E] text-slate-200 border border-[#223C94]'
-            }`}
-          >
-            {isCompleted ? 'Selesai' : 'Biologi'}
-          </span>
+          
         </div>
       </header>
 
