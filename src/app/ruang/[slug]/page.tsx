@@ -315,6 +315,14 @@ const ROOM_CONFIGS: Record<RoomSlug, ResponsiveRoomConfig> = {
   },
 };
 
+const WELCOME_AUDIO_SLUGS = new Set([
+  'teknologi',
+  'sains',
+  'matematika',
+  'literasi-digital',
+  'literasi-nusantara',
+]);
+
 function RoomCanvasContent() {
   const router = useRouter();
   const params = useParams();
@@ -368,6 +376,22 @@ function RoomCanvasContent() {
       setSelectedTarget('__stage__');
     }
   }, [room, isMobileView]);
+
+useEffect(() => {
+    if (!room || isEditMode || !WELCOME_AUDIO_SLUGS.has(room.slug)) return;
+
+    const audio = new Audio(`/audio/ruang/welcome-${room.slug}.mp3`);
+    audio.volume = 0.85;
+
+    audio.play().catch(() => {
+      // Mencegah error di console jika autoplay diblokir browser
+    });
+
+    return () => {
+      audio.pause();
+      audio.currentTime = 0;
+    };
+  }, [room, isEditMode]);
 
   const nudgeTarget = (dx: number, dy: number) => {
     if (selectedTarget === '__stage__') {
