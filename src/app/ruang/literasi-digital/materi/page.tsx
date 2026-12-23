@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import {
   ArrowLeft,
   BookOpen,
@@ -15,29 +15,16 @@ import {
 } from 'lucide-react';
 import { LITERASI_DIGITAL_MATERI } from '@/data/literasiDigitalMateriData';
 import MentorAudioPlayer from '@/components/MentorAudioPlayer';
-import { completeRoomActivity, getProgress } from '@/lib/storage';
 import { playSfx } from '@/lib/soundEngine';
 import SoundToggleButton from '@/components/SoundToggleButton';
 
 export default function LiterasiDigitalMateriPage() {
-  const router = useRouter();
   const articleRef = useRef<HTMLElement | null>(null);
 
   const [activeId, setActiveId] = useState<string>(LITERASI_DIGITAL_MATERI[0].id);
   const [searchQuery, setSearchQuery] = useState('');
-  const [completedIds, setCompletedIds] = useState<string[]>([]);
   const [selectedOptions, setSelectedOptions] = useState<Record<number, number>>({});
   const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>({});
-
-  useEffect(() => {
-    const sync = () => {
-      const progress = getProgress();
-      setCompletedIds(progress.completedActivities['literasi-digital'] || []);
-    };
-    sync();
-    window.addEventListener('bina-nusa-storage', sync);
-    return () => window.removeEventListener('bina-nusa-storage', sync);
-  }, []);
 
   useEffect(() => {
     setSelectedOptions({});
@@ -75,22 +62,7 @@ export default function LiterasiDigitalMateriPage() {
     activeIndex >= 0 && activeIndex < filteredChapters.length - 1
       ? filteredChapters[activeIndex + 1]
       : null;
-  const activeChapterId = activeChapter?.id ?? '';
-  const hasSearch = Boolean(searchQuery.trim());
 
-  useEffect(() => {
-    if (!activeChapterId || hasSearch || nextChapter) return;
-    const current = getProgress().completedActivities['literasi-digital'] || [];
-    if (!current.includes(activeChapterId)) {
-      const updated = completeRoomActivity('literasi-digital', activeChapterId);
-      setCompletedIds(updated.completedActivities['literasi-digital'] || []);
-    }
-  }, [activeChapterId, hasSearch, nextChapter]);
-
-  const isDone = activeChapter ? completedIds.includes(activeChapter.id) : false;
-  const doneCount = LITERASI_DIGITAL_MATERI.filter((c) =>
-    completedIds.includes(c.id)
-  ).length;
   const correctQuizCount = activeChapter
     ? activeChapter.quizzes.filter((q, idx) => selectedOptions[idx] === q.correctIndex)
         .length
@@ -100,16 +72,6 @@ export default function LiterasiDigitalMateriPage() {
     requestAnimationFrame(() => {
       articleRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
-  };
-
-  const handleMarkComplete = (silent = false, targetId?: string) => {
-    const id = targetId ?? activeChapter?.id;
-    if (!id) return;
-    if (!silent) playSfx('success');
-    const current = getProgress().completedActivities['literasi-digital'] || [];
-    if (current.includes(id)) return;
-    const updated = completeRoomActivity('literasi-digital', id);
-    setCompletedIds(updated.completedActivities['literasi-digital'] || []);
   };
 
   const handleSelectOption = (qIdx: number, optIdx: number) => {
@@ -122,11 +84,7 @@ export default function LiterasiDigitalMateriPage() {
       const allCorrect = activeChapter.quizzes.every(
         (item, idx) => nextAnswers[idx] === item.correctIndex
       );
-      if (allCorrect) {
-        handleMarkComplete(false);
-      } else {
-        playSfx('click');
-      }
+      playSfx(allCorrect ? 'success' : 'click');
     } else {
       playSfx('error');
     }
@@ -138,31 +96,30 @@ export default function LiterasiDigitalMateriPage() {
   };
 
   const handleSelectChapter = (id: string) => {
-    playSfx('tab');
+    if (id === activeChapter?.id) return;
+    playSfx('pageFlip');
     setActiveId(id);
     scrollToArticle();
   };
 
   return (
-    <div className="min-h-dvh w-full bg-[#F4F7FC] text-[#0B1741] flex flex-col">
-      {/* Header Atas */}
-      <header className="sticky top-0 z-30 bg-[#081236] text-white px-3 sm:px-6 h-14 flex items-center justify-between gap-2 border-b border-[#162766] shrink-0">
-        <button
-          type="button"
-          onClick={() => {
-            playSfx('click');
-            router.replace('/ruang/literasi-digital');
-          }}
+    <div className="min-h-screen bg-[#F4F7FC] text-[#0B1741] flex flex-col">
+      {/* Header Atas Seragam */}
+      <header className="sticky top-0 z-30 bg-[#081236] text-white border-b border-[#162766] px-3 sm:px-6 h-14 flex items-center justify-between gap-2 shrink-0">
+        <Link
+          href="/ruang/literasi-digital"
+          replace
+          onClick={() => playSfx('click')}
           aria-label="Kembali ke Ruang Literasi Digital"
           title="Kembali ke Ruang Literasi Digital"
-          className="w-9 h-9 rounded-lg bg-red-600 hover:bg-red-700 text-white inline-flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+          className="w-9 h-9 rounded-lg bg-red-600 hover:bg-red-700 text-white inline-flex items-center justify-center transition-colors shrink-0"
         >
           <ArrowLeft className="w-4 h-4" />
-        </button>
+        </Link>
 
         <div className="flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold tracking-tight min-w-0">
           <BookOpen className="w-4 h-4 text-[#1DB954] shrink-0" />
-          <span className="truncate">Buku Materi Literasi Digital</span>
+          <h1 className="truncate">Buku Materi Literasi Digital</h1>
         </div>
 
         <div className="flex items-center shrink-0">
@@ -170,77 +127,65 @@ export default function LiterasiDigitalMateriPage() {
         </div>
       </header>
 
-      <main className="flex-1 w-full max-w-6xl mx-auto p-3 sm:p-5 space-y-4">
-        {/* Bar Modul & Progres */}
-        <section className="rounded-2xl bg-white border border-slate-200 p-3.5 sm:p-4 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200 w-fit">
+      {/* Kontainer Utama */}
+      <main className="w-full max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5 flex-1">
+        {/* Bar Pilihan Modul */}
+        <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-3 sm:px-5 sm:py-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div className="inline-flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200/80">
             <span className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold bg-[#081236] text-white shadow-xs">
               <BookOpen className="w-4 h-4 text-[#1DB954]" />
               <span>Seri Literasi Digital ({LITERASI_DIGITAL_MATERI.length} Bab)</span>
             </span>
           </div>
+        </div>
 
-          <div className="flex items-center gap-2 text-xs font-bold text-slate-600">
-            <span className="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 inline-flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-[#1DB954]" />
-              <span>
-                Progres: {doneCount}/{LITERASI_DIGITAL_MATERI.length} Bab Selesai
-              </span>
-            </span>
-          </div>
-        </section>
-
-        {/* Tata Letak Dua Kolom */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-          {/* Daftar Bab di Kiri */}
-          <aside className="lg:col-span-4 rounded-2xl bg-white border border-slate-200 p-3.5 shadow-2xs space-y-3">
+        {/* Grid 2 Kolom: Daftar Bab di Kiri & Bacaan di Kanan */}
+        <div className="grid grid-cols-1 lg:grid-cols-[310px_1fr] gap-5 items-start">
+          {/* Sidebar Daftar Bab */}
+          <aside className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-4 space-y-3 lg:sticky lg:top-[72px]">
             <div className="relative">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari topik literasi digital..."
-                className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:border-[#1554B8]"
+                className="w-full h-10 pl-9 pr-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-[#1D63ED] focus:bg-white"
               />
             </div>
 
-            <div className="max-h-[420px] lg:max-h-[620px] overflow-y-auto space-y-1 pr-0.5">
+            <div className="space-y-1.5 max-h-[65vh] overflow-y-auto pr-0.5">
               {filteredChapters.length === 0 ? (
-                <p className="py-6 text-center text-xs text-slate-500">
-                  Topik nggak ketemu. Coba kata kunci lain.
+                <p className="text-xs text-slate-500 text-center py-6">
+                  Topik tidak ditemukan. Coba kata kunci lain.
                 </p>
               ) : (
                 filteredChapters.map((chap) => {
-                  const isSelected = activeChapter?.id === chap.id;
-                  const chapDone = completedIds.includes(chap.id);
+                  const isActive = activeChapter?.id === chap.id;
                   const chapNumLabel = String(chap.number).padStart(2, '0');
                   return (
                     <button
                       key={chap.id}
                       type="button"
                       onClick={() => handleSelectChapter(chap.id)}
-                      className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left text-xs transition-all cursor-pointer ${
-                        isSelected
-                          ? 'bg-[#081236] text-white font-bold shadow-2xs'
-                          : 'text-slate-700 hover:bg-slate-100 font-semibold'
+                      className={`w-full text-left px-3 py-2.5 rounded-xl flex items-center gap-2.5 transition-all cursor-pointer ${
+                        isActive
+                          ? 'bg-[#081236] text-white shadow-xs'
+                          : 'hover:bg-slate-100 text-slate-700'
                       }`}
                     >
-                      <span className="flex items-start gap-2.5 min-w-0">
-                        <span
-                          className={`px-1.5 py-0.5 rounded text-[10px] font-extrabold shrink-0 mt-0.5 ${
-                            isSelected
-                              ? 'bg-[#1554B8] text-white'
-                              : 'bg-slate-200 text-slate-700'
-                          }`}
-                        >
-                          {chapNumLabel}
-                        </span>
-                        <span className="leading-snug">{chap.title}</span>
+                      <span
+                        className={`px-2 py-0.5 rounded-md text-[11px] font-black shrink-0 ${
+                          isActive
+                            ? 'bg-[#1D63ED] text-white'
+                            : 'bg-slate-200/80 text-slate-700'
+                        }`}
+                      >
+                        {chapNumLabel}
                       </span>
-                      {chapDone && (
-                        <CheckCircle2 className="w-4 h-4 text-[#1DB954] shrink-0" />
-                      )}
+                      <span className="text-xs font-bold leading-snug flex-1 line-clamp-2">
+                        {chap.title}
+                      </span>
                     </button>
                   );
                 })
@@ -248,38 +193,34 @@ export default function LiterasiDigitalMateriPage() {
             </div>
           </aside>
 
-          {/* Konten Bab Terpilih di Kanan */}
+          {/* Area Artikel Utama */}
           <article
             ref={articleRef}
-            className="lg:col-span-8 scroll-mt-[72px] rounded-2xl bg-white border border-slate-200 p-5 sm:p-7 shadow-2xs space-y-5"
+            className="scroll-mt-[72px] bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-6 sm:p-8 space-y-6"
           >
             {!activeChapter ? (
               <p className="text-sm text-slate-500">
-                Pilih bab materi di samping buat mulai membaca.
+                Pilih bab materi di samping untuk mulai membaca.
               </p>
             ) : (
               <>
-                <div className="border-b border-slate-200 pb-4">
-                  <div className="flex flex-wrap items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider">
-                    <span className="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-900">
-                      Modul Literasi Digital • Bab{' '}
+                {/* Tajuk Bab */}
+                <div className="space-y-2.5 border-b border-slate-200/80 pb-5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="px-3 py-1 rounded-full bg-sky-100/80 text-[#1D63ED] text-[11px] font-black uppercase tracking-wider">
+                      MODUL LITERASI DIGITAL • BAB{' '}
                       {String(activeChapter.number).padStart(2, '0')}
                     </span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 inline-flex items-center gap-1 normal-case">
+                    <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold inline-flex items-center gap-1">
                       <Clock className="w-3 h-3" />
                       {activeChapter.readMinutes} menit baca
                     </span>
-                    {isDone && (
-                      <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
-                        Sudah Dibaca
-                      </span>
-                    )}
                   </div>
 
-                  <h1 className="mt-2.5 text-xl sm:text-2xl font-black text-[#0B1741] leading-snug">
+                  <h2 className="text-2xl sm:text-3xl font-black text-[#081236] tracking-tight">
                     {activeChapter.title}
-                  </h1>
-                  <p className="mt-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  </h2>
+                  <p className="text-sm text-slate-600 leading-relaxed">
                     {activeChapter.subtitle}
                   </p>
                 </div>
@@ -310,9 +251,9 @@ export default function LiterasiDigitalMateriPage() {
                 <div className="space-y-7">
                   {activeChapter.sections.map((sec, idx) => (
                     <section key={idx} className="space-y-4">
-                      <h2 className="text-lg sm:text-xl font-extrabold text-[#0B1741]">
+                      <h3 className="text-lg sm:text-xl font-extrabold text-[#0B1741]">
                         {sec.heading}
-                      </h2>
+                      </h3>
 
                       {sec.paragraphs?.map((p, pIdx) => (
                         <p
@@ -366,12 +307,12 @@ export default function LiterasiDigitalMateriPage() {
                       )}
 
                       {sec.table && (
-                        <div className="overflow-x-auto rounded-xl border border-slate-200">
+                        <div className="overflow-x-auto rounded-2xl border border-slate-200">
                           <table className="w-full text-left border-collapse text-xs sm:text-sm">
                             <thead>
                               <tr className="bg-[#081236] text-white">
                                 {sec.table.headers.map((head) => (
-                                  <th key={head} className="px-3.5 py-2.5 font-extrabold">
+                                  <th key={head} className="px-4 py-3 font-extrabold">
                                     {head}
                                   </th>
                                 ))}
@@ -381,14 +322,14 @@ export default function LiterasiDigitalMateriPage() {
                               {sec.table.rows.map((row, rIdx) => (
                                 <tr
                                   key={rIdx}
-                                  className="border-t border-slate-200 even:bg-slate-50"
+                                  className={rIdx % 2 === 1 ? 'bg-slate-50/80' : 'bg-white'}
                                 >
                                   {row.map((cell, cIdx) => (
                                     <td
                                       key={cIdx}
-                                      className={`px-3.5 py-2.5 align-top leading-relaxed ${
+                                      className={`px-4 py-3 align-top leading-relaxed ${
                                         cIdx === 0
-                                          ? 'font-extrabold text-[#0B1741]'
+                                          ? 'font-extrabold text-[#081236]'
                                           : 'text-slate-700'
                                       }`}
                                     >
@@ -477,9 +418,9 @@ export default function LiterasiDigitalMateriPage() {
                       )}
 
                       {sec.caseStudy && (
-                        <div className="rounded-xl bg-amber-50 border border-amber-200 p-4 sm:p-5 space-y-3">
+                        <div className="rounded-2xl bg-amber-50/90 border border-amber-200 p-4 sm:p-5 space-y-3">
                           <div className="flex items-start gap-2.5">
-                            <Lightbulb className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                            <Lightbulb className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
                             <p className="text-xs sm:text-sm font-extrabold text-amber-950 uppercase tracking-wide">
                               {sec.caseStudy.title}
                             </p>
@@ -635,14 +576,12 @@ export default function LiterasiDigitalMateriPage() {
                   </div>
                 </div>
 
-                {/* Aksi Bawah Bab */}
+                {/* Navigasi Bawah Bab */}
                 <div className="pt-4 border-t border-slate-200 flex items-center justify-between gap-3">
                   <button
                     type="button"
                     disabled={!prevChapter}
-                    onClick={() =>
-                      prevChapter && handleSelectChapter(prevChapter.id)
-                    }
+                    onClick={() => prevChapter && handleSelectChapter(prevChapter.id)}
                     className="inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-extrabold text-slate-700 disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer shrink-0"
                   >
                     <ChevronLeft className="w-4 h-4 shrink-0" />
@@ -652,11 +591,7 @@ export default function LiterasiDigitalMateriPage() {
                   <button
                     type="button"
                     disabled={!nextChapter}
-                    onClick={() => {
-                      if (!nextChapter) return;
-                      handleMarkComplete(true, activeChapter.id);
-                      handleSelectChapter(nextChapter.id);
-                    }}
+                    onClick={() => nextChapter && handleSelectChapter(nextChapter.id)}
                     className="inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-5 py-2.5 rounded-xl bg-[#1554B8] hover:bg-[#114496] text-white text-xs font-extrabold disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer shrink-0"
                   >
                     <span>Selanjutnya</span>

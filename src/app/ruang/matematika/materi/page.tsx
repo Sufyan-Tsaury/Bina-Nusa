@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState, useEffect, useMemo, useRef, Suspense } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import React, { useState, useMemo, useRef, Suspense } from 'react';
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import {
   ArrowLeft,
   BookOpen,
@@ -47,28 +48,22 @@ interface EssayQuestion {
   steps: string;
 }
 
-interface ProgressState {
-  completedModules: ModuleId[];
-  answers: Record<string, string>;
-  readBabs: string[];
-}
-
-const STORAGE_KEY = 'bina-nusa-math-materi-v1';
-
 const ALJABAR_CHAPTERS: ChapterItem[] = [
   {
     num: 1,
     title: 'Mengenal Unsur dan Anatomi Bentuk Aljabar',
     summary:
       'Memahami variabel, koefisien, konstanta, pangkat, suku sejenis, serta klasifikasi bentuk aljabar.',
-    keywords: 'anatomi variabel koefisien konstanta eksponen pangkat suku sejenis monomial binomial trinomial',
+    keywords:
+      'anatomi variabel koefisien konstanta eksponen pangkat suku sejenis monomial binomial trinomial',
   },
   {
     num: 2,
     title: 'Operasi Hitung, Sifat, dan Identitas Istimewa',
     summary:
       'Penjumlahan, pengurangan, sifat distributif, perkalian FOIL, kuadrat jumlah/selisih, dan eksponen dasar.',
-    keywords: 'operasi hitung distributif foil kuadrat jumlah selisih identitas istimewa eksponen',
+    keywords:
+      'operasi hitung distributif foil kuadrat jumlah selisih identitas istimewa eksponen',
   },
   {
     num: 3,
@@ -96,7 +91,8 @@ const ALJABAR_CHAPTERS: ChapterItem[] = [
     title: 'Persamaan dan Fungsi Kuadrat',
     summary:
       'Rumus ABC, diskriminan, sifat akar, rumus Vieta, sumbu simetri, serta titik puncak parabola.',
-    keywords: 'kuadrat parabola rumus abc diskriminan vieta sumbu simetri titik puncak akar',
+    keywords:
+      'kuadrat parabola rumus abc diskriminan vieta sumbu simetri titik puncak akar',
   },
   {
     num: 7,
@@ -120,14 +116,16 @@ const GEOMETRI_CHAPTERS: ChapterItem[] = [
     title: 'Dasar Titik, Garis, dan Hubungan Sudut',
     summary:
       'Jenis sudut, sudut berpenyiku/berpelurus/bertolak belakang, serta pola sudut garis sejajar dan transversal.',
-    keywords: 'titik garis sudut lancip tumpul siku berpelurus berpenyiku sehadap transversal',
+    keywords:
+      'titik garis sudut lancip tumpul siku berpelurus berpenyiku sehadap transversal',
   },
   {
     num: 2,
     title: 'Bangun Datar (Segitiga dan Segi Empat)',
     summary:
       'Rumus luas, keliling, sifat khas tujuh bangun datar utama, serta contoh perhitungan bangun gabungan.',
-    keywords: 'persegi panjang segitiga jajar genjang belah ketupat layang trapesium luas keliling',
+    keywords:
+      'persegi panjang segitiga jajar genjang belah ketupat layang trapesium luas keliling',
   },
   {
     num: 3,
@@ -141,7 +139,8 @@ const GEOMETRI_CHAPTERS: ChapterItem[] = [
     title: 'Lingkaran dan Unsur-Unsurnya',
     summary:
       'Jari-jari, diameter, busur, tali busur, juring, tembereng, apotema, dan hubungan sudut pusat–keliling.',
-    keywords: 'lingkaran pi diameter jari-jari busur juring tembereng apotema sudut pusat keliling',
+    keywords:
+      'lingkaran pi diameter jari-jari busur juring tembereng apotema sudut pusat keliling',
   },
   {
     num: 5,
@@ -155,7 +154,8 @@ const GEOMETRI_CHAPTERS: ChapterItem[] = [
     title: 'Kesebangunan dan Transformasi Geometri',
     summary:
       'Perbedaan kongruen dan sebangun serta aturan translasi, refleksi, rotasi, dan dilatasi di bidang Kartesius.',
-    keywords: 'kesebangunan kongruen transformasi translasi refleksi rotasi dilatasi kartesius',
+    keywords:
+      'kesebangunan kongruen transformasi translasi refleksi rotasi dilatasi kartesius',
   },
   {
     num: 7,
@@ -1184,10 +1184,8 @@ function EvaluationSection({
 // KOMPONEN UTAMA HALAMAN
 // =========================================================
 function MatematikaMateriContent() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const articleRef = useRef<HTMLElement | null>(null);
-  const justResetRef = useRef(false);
 
   const initialMod: ModuleId = searchParams?.get('modul') === 'geometri' ? 'geometri' : 'aljabar';
   const rawBab = Number(searchParams?.get('bab'));
@@ -1199,38 +1197,7 @@ function MatematikaMateriContent() {
     geometri: initialMod === 'geometri' ? initialBab : 1,
   });
   const [searchQuery, setSearchQuery] = useState('');
-  const [hydrated, setHydrated] = useState(false);
-  const [progress, setProgress] = useState<ProgressState>({
-    completedModules: [],
-    answers: {},
-    readBabs: [],
-  });
-
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as Partial<ProgressState>;
-        setProgress({
-          completedModules: Array.isArray(parsed.completedModules) ? parsed.completedModules : [],
-          answers: parsed.answers && typeof parsed.answers === 'object' ? parsed.answers : {},
-          readBabs: Array.isArray(parsed.readBabs) ? parsed.readBabs : [],
-        });
-      }
-    } catch {
-      // Abaikan jika penyimpanan lokal tidak tersedia
-    }
-    setHydrated(true);
-  }, []);
-
-  useEffect(() => {
-    if (!hydrated) return;
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
-    } catch {
-      // Abaikan kegagalan simpan
-    }
-  }, [hydrated, progress]);
+  const [answers, setAnswers] = useState<Record<string, string>>({});
 
   const allChapters = activeModule === 'aljabar' ? ALJABAR_CHAPTERS : GEOMETRI_CHAPTERS;
 
@@ -1255,7 +1222,6 @@ function MatematikaMateriContent() {
     );
   }, [filteredChapters, selectedBab]);
 
-  const activeBab = activeChapter?.num ?? selectedBab;
   const activeFilteredIdx = activeChapter
     ? filteredChapters.findIndex((c) => c.num === activeChapter.num)
     : -1;
@@ -1265,68 +1231,16 @@ function MatematikaMateriContent() {
       ? filteredChapters[activeFilteredIdx + 1]
       : null;
 
-  const aljabarDone = progress.completedModules.includes('aljabar');
-  const geometriDone = progress.completedModules.includes('geometri');
-  const isCurrentBabRead = activeChapter
-    ? progress.readBabs.includes(`${activeModule}-${activeChapter.num}`)
-    : false;
-
-  const activeChapterNum = activeChapter?.num ?? null;
-  const hasSearch = Boolean(searchQuery.trim());
-
-  useEffect(() => {
-    if (justResetRef.current) {
-      justResetRef.current = false;
-      return;
-    }
-    if (!hydrated || hasSearch || activeChapterNum !== 8) {
-      return;
-    }
-    const babKey = `${activeModule}-8`;
-    const mcqList = activeModule === 'aljabar' ? ALJABAR_MCQ : GEOMETRI_MCQ;
-    const allCorrect = mcqList.every((q) => progress.answers[q.id] === q.answer);
-
-    setProgress((prev) => {
-      const nextRead = prev.readBabs.includes(babKey)
-        ? prev.readBabs
-        : [...prev.readBabs, babKey];
-      const allBabsRead = [1, 2, 3, 4, 5, 6, 7, 8].every((n) =>
-        nextRead.includes(`${activeModule}-${n}`)
-      );
-      const shouldCompleteModule = allBabsRead || allCorrect;
-      const alreadyDone = prev.completedModules.includes(activeModule);
-      if (nextRead === prev.readBabs && (!shouldCompleteModule || alreadyDone)) {
-        return prev;
-      }
-      return {
-        ...prev,
-        readBabs: nextRead,
-        completedModules:
-          shouldCompleteModule && !alreadyDone
-            ? [...prev.completedModules, activeModule]
-            : prev.completedModules,
-      };
-    });
-  }, [hydrated, hasSearch, activeModule, activeChapterNum, progress.answers]);
-
   const scrollToArticle = () => {
     requestAnimationFrame(() => {
       articleRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   };
 
-  const switchBab = (mod: ModuleId, nextBab: number, markReadBab?: number) => {
+  const switchBab = (mod: ModuleId, nextBab: number) => {
     const safeBab = Math.max(1, Math.min(8, nextBab));
     const isSameModule = mod === activeModule;
-    playSfx('tab');
-
-    if (markReadBab) {
-      const key = `${mod}-${markReadBab}`;
-      setProgress((prev) => ({
-        ...prev,
-        readBabs: prev.readBabs.includes(key) ? prev.readBabs : [...prev.readBabs, key],
-      }));
-    }
+    playSfx(isSameModule ? 'pageFlip' : 'tab');
 
     if (!isSameModule) {
       setSearchQuery('');
@@ -1348,54 +1262,38 @@ function MatematikaMateriContent() {
 
   const handleSelectAnswer = (qId: string, optionKey: string, isCorrect: boolean) => {
     playSfx(isCorrect ? 'success' : 'error');
-    setProgress((prev) => ({
-      ...prev,
-      answers: { ...prev.answers, [qId]: optionKey },
-    }));
+    setAnswers((prev) => ({ ...prev, [qId]: optionKey }));
   };
 
   const handleResetQuiz = (ids: string[]) => {
     playSfx('click');
-    setProgress((prev) => {
-      const nextAns = { ...prev.answers };
+    setAnswers((prev) => {
+      const nextAns = { ...prev };
       ids.forEach((id) => delete nextAns[id]);
-      return { ...prev, answers: nextAns };
+      return nextAns;
     });
   };
 
-  const handleResetAll = () => {
-    playSfx('click');
-    justResetRef.current = true;
-    setProgress({ completedModules: [], answers: {}, readBabs: [] });
-    try {
-      localStorage.removeItem(STORAGE_KEY);
-    } catch {
-      // Abaikan
-    }
-  };
-
-  const moduleBadgeText = activeModule === 'aljabar' ? 'Modul Aljabar' : 'Modul Geometri';
+  const moduleBadgeText = activeModule === 'aljabar' ? 'MODUL ALJABAR' : 'MODUL GEOMETRI';
 
   return (
-    <div className="min-h-dvh w-full bg-[#F4F7FC] text-[#0B1741] flex flex-col">
-      {/* Header Atas */}
-      <header className="sticky top-0 z-30 bg-[#081236] text-white px-3 sm:px-6 h-14 flex items-center justify-between gap-2 border-b border-[#162766] shrink-0">
-        <button
-          type="button"
-          onClick={() => {
-            playSfx('click');
-            router.replace('/ruang/matematika');
-          }}
+    <div className="min-h-screen bg-[#F4F7FC] text-[#0B1741] flex flex-col">
+      {/* Header Atas Seragam */}
+      <header className="sticky top-0 z-30 bg-[#081236] text-white border-b border-[#162766] px-3 sm:px-6 h-14 flex items-center justify-between gap-2 shrink-0">
+        <Link
+          href="/ruang/matematika"
+          replace
+          onClick={() => playSfx('click')}
           aria-label="Kembali ke Ruang Matematika"
           title="Kembali ke Ruang Matematika"
-          className="w-9 h-9 rounded-lg bg-red-600 hover:bg-red-700 text-white inline-flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+          className="w-9 h-9 rounded-lg bg-red-600 hover:bg-red-700 text-white inline-flex items-center justify-center transition-colors shrink-0"
         >
           <ArrowLeft className="w-4 h-4" />
-        </button>
+        </Link>
 
         <div className="flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold tracking-tight min-w-0">
           <BookOpen className="w-4 h-4 text-[#1DB954] shrink-0" />
-          <span className="truncate">Buku Materi Matematika</span>
+          <h1 className="truncate">Buku Materi Matematika</h1>
         </div>
 
         <div className="flex items-center shrink-0">
@@ -1403,94 +1301,45 @@ function MatematikaMateriContent() {
         </div>
       </header>
 
-      <main className="flex-1 w-full max-w-6xl mx-auto p-3 sm:p-5 space-y-4">
-        {/* Pemilih Bidang Utama: Aljabar vs Geometri + Ringkasan Progres */}
-        <section className="rounded-2xl bg-white border border-slate-200 p-3.5 sm:p-4 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div className="grid grid-cols-2 p-1 rounded-xl bg-slate-100 border border-slate-200 sm:w-auto">
+      {/* Kontainer Utama */}
+      <main className="w-full max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5 flex-1">
+        {/* Bar Pilihan Modul */}
+        <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-3 sm:px-5 sm:py-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div className="inline-flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200/80">
             <button
               type="button"
               onClick={() => switchBab('aljabar', babByModule.aljabar)}
-              className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${
                 activeModule === 'aljabar'
                   ? 'bg-[#081236] text-white shadow-xs'
-                  : 'text-slate-700 hover:text-[#0B1741]'
+                  : 'text-slate-700 hover:text-[#081236]'
               }`}
             >
-              <Calculator
-                className={`w-4 h-4 shrink-0 ${
-                  activeModule === 'aljabar' ? 'text-[#1DB954]' : 'text-emerald-600'
-                }`}
-              />
+              <Calculator className="w-4 h-4 text-[#1DB954]" />
               <span>Aljabar</span>
             </button>
 
             <button
               type="button"
               onClick={() => switchBab('geometri', babByModule.geometri)}
-              className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${
                 activeModule === 'geometri'
                   ? 'bg-[#081236] text-white shadow-xs'
-                  : 'text-slate-700 hover:text-[#0B1741]'
+                  : 'text-slate-700 hover:text-[#081236]'
               }`}
             >
-              <Compass
-                className={`w-4 h-4 shrink-0 ${
-                  activeModule === 'geometri' ? 'text-sky-400' : 'text-sky-600'
-                }`}
-              />
+              <Compass className="w-4 h-4 text-[#1D63ED]" />
               <span>Geometri</span>
             </button>
           </div>
+        </div>
 
-          <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold text-slate-600">
-            <span
-              className={`px-2.5 py-1.5 rounded-lg border whitespace-nowrap inline-flex items-center gap-1 ${
-                aljabarDone
-                  ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
-                  : 'bg-slate-50 border-slate-200'
-              }`}
-            >
-              {aljabarDone && <CheckCircle2 className="w-3.5 h-3.5 text-[#1DB954]" />}
-              <span>Aljabar: {aljabarDone ? 'Selesai' : 'Belum'}</span>
-            </span>
-
-            <span
-              className={`px-2.5 py-1.5 rounded-lg border whitespace-nowrap inline-flex items-center gap-1 ${
-                geometriDone
-                  ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
-                  : 'bg-slate-50 border-slate-200'
-              }`}
-            >
-              {geometriDone && <CheckCircle2 className="w-3.5 h-3.5 text-[#1DB954]" />}
-              <span>Geometri: {geometriDone ? 'Selesai' : 'Belum'}</span>
-            </span>
-
-            <span className="px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 inline-flex items-center gap-1 whitespace-nowrap">
-              <CheckCircle2 className="w-3.5 h-3.5 text-amber-600" />
-              <span>{progress.completedModules.length}/2 Modul</span>
-            </span>
-
-            {(progress.completedModules.length > 0 ||
-              Object.keys(progress.answers).length > 0 ||
-              progress.readBabs.length > 0) && (
-              <button
-                type="button"
-                onClick={handleResetAll}
-                className="px-2.5 py-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 inline-flex items-center gap-1 cursor-pointer whitespace-nowrap transition-colors"
-              >
-                <RotateCcw className="w-3 h-3" />
-                <span>Reset</span>
-              </button>
-            )}
-          </div>
-        </section>
-
-        {/* Tata Letak Dua Kolom: Daftar Bab di Kiri + Konten Bacaan di Kanan */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-          {/* Daftar Bab */}
-          <aside className="lg:col-span-4 rounded-2xl bg-white border border-slate-200 p-3.5 shadow-2xs space-y-3">
+        {/* Grid 2 Kolom: Daftar Bab di Kiri & Bacaan di Kanan */}
+        <div className="grid grid-cols-1 lg:grid-cols-[310px_1fr] gap-5 items-start">
+          {/* Sidebar Daftar Bab */}
+          <aside className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-4 space-y-3 lg:sticky lg:top-[72px]">
             <div className="relative">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchQuery}
@@ -1500,46 +1349,42 @@ function MatematikaMateriContent() {
                     ? 'Cari topik aljabar...'
                     : 'Cari topik geometri...'
                 }
-                className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:border-[#1554B8]"
+                className="w-full h-10 pl-9 pr-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-[#1D63ED] focus:bg-white"
               />
             </div>
 
-            <div className="max-h-[420px] lg:max-h-[620px] overflow-y-auto space-y-1 pr-0.5">
+            <div className="space-y-1.5 max-h-[65vh] overflow-y-auto pr-0.5">
               {filteredChapters.length === 0 ? (
-                <p className="py-6 text-center text-xs text-slate-500">
-                  Topik nggak ketemu. Coba kata kunci lain.
+                <p className="text-xs text-slate-500 text-center py-6">
+                  Topik tidak ditemukan. Coba kata kunci lain.
                 </p>
               ) : (
                 filteredChapters.map((chap) => {
-                  const isSelected = activeChapter?.num === chap.num;
-                  const done = progress.readBabs.includes(`${activeModule}-${chap.num}`);
+                  const isActive = activeChapter?.num === chap.num;
                   const numLabel = String(chap.num).padStart(2, '0');
                   return (
                     <button
                       key={`${activeModule}-${chap.num}`}
                       type="button"
                       onClick={() => switchBab(activeModule, chap.num)}
-                      className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left text-xs transition-all cursor-pointer ${
-                        isSelected
-                          ? 'bg-[#081236] text-white font-bold shadow-2xs'
-                          : 'text-slate-700 hover:bg-slate-100 font-semibold'
+                      className={`w-full text-left px-3 py-2.5 rounded-xl flex items-center gap-2.5 transition-all cursor-pointer ${
+                        isActive
+                          ? 'bg-[#081236] text-white shadow-xs'
+                          : 'hover:bg-slate-100 text-slate-700'
                       }`}
                     >
-                      <span className="flex items-start gap-2.5 min-w-0">
-                        <span
-                          className={`px-1.5 py-0.5 rounded text-[10px] font-extrabold shrink-0 mt-0.5 ${
-                            isSelected
-                              ? 'bg-[#1554B8] text-white'
-                              : 'bg-slate-200 text-slate-700'
-                          }`}
-                        >
-                          {numLabel}
-                        </span>
-                        <span className="leading-snug">{chap.title}</span>
+                      <span
+                        className={`px-2 py-0.5 rounded-md text-[11px] font-black shrink-0 ${
+                          isActive
+                            ? 'bg-[#1D63ED] text-white'
+                            : 'bg-slate-200/80 text-slate-700'
+                        }`}
+                      >
+                        {numLabel}
                       </span>
-                      {done && (
-                        <CheckCircle2 className="w-4 h-4 text-[#1DB954] shrink-0" />
-                      )}
+                      <span className="text-xs font-bold leading-snug flex-1 line-clamp-2">
+                        {chap.title}
+                      </span>
                     </button>
                   );
                 })
@@ -1547,37 +1392,33 @@ function MatematikaMateriContent() {
             </div>
           </aside>
 
-          {/* Konten Bab Terpilih */}
+          {/* Area Artikel Utama */}
           <article
             ref={articleRef}
-            className="lg:col-span-8 scroll-mt-[72px] rounded-2xl bg-white border border-slate-200 p-5 sm:p-7 shadow-2xs space-y-5"
+            className="scroll-mt-[72px] bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-6 sm:p-8 space-y-6"
           >
             {!activeChapter ? (
               <p className="text-sm text-slate-500">
-                Pilih bab materi di samping buat mulai membaca.
+                Pilih bab materi di samping untuk mulai membaca.
               </p>
             ) : (
               <>
-                <div className="border-b border-slate-200 pb-4">
-                  <div className="flex flex-wrap items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider">
-                    <span className="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-900">
-                      {moduleBadgeText} • Bab {String(activeChapter.num).padStart(2, '0')}
+                {/* Tajuk Bab */}
+                <div className="space-y-2.5 border-b border-slate-200/80 pb-5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="px-3 py-1 rounded-full bg-sky-100/80 text-[#1D63ED] text-[11px] font-black uppercase tracking-wider">
+                      {moduleBadgeText} • BAB {String(activeChapter.num).padStart(2, '0')}
                     </span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 inline-flex items-center gap-1 normal-case">
+                    <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold inline-flex items-center gap-1">
                       <Clock className="w-3 h-3" />
                       15 menit modul
                     </span>
-                    {isCurrentBabRead && (
-                      <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
-                        Sudah Dibaca
-                      </span>
-                    )}
                   </div>
 
-                  <h1 className="mt-2.5 text-xl sm:text-2xl font-black text-[#0B1741] leading-snug">
+                  <h2 className="text-2xl sm:text-3xl font-black text-[#081236] tracking-tight">
                     {activeChapter.title}
-                  </h1>
-                  <p className="mt-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  </h2>
+                  <p className="text-sm text-slate-600 leading-relaxed">
                     {activeChapter.summary}
                   </p>
                 </div>
@@ -1941,7 +1782,7 @@ function MatematikaMateriContent() {
                       <EvaluationSection
                         mcq={ALJABAR_MCQ}
                         essays={ALJABAR_ESSAY}
-                        answers={progress.answers}
+                        answers={answers}
                         onSelectAnswer={handleSelectAnswer}
                         onResetQuiz={handleResetQuiz}
                       />
@@ -2336,7 +2177,7 @@ function MatematikaMateriContent() {
                       <EvaluationSection
                         mcq={GEOMETRI_MCQ}
                         essays={GEOMETRI_ESSAY}
-                        answers={progress.answers}
+                        answers={answers}
                         onSelectAnswer={handleSelectAnswer}
                         onResetQuiz={handleResetQuiz}
                       />
@@ -2344,7 +2185,7 @@ function MatematikaMateriContent() {
                   </div>
                 )}
 
-                {/* Aksi Bawah Bab */}
+                {/* Navigasi Bawah Bab */}
                 <div className="pt-4 border-t border-slate-200 flex items-center justify-between gap-3">
                   <button
                     type="button"
@@ -2362,8 +2203,7 @@ function MatematikaMateriContent() {
                     type="button"
                     disabled={!nextChapter}
                     onClick={() =>
-                      nextChapter &&
-                      switchBab(activeModule, nextChapter.num, activeChapter.num)
+                      nextChapter && switchBab(activeModule, nextChapter.num)
                     }
                     className="inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-5 py-2.5 rounded-xl bg-[#1554B8] hover:bg-[#114496] text-white text-xs font-extrabold disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer shrink-0"
                   >

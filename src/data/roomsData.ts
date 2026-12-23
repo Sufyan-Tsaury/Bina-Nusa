@@ -3,7 +3,8 @@ export type RoomSlug =
   | 'sains'
   | 'literasi-digital'
   | 'matematika'
-  | 'literasi-nusantara';
+  | 'literasi-nusantara'
+  | 'literasi-hukum';
 
 export interface RoomComponentItem {
   id: string;
@@ -306,6 +307,32 @@ export const LEARNING_ROOMS: LearningRoom[] = [
       options: ['Aksara Lontara', 'Aksara Pallawa', 'Aksara Rejang', 'Aksara Kawi'],
       correctIndex: 0,
       explanation: 'Aksara Lontara merupakan aksara tradisional Bugis-Makassar yang digunakan dalam naskah sastra dan sejarah.',
+    },
+  },
+  {
+    slug: 'literasi-hukum',
+    title: 'Ruang Literasi Hukum',
+    shortTitle: 'Literasi Hukum',
+    levelLabel: 'SMP – SMA & Umum',
+    tagline: 'Studi Kasus KUHP, KUHPerdata & Hierarki Hukum Indonesia',
+    description:
+      'Pelajari perbedaan Hukum Pidana dan Perdata melalui simulasi studi kasus nyata serta pahami tata urutan peraturan perundang-undangan Indonesia.',
+    menuIconSrc: '/images/menu/hukum.webp',
+    roomBgSrc: '/images/rooms/desktop-hukum.webp',
+    roomBgMobileSrc: '/images/rooms/phone-hukum.webp',
+    accentColor: '#B91C1C',
+    badgeBg: 'bg-rose-50 text-rose-800 border-rose-200',
+    components: [],
+    quiz: {
+      question: 'Peraturan perundang-undangan yang menempati urutan tertinggi dalam hierarki hukum Indonesia menurut UU No. 12 Tahun 2011 adalah...',
+      options: [
+        'UUD Negara Republik Indonesia Tahun 1945',
+        'Undang-Undang (UU) / Perppu',
+        'Peraturan Pemerintah (PP)',
+        'Peraturan Daerah (Perda)',
+      ],
+      correctIndex: 0,
+      explanation: 'UUD NRI Tahun 1945 merupakan hukum dasar tertulis tertinggi di Indonesia yang menjadi dasar bagi seluruh peraturan di bawahnya.',
     },
   },
 ];

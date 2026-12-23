@@ -313,6 +313,66 @@ const ROOM_CONFIGS: Record<RoomSlug, ResponsiveRoomConfig> = {
       ],
     },
   },
+  'literasi-hukum': {
+    desktop: {
+      stage: { x: 0, y: 0, scale: 1 },
+      spots: [
+        {
+          id: 'kuhp',
+          top: '20%',
+          left: '28%',
+          label: 'Studi Kasus KUHP (Pidana)',
+          imageSrc: '/images/ruang/literasi_hukum/icon-palu.png',
+          widthPercent: 6.5,
+        },
+        {
+          id: 'kuhper',
+          top: '14%',
+          left: '46%',
+          label: 'Studi Kasus KUHPerdata',
+          imageSrc: '/images/ruang/literasi_hukum/icon-timbangan.png',
+          widthPercent: 6,
+        },
+        {
+          id: 'buku-materi',
+          top: '42%',
+          left: '52%',
+          label: 'Buku Materi Hukum',
+          imageSrc: '/images/ruang/teknologi/buku.webp',
+          widthPercent: 8.5,
+        },
+      ],
+    },
+    mobile: {
+      stage: { x: 0, y: 0, scale: 1 },
+      spots: [
+        {
+          id: 'kuhp',
+          top: '21.5%',
+          left: '25.5%',
+          label: 'Studi Kasus KUHP (Pidana)',
+          imageSrc: '/images/ruang/literasi_hukum/icon-palu.png',
+          widthPercent: 12,
+        },
+        {
+          id: 'kuhper',
+          top: '18%',
+          left: '46%',
+          label: 'Studi Kasus KUHPerdata',
+          imageSrc: '/images/ruang/literasi_hukum/icon-timbangan.png',
+          widthPercent: 11,
+        },
+        {
+          id: 'buku-materi',
+          top: '41%',
+          left: '68%',
+          label: 'Buku Materi Hukum',
+          imageSrc: '/images/ruang/teknologi/buku.webp',
+          widthPercent: 15,
+        },
+      ],
+    },
+  },
 };
 
 const WELCOME_AUDIO_SLUGS = new Set([
@@ -321,6 +381,7 @@ const WELCOME_AUDIO_SLUGS = new Set([
   'matematika',
   'literasi-digital',
   'literasi-nusantara',
+  'literasi-hukum',
 ]);
 
 function RoomCanvasContent() {
@@ -377,7 +438,7 @@ function RoomCanvasContent() {
     }
   }, [room, isMobileView]);
 
-useEffect(() => {
+  useEffect(() => {
     if (!room || isEditMode || !WELCOME_AUDIO_SLUGS.has(room.slug)) return;
 
     const audio = new Audio(`/audio/ruang/welcome-${room.slug}.mp3`);
@@ -555,7 +616,12 @@ useEffect(() => {
       router.replace('/ruang/literasi-nusantara/ekspedisi');
       return;
     }
-    if (room.slug === 'matematika' && (spotId === 'board-matematika' || spotId === 'papan-tulis-grafik' || spotId === 'rak-bangun-ruang')) {
+    if (
+      room.slug === 'matematika' &&
+      (spotId === 'board-matematika' ||
+        spotId === 'papan-tulis-grafik' ||
+        spotId === 'rak-bangun-ruang')
+    ) {
       router.replace('/ruang/matematika/simulasi');
       return;
     }
@@ -569,6 +635,18 @@ useEffect(() => {
     }
     if (room.slug === 'literasi-nusantara' && spotId === 'buku-materi') {
       router.replace('/ruang/literasi-nusantara/materi');
+      return;
+    }
+    if (room.slug === 'literasi-hukum' && spotId === 'kuhp') {
+      router.replace('/ruang/literasi-hukum/kuhp');
+      return;
+    }
+    if (room.slug === 'literasi-hukum' && spotId === 'kuhper') {
+      router.replace('/ruang/literasi-hukum/kuhper');
+      return;
+    }
+    if (room.slug === 'literasi-hukum' && spotId === 'buku-materi') {
+      router.replace('/ruang/literasi-hukum/materi');
       return;
     }
     setActiveComponentId(spotId);

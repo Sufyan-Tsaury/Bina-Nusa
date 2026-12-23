@@ -8,7 +8,9 @@ export type SoundEffectName =
   | 'cablePlug'
   | 'cableUnplug'
   | 'success'
-  | 'error';
+  | 'error'
+  | 'gavel'
+  | 'stamp';
 
 const SOUND_STORAGE_KEY = 'bina_nusa_sound_muted';
 export const SOUND_EVENT_NAME = 'bina-nusa-sound-change';
@@ -228,6 +230,40 @@ export function playSfx(effect: SoundEffectName): void {
         startTime: now + 0.1,
         duration: 0.14,
         volume: 0.08,
+      });
+      break;
+
+    case 'gavel':
+      // 2x ketokan palu kayu hakim (kombinasi klik kayu + resonansi meja)
+      [0, 0.24].forEach((offset) => {
+        playTone(ctx, {
+          type: 'triangle',
+          startFreq: 210,
+          endFreq: 75,
+          startTime: now + offset,
+          duration: 0.11,
+          volume: 0.18,
+        });
+        playTone(ctx, {
+          type: 'square',
+          startFreq: 520,
+          endFreq: 140,
+          startTime: now + offset,
+          duration: 0.035,
+          volume: 0.07,
+        });
+      });
+      break;
+
+    case 'stamp':
+      // Bunyi stempel "BUKTI SAH" di meja persidangan
+      playTone(ctx, {
+        type: 'triangle',
+        startFreq: 320,
+        endFreq: 110,
+        startTime: now,
+        duration: 0.09,
+        volume: 0.14,
       });
       break;
   }

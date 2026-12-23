@@ -15,7 +15,7 @@ export default function RoomMenuGrid() {
         </div>
 
         <div className="bg-white rounded-3xl border border-slate-200/80 shadow-[0_8px_30px_rgba(11,23,65,0.06)] p-6 sm:p-10">
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6 sm:gap-8">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-6 sm:gap-8">
             {LEARNING_ROOMS.map((room) => (
               <Link
                 key={room.slug}
