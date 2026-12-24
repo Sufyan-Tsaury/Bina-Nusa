@@ -24,9 +24,10 @@ export default function MentorAudioPlayer({ audioSrc }: MentorAudioPlayerProps) 
     audioRef.current = audio;
 
     let unlocked = false;
+    let pausedByVideo = false;
 
     const tryPlay = () => {
-      if (isSoundMuted()) return;
+      if (isSoundMuted() || pausedByVideo) return;
       audio
         .play()
         .then(() => {
@@ -37,8 +38,19 @@ export default function MentorAudioPlayer({ audioSrc }: MentorAudioPlayerProps) 
         });
     };
 
-    const handleFirstInteraction = () => {
-      if (!unlocked && !isSoundMuted() && audioRef.current === audio) {
+    const handleVideoPlay = () => {
+      pausedByVideo = true;
+      unlocked = true;
+      audio.pause();
+    };
+
+    const handleFirstInteraction = (e: Event) => {
+      const target = e.target as HTMLElement | null;
+      if (target && target.closest('[data-video-player="true"], video')) {
+        pausedByVideo = true;
+        unlocked = true;
+        audio.pause();
+      } else if (!unlocked && !pausedByVideo && !isSoundMuted() && audioRef.current === audio) {
         tryPlay();
       }
       window.removeEventListener('pointerdown', handleFirstInteraction);
@@ -50,7 +62,7 @@ export default function MentorAudioPlayer({ audioSrc }: MentorAudioPlayerProps) 
       audio.muted = muted;
       if (muted) {
         audio.pause();
-      } else if (audio.paused && audio.currentTime === 0) {
+      } else if (!pausedByVideo && audio.paused && audio.currentTime === 0) {
         tryPlay();
       }
     };
@@ -58,6 +70,7 @@ export default function MentorAudioPlayer({ audioSrc }: MentorAudioPlayerProps) 
     window.addEventListener('pointerdown', handleFirstInteraction, { once: true });
     window.addEventListener('keydown', handleFirstInteraction, { once: true });
     window.addEventListener('bina-nusa-sound-change', syncMuteState);
+    window.addEventListener('bina-nusa-video-play', handleVideoPlay);
     window.addEventListener('storage', syncMuteState);
 
     const muteWatcher = window.setInterval(syncMuteState, 300);
@@ -67,6 +80,7 @@ export default function MentorAudioPlayer({ audioSrc }: MentorAudioPlayerProps) 
     return () => {
       window.clearInterval(muteWatcher);
       window.removeEventListener('bina-nusa-sound-change', syncMuteState);
+      window.removeEventListener('bina-nusa-video-play', handleVideoPlay);
       window.removeEventListener('storage', syncMuteState);
       window.removeEventListener('pointerdown', handleFirstInteraction);
       window.removeEventListener('keydown', handleFirstInteraction);

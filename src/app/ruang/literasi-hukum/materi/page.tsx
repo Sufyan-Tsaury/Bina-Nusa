@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
@@ -12,11 +12,15 @@ import {
   Lightbulb,
   ChevronLeft,
   ChevronRight,
+  PlayCircle,
+  X,
 } from 'lucide-react';
 import {
   HUKUM_MATERI_LIST,
   HUKUM_TRACK_META,
   HukumTrack,
+  HukumVideoMeta,
+  getHukumChapterVideo,
 } from '@/data/literasiHukumMateriData';
 import MentorAudioPlayer from '@/components/MentorAudioPlayer';
 import SoundToggleButton from '@/components/SoundToggleButton';
@@ -224,6 +228,111 @@ function TataCaraSidangDiagram() {
   );
 }
 
+function VideoExplainerCard({ video }: { video: HukumVideoMeta }) {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const openVideoModal = () => {
+    playSfx('click');
+    window.dispatchEvent(new Event('bina-nusa-video-play'));
+    setIsModalOpen(true);
+  };
+
+  const closeVideoModal = () => {
+    playSfx('click');
+    setIsModalOpen(false);
+  };
+
+  useEffect(() => {
+    if (!isModalOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsModalOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isModalOpen]);
+
+  return (
+    <>
+      {/* Kartu Pemicu Ringkas di Dalam Halaman Materi */}
+      <button
+        type="button"
+        data-video-player="true"
+        onClick={openVideoModal}
+        className="w-full rounded-2xl bg-[#081236] hover:bg-[#0D1C52] text-white border border-[#162766] p-4 sm:px-5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 text-left transition-colors shadow-xs cursor-pointer group"
+      >
+        <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+          <span className="w-11 h-11 rounded-xl bg-[#1DB954] text-white flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
+            <PlayCircle className="w-6 h-6" />
+          </span>
+          <div className="min-w-0 space-y-0.5">
+            <p className="text-[10px] font-black uppercase tracking-wider text-[#4ADE80]">
+              Video Motion 3D • {video.durationLabel}
+            </p>
+            <p className="text-sm sm:text-[15px] font-extrabold text-white leading-snug">
+              {video.title}
+            </p>
+            <p className="text-xs text-slate-300 line-clamp-2 sm:line-clamp-1">
+              {video.subtitle}
+            </p>
+          </div>
+        </div>
+
+        <span className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#1DB954] group-hover:bg-[#18A349] text-white text-xs font-extrabold whitespace-nowrap shrink-0 transition-colors">
+          <PlayCircle className="w-4 h-4" />
+          <span>Tonton Video</span>
+        </span>
+      </button>
+
+      {/* Pop-Up Modal Video: Full Layar di HP, Besar di Tengah di Desktop */}
+      {isModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={video.title}
+          data-video-player="true"
+          onClick={closeVideoModal}
+          className="fixed inset-0 z-50 bg-black/90 sm:bg-black/85 sm:backdrop-blur-sm flex items-center justify-center sm:p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full h-dvh sm:h-[90dvh] sm:max-h-[880px] sm:w-auto sm:aspect-[9/16] bg-[#04091D] sm:rounded-2xl overflow-hidden sm:border-2 sm:border-[#1DB954]/60 shadow-2xl flex items-center justify-center"
+          >
+            {/* Tombol Tutup Jelas di Kanan Atas */}
+            <button
+              type="button"
+              onClick={closeVideoModal}
+              aria-label="Tutup video"
+              title="Tutup video (Esc)"
+              className="absolute top-3.5 right-3.5 z-20 w-10 h-10 rounded-full bg-black/70 hover:bg-rose-600 text-white border border-white/25 flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <video
+              key={video.src}
+              src={video.src}
+              controls
+              autoPlay
+              playsInline
+              onPlay={() => window.dispatchEvent(new Event('bina-nusa-video-play'))}
+              className="w-full h-full object-contain sm:object-cover bg-black"
+            >
+              Browser Anda tidak mendukung pemutar video HTML5.
+            </video>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
 export default function BukuMateriHukumPage() {
   const articleRef = useRef<HTMLElement | null>(null);
   const [activeTrack, setActiveTrack] = useState<HukumTrack>('kuhp');
@@ -282,6 +391,7 @@ export default function BukuMateriHukumPage() {
   };
 
   const trackMeta = HUKUM_TRACK_META[activeChapter.track];
+  const activeVideo = getHukumChapterVideo(activeChapter);
 
   return (
     <div className="min-h-screen bg-[#F4F7FC] text-[#0B1741] flex flex-col">
@@ -433,6 +543,9 @@ export default function BukuMateriHukumPage() {
               audioSrc={activeChapter.audioSrc}
               label={`Audio Mentor • Bab ${activeChapter.chapterNumber}`}
             />
+
+            {/* Video Motion 3D Pendukung Bab */}
+            <VideoExplainerCard video={activeVideo} />
 
             {/* Visual Diagram Khusus (Trias Politica, Piramida Hierarki, & Tata Cara Sidang) */}
             {activeChapter.visualDiagram === 'trias-politica' && <TriasPoliticaDiagram />}

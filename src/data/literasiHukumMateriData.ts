@@ -15,6 +15,58 @@ export interface HukumChapter {
   visualDiagram?: 'trias-politica' | 'hierarki-hukum' | 'tata-cara-sidang';
 }
 
+export interface HukumVideoMeta {
+  id: 'kuhp' | 'persidangan' | 'kuhper' | 'trias';
+  title: string;
+  subtitle: string;
+  durationLabel: string;
+  src: string;
+}
+
+export const HUKUM_VIDEO_MAP: Record<HukumVideoMeta['id'], HukumVideoMeta> = {
+  kuhp: {
+    id: 'kuhp',
+    title: 'Motion 3D: Pengantar & Prinsip KUHP (Pidana)',
+    subtitle: 'Membedah fungsi hukum publik, Asas Legalitas Pasal 1, Actus Reus & Mens Rea, ragam kasus, dan keadilan restoratif.',
+    durationLabel: '01:26',
+    src: '/videos/hukum/kuhp.mp4',
+  },
+  persidangan: {
+    id: 'persidangan',
+    title: 'Motion 3D: Tata Cara Persidangan & Ketukan Palu',
+    subtitle: 'Simulasi 3D posisi duduk 3 peran utama, makna 1×/2×/3×/4×+ ketukan palu Hakim, prosedur interupsi, dan alur KUHAP.',
+    durationLabel: '01:27',
+    src: '/videos/hukum/tata-cara-persidangan.mp4',
+  },
+  kuhper: {
+    id: 'kuhper',
+    title: 'Motion 3D: KUHPerdata, Kontrak & Ganti Rugi',
+    subtitle: 'Sistematika 4 Buku KUHPerdata, 4 syarat sah kontrak Pasal 1320, Pacta Sunt Servanda, beda Wanprestasi vs PMH, dan mediasi.',
+    durationLabel: '01:35',
+    src: '/videos/hukum/kuhper.mp4',
+  },
+  trias: {
+    id: 'trias',
+    title: 'Motion 3D: Trias Politica & Hierarki Peraturan',
+    subtitle: 'Legislatif–Eksekutif–Yudikatif, Checks & Balances, piramida 7 lapisan UUD 1945 hingga Perda, serta uji materi MK & MA.',
+    durationLabel: '01:43',
+    src: '/videos/hukum/trias-hierarki.mp4',
+  },
+};
+
+export function getHukumChapterVideo(chapter: HukumChapter): HukumVideoMeta {
+  if (
+    chapter.id === 'hukum-kuhp-5' ||
+    chapter.id === 'hukum-kuhp-6' ||
+    chapter.id === 'hukum-kuhp-7'
+  ) {
+    return HUKUM_VIDEO_MAP.persidangan;
+  }
+  if (chapter.track === 'kuhp') return HUKUM_VIDEO_MAP.kuhp;
+  if (chapter.track === 'kuhper') return HUKUM_VIDEO_MAP.kuhper;
+  return HUKUM_VIDEO_MAP.trias;
+}
+
 export const HUKUM_TRACK_META: Record<
   HukumTrack,
   { label: string; shortLabel: string; badgeClass: string; subtitle: string }
