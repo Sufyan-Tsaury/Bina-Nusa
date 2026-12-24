@@ -5,8 +5,6 @@ import Link from 'next/link';
 import {
   ArrowLeft,
   Gavel,
-  BookOpen,
-  Award,
   CheckCircle2,
   XCircle,
   ChevronRight,
@@ -417,10 +415,11 @@ export default function KuhpSimulationPage() {
         <Link
           href="/ruang/literasi-hukum"
           onClick={() => playSfx('click')}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-xs font-extrabold text-white transition-colors shrink-0"
+          aria-label="Kembali ke Ruang Literasi Hukum"
+          title="Kembali ke Ruang Literasi Hukum"
+          className="w-9 h-9 rounded-lg bg-red-600 hover:bg-red-700 text-white inline-flex items-center justify-center transition-colors shrink-0"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span className="hidden sm:inline">Ruang Hukum</span>
         </Link>
 
         <div className="flex items-center justify-center gap-1.5 text-xs sm:text-sm font-extrabold tracking-tight min-w-0 flex-1">
@@ -428,20 +427,8 @@ export default function KuhpSimulationPage() {
           <span className="truncate">Sidang Kasus KUHP (Pidana)</span>
         </div>
 
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <Link
-            href="/ruang/literasi-hukum/materi"
-            onClick={() => playSfx('click')}
-            className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#11225E] hover:bg-[#1554B8] border border-[#223C94] text-xs font-bold text-slate-200 transition-colors"
-          >
-            <BookOpen className="w-3.5 h-3.5" />
-            <span>Materi</span>
-          </Link>
+        <div className="flex items-center shrink-0">
           <SoundToggleButton />
-          <span className="px-2.5 py-1 rounded-md text-[10px] sm:text-xs font-extrabold bg-[#11225E] text-amber-300 border border-[#223C94] inline-flex items-center gap-1">
-            <Award className="w-3.5 h-3.5" />
-            <span>{score}</span>
-          </span>
         </div>
       </header>
 
@@ -467,7 +454,6 @@ export default function KuhpSimulationPage() {
           <div className="grid grid-cols-5 gap-1.5 pt-1">
             {KUHP_CASES.map((c, idx) => {
               const isActive = idx === currentIndex && !isFinished;
-              const isSolved = solvedIds.includes(c.id);
               return (
                 <button
                   key={c.id}
@@ -476,16 +462,13 @@ export default function KuhpSimulationPage() {
                     playSfx('tab');
                     resetCaseUI(idx);
                   }}
-                  className={`py-1.5 px-2 rounded-lg text-[11px] font-extrabold border transition-all cursor-pointer flex items-center justify-center gap-1 ${
+                  className={`py-1.5 px-1 sm:px-2 rounded-lg text-[11px] font-extrabold border transition-all cursor-pointer flex items-center justify-center whitespace-nowrap ${
                     isActive
                       ? 'bg-[#081236] text-white border-[#081236]'
-                      : isSolved
-                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                       : 'bg-slate-100/80 text-slate-600 border-slate-200 hover:bg-slate-200/70'
                   }`}
                 >
                   <span>Kasus {idx + 1}</span>
-                  {isSolved && <CheckCircle2 className="w-3 h-3 text-emerald-500 shrink-0" />}
                 </button>
               );
             })}

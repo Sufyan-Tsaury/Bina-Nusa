@@ -326,6 +326,14 @@ const ROOM_CONFIGS: Record<RoomSlug, ResponsiveRoomConfig> = {
           widthPercent: 6.5,
         },
         {
+          id: 'persidangan',
+          top: '19.5%',
+          left: '36.5%',
+          label: 'Tata Cara Persidangan',
+          imageSrc: '/images/ruang/literasi_hukum/icon-berkas.png',
+          widthPercent: 6.5,
+        },
+        {
           id: 'kuhper',
           top: '14%',
           left: '46%',
@@ -352,6 +360,14 @@ const ROOM_CONFIGS: Record<RoomSlug, ResponsiveRoomConfig> = {
           left: '25.5%',
           label: 'Studi Kasus KUHP (Pidana)',
           imageSrc: '/images/ruang/literasi_hukum/icon-palu.png',
+          widthPercent: 12,
+        },
+        {
+          id: 'persidangan',
+          top: '21%',
+          left: '35.5%',
+          label: 'Tata Cara Persidangan',
+          imageSrc: '/images/ruang/literasi_hukum/icon-berkas.png',
           widthPercent: 12,
         },
         {
@@ -639,6 +655,10 @@ function RoomCanvasContent() {
     }
     if (room.slug === 'literasi-hukum' && spotId === 'kuhp') {
       router.replace('/ruang/literasi-hukum/kuhp');
+      return;
+    }
+    if (room.slug === 'literasi-hukum' && spotId === 'persidangan') {
+      router.replace('/ruang/literasi-hukum/persidangan');
       return;
     }
     if (room.slug === 'literasi-hukum' && spotId === 'kuhper') {

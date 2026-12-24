@@ -39,7 +39,7 @@ export default function WilayahEkspedisiPage() {
   };
 
   const nextRegion =
-    EXPEDITION_REGIONS.find((r) => r.order === region.order + 1) ?? EXPEDITION_REGIONS[0];
+    EXPEDITION_REGIONS.find((r) => r.order === region.order + 1) ?? null;
 
   return (
     <div className="min-h-dvh w-full bg-[#F4F7FC] text-[#0B1741] flex flex-col overflow-x-hidden">
@@ -48,10 +48,11 @@ export default function WilayahEkspedisiPage() {
         <Link
           href="/ruang/literasi-nusantara/ekspedisi"
           onClick={() => playSfx('click')}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-xs font-extrabold text-white transition-colors shrink-0"
+          aria-label="Kembali ke Peta Indonesia"
+          title="Kembali ke Peta Indonesia"
+          className="w-9 h-9 rounded-lg bg-red-600 hover:bg-red-700 text-white inline-flex items-center justify-center transition-colors shrink-0"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Peta Indonesia</span>
         </Link>
 
         <div className="flex items-center justify-center gap-1.5 text-xs sm:text-sm font-extrabold tracking-tight min-w-0 flex-1">
@@ -98,24 +99,30 @@ export default function WilayahEkspedisiPage() {
         {region.slug === 'maluku-papua' && <MalukuPapuaGames onAnySuccess={handleActivitySuccess} />}
 
         {/* Footer Navigasi */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <div
+          className={`grid gap-2.5 pt-1 ${
+            nextRegion ? 'grid-cols-2' : 'grid-cols-1'
+          }`}
+        >
           <Link
             href="/ruang/literasi-nusantara/ekspedisi"
             onClick={() => playSfx('click')}
-            className="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-xs font-extrabold text-[#0B1741] inline-flex items-center gap-1.5"
+            className="px-3 sm:px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-xs font-extrabold text-[#0B1741] inline-flex items-center justify-center gap-1.5 text-center whitespace-nowrap"
           >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Kembali ke Peta OpenStreetMap</span>
+            <ArrowLeft className="w-4 h-4 shrink-0" />
+            <span>Kembali ke Peta</span>
           </Link>
 
-          <Link
-            href={`/ruang/literasi-nusantara/ekspedisi/${nextRegion.slug}`}
-            onClick={() => playSfx('enterRoom')}
-            className="px-4 py-2.5 rounded-xl bg-[#081236] hover:bg-[#1554B8] text-white text-xs font-extrabold inline-flex items-center gap-1.5"
-          >
-            <span>Wilayah Berikutnya: {nextRegion.shortName}</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
+          {nextRegion && (
+            <Link
+              href={`/ruang/literasi-nusantara/ekspedisi/${nextRegion.slug}`}
+              onClick={() => playSfx('enterRoom')}
+              className="px-3 sm:px-4 py-2.5 rounded-xl bg-[#081236] hover:bg-[#1554B8] text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 text-center whitespace-nowrap"
+            >
+              <span>Wilayah Berikutnya</span>
+              <ArrowRight className="w-4 h-4 shrink-0" />
+            </Link>
+          )}
         </div>
       </main>
     </div>

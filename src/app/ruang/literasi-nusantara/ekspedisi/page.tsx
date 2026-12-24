@@ -9,7 +9,6 @@ import {
   Compass,
   MapPin,
   RotateCcw,
-  Sparkles,
   BookOpen,
 } from 'lucide-react';
 import { EXPEDITION_REGIONS, RegionSlug } from '@/data/ekspedisiNusantaraData';
@@ -42,10 +41,11 @@ export default function EkspedisiNusantaraMapPage() {
         <Link
           href="/ruang/literasi-nusantara"
           onClick={() => playSfx('click')}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-xs font-extrabold text-white transition-colors shrink-0"
+          aria-label="Kembali ke Ruang Literasi Nusantara"
+          title="Kembali ke Ruang Literasi Nusantara"
+          className="w-9 h-9 rounded-lg bg-red-600 hover:bg-red-700 text-white inline-flex items-center justify-center transition-colors shrink-0"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Ruang Nusantara</span>
         </Link>
 
         <div className="flex items-center justify-center gap-1.5 text-xs sm:text-sm font-extrabold tracking-tight min-w-0 flex-1">
@@ -105,13 +105,9 @@ export default function EkspedisiNusantaraMapPage() {
           <aside className="lg:col-span-4 rounded-xl bg-white border border-slate-300 shadow-xs p-4 sm:p-5 space-y-4">
             {selectedRegion ? (
               <>
-                <div className="flex items-start justify-between gap-3 border-b border-slate-200 pb-3">
+                <div className="flex items-center justify-between gap-3 border-b border-slate-200 pb-3">
                   <div>
-                    <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
-                      <Sparkles className="w-3 h-3" />
-                      <span>Wilayah {selectedRegion.order} • 3 Simulasi</span>
-                    </span>
-                    <h2 className="text-base sm:text-lg font-extrabold text-[#0B1741] mt-1.5">
+                    <h2 className="text-base sm:text-lg font-extrabold text-[#0B1741]">
                       {selectedRegion.name}
                     </h2>
                   </div>

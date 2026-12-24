@@ -163,6 +163,67 @@ function HierarkiHukumDiagram() {
   );
 }
 
+function TataCaraSidangDiagram() {
+  return (
+    <div className="rounded-xl bg-[#081236] text-white p-4 sm:p-5 border border-[#162766] space-y-3">
+      <div className="flex items-center justify-between flex-wrap gap-2">
+        <span className="text-xs font-extrabold text-amber-300 uppercase tracking-wider">
+          Panduan Resmi Ketukan Palu Hakim &amp; Etika Sidang
+        </span>
+        <span className="text-[11px] text-sky-300 font-semibold">
+          Tata Tertib Persidangan
+        </span>
+      </div>
+
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+        <div className="rounded-xl bg-[#11225E] border border-sky-400/40 p-3 space-y-1">
+          <span className="inline-block text-[10px] font-black px-2 py-0.5 rounded bg-sky-500/20 text-sky-300">
+            1× KETUKAN
+          </span>
+          <p className="font-extrabold text-white">Tok!</p>
+          <p className="text-[11px] text-slate-300 leading-relaxed">
+            Mengesahkan satu agenda sidang, menerima/menolak interupsi, atau putusan sela.
+          </p>
+        </div>
+
+        <div className="rounded-xl bg-[#11225E] border border-emerald-400/40 p-3 space-y-1">
+          <span className="inline-block text-[10px] font-black px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">
+            2× KETUKAN
+          </span>
+          <p className="font-extrabold text-white">Tok! Tok!</p>
+          <p className="text-[11px] text-slate-300 leading-relaxed">
+            Menskors (menunda sementara) persidangan atau mencabut skors saat dilanjutkan.
+          </p>
+        </div>
+
+        <div className="rounded-xl bg-[#11225E] border border-amber-400/40 p-3 space-y-1">
+          <span className="inline-block text-[10px] font-black px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">
+            3× KETUKAN
+          </span>
+          <p className="font-extrabold text-white">Tok! Tok! Tok!</p>
+          <p className="text-[11px] text-slate-300 leading-relaxed">
+            Membuka persidangan secara resmi di awal dan menutup sidang secara resmi di akhir.
+          </p>
+        </div>
+
+        <div className="rounded-xl bg-[#11225E] border border-rose-400/40 p-3 space-y-1">
+          <span className="inline-block text-[10px] font-black px-2 py-0.5 rounded bg-rose-500/20 text-rose-300">
+            BERUNTUN (4×+)
+          </span>
+          <p className="font-extrabold text-white">Tok-tok-tok!</p>
+          <p className="text-[11px] text-slate-300 leading-relaxed">
+            Menertibkan dan menenangkan suasana ruang sidang ketika gaduh atau ricuh.
+          </p>
+        </div>
+      </div>
+
+      <p className="text-[11px] text-center text-sky-200 bg-[#0F1E4E] py-2 px-3 rounded-lg border border-[#223C94] font-semibold">
+        Etika Interupsi: Angkat tangan → Ucapkan &ldquo;Interupsi, Yang Mulia!&rdquo; → Tunggu izin Hakim sebelum berbicara.
+      </p>
+    </div>
+  );
+}
+
 export default function BukuMateriHukumPage() {
   const articleRef = useRef<HTMLElement | null>(null);
   const [activeTrack, setActiveTrack] = useState<HukumTrack>('kuhp');
@@ -249,44 +310,44 @@ export default function BukuMateriHukumPage() {
       {/* Kontainer Utama */}
       <main className="w-full max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5 flex-1">
         {/* Bar Pilihan Modul */}
-        <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-3 sm:px-5 sm:py-3.5 flex flex-wrap items-center justify-between gap-3">
-          <div className="inline-flex flex-wrap items-center p-1 rounded-xl bg-slate-100 border border-slate-200/80 gap-1">
+        <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-2.5 sm:px-5 sm:py-3.5">
+          <div className="w-full sm:w-auto sm:inline-grid grid grid-cols-3 items-stretch p-1 rounded-xl bg-slate-100 border border-slate-200/80 gap-1">
             <button
               type="button"
               onClick={() => handleChangeTrack('kuhp')}
-              className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${
+              className={`flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-1.5 sm:px-4 py-2 rounded-lg text-[11px] sm:text-sm font-extrabold leading-tight text-center transition-all cursor-pointer ${
                 activeTrack === 'kuhp'
                   ? 'bg-[#081236] text-white shadow-xs'
                   : 'text-slate-700 hover:text-[#081236]'
               }`}
             >
-              <Gavel className="w-4 h-4 text-[#1DB954]" />
+              <Gavel className="w-4 h-4 text-[#1DB954] shrink-0" />
               <span>KUHP (Pidana)</span>
             </button>
 
             <button
               type="button"
               onClick={() => handleChangeTrack('kuhper')}
-              className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${
+              className={`flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-1.5 sm:px-4 py-2 rounded-lg text-[11px] sm:text-sm font-extrabold leading-tight text-center transition-all cursor-pointer ${
                 activeTrack === 'kuhper'
                   ? 'bg-[#081236] text-white shadow-xs'
                   : 'text-slate-700 hover:text-[#081236]'
               }`}
             >
-              <Scale className="w-4 h-4 text-[#1D63ED]" />
+              <Scale className="w-4 h-4 text-[#1D63ED] shrink-0" />
               <span>KUHPerdata</span>
             </button>
 
             <button
               type="button"
               onClick={() => handleChangeTrack('ketatanegaraan')}
-              className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${
+              className={`flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-1.5 sm:px-4 py-2 rounded-lg text-[11px] sm:text-sm font-extrabold leading-tight text-center transition-all cursor-pointer ${
                 activeTrack === 'ketatanegaraan'
                   ? 'bg-[#081236] text-white shadow-xs'
                   : 'text-slate-700 hover:text-[#081236]'
               }`}
             >
-              <Landmark className="w-4 h-4 text-amber-500" />
+              <Landmark className="w-4 h-4 text-amber-500 shrink-0" />
               <span>Trias &amp; Hierarki</span>
             </button>
           </div>
@@ -373,9 +434,10 @@ export default function BukuMateriHukumPage() {
               label={`Audio Mentor • Bab ${activeChapter.chapterNumber}`}
             />
 
-            {/* Visual Diagram Khusus Modul 3 (Trias Politica & Piramida Hierarki) */}
+            {/* Visual Diagram Khusus (Trias Politica, Piramida Hierarki, & Tata Cara Sidang) */}
             {activeChapter.visualDiagram === 'trias-politica' && <TriasPoliticaDiagram />}
             {activeChapter.visualDiagram === 'hierarki-hukum' && <HierarkiHukumDiagram />}
+            {activeChapter.visualDiagram === 'tata-cara-sidang' && <TataCaraSidangDiagram />}
 
             {/* Paragraf Penjelasan */}
             <div className="space-y-4 text-sm sm:text-[15px] text-slate-700 leading-7">

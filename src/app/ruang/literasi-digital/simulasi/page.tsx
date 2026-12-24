@@ -766,7 +766,6 @@ function LiterasiDigitalSimContent() {
               >
                 {m.icon}
                 <span className="truncate">{m.short}</span>
-                {isDone && <CheckCircle2 className="w-3 h-3 text-emerald-500 shrink-0" />}
               </button>
             );
           })}

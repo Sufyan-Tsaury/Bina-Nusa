@@ -6,19 +6,12 @@ import { useSearchParams } from 'next/navigation';
 import {
   ArrowLeft,
   Ruler,
-  KeyRound,
   CheckCircle2,
-  Award,
-  Scale,
   Lock,
   Unlock,
   RotateCcw,
-  BookOpen,
-  Eye,
-  EyeOff,
   ChevronRight,
   Trophy,
-  Shuffle,
   Delete,
 } from 'lucide-react';
 import { completeRoomActivity } from '@/lib/storage';
@@ -756,7 +749,6 @@ function MatematikaSimContent() {
                 : 'bg-slate-100/80 text-slate-700 hover:bg-slate-200/80 hover:text-[#0B1741]'
             }`}
           >
-            <Ruler className="w-4 h-4 shrink-0" />
             <span>Arsitek &amp; Geometri</span>
             <span
               className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${
@@ -781,7 +773,6 @@ function MatematikaSimContent() {
                 : 'bg-slate-100/80 text-slate-700 hover:bg-slate-200/80 hover:text-[#0B1741]'
             }`}
           >
-            <KeyRound className="w-4 h-4 shrink-0" />
             <span>Labirin Aljabar</span>
             <span
               className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${
@@ -800,8 +791,8 @@ function MatematikaSimContent() {
         ===================================================== */}
         {activeTab === 'arsitek' && (
           <div className="space-y-3.5">
-            {/* Sub-tab & Mode Toggle — Rata Tengah */}
-            <div className="flex flex-wrap items-center justify-center gap-2">
+            {/* Sub-materi: Grid 3 Kolom Rata 1 Baris */}
+            <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
               {[
                 {
                   id: 'trapesium' as ArchitectMission,
@@ -823,7 +814,7 @@ function MatematikaSimContent() {
                     playSfx('click');
                     setArchMission(m.id);
                   }}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-extrabold border transition-all cursor-pointer whitespace-nowrap ${
+                  className={`px-2 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-extrabold border transition-all cursor-pointer text-center leading-tight ${
                     archMission === m.id
                       ? 'bg-[#F59E0B] border-amber-400 text-[#0B1741] shadow-2xs'
                       : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
@@ -832,59 +823,53 @@ function MatematikaSimContent() {
                   {m.label}
                 </button>
               ))}
-
-              {archMission !== 'pythagoras' && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    playSfx('click');
-                    setExamMode((v) => !v);
-                  }}
-                  className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-[11px] font-extrabold border cursor-pointer transition-colors whitespace-nowrap ${
-                    examMode
-                      ? 'bg-[#081236] border-[#081236] text-white'
-                      : 'bg-sky-50 border-sky-300 text-sky-900'
-                  }`}
-                >
-                  {examMode ? (
-                    <>
-                      <EyeOff className="w-3.5 h-3.5" />
-                      <span>Mode Ujian</span>
-                    </>
-                  ) : (
-                    <>
-                      <Eye className="w-3.5 h-3.5" />
-                      <span>Mode Latihan</span>
-                    </>
-                  )}
-                </button>
-              )}
             </div>
 
             {/* MISI 1: TRAPESIUM */}
             {archMission === 'trapesium' && (
               <div className="space-y-3.5">
-                <div className="flex flex-wrap items-center justify-center gap-1.5">
-                  {TRAP_LEVELS.map((lv, i) => {
-                    const done = completedTags.includes(lv.id);
-                    return (
-                      <button
-                        key={lv.id}
-                        type="button"
-                        onClick={() => selectTrapLevel(i)}
-                        className={`px-3 py-1.5 rounded-lg text-[11px] font-extrabold border inline-flex items-center gap-1 cursor-pointer whitespace-nowrap ${
-                          trapIdx === i
-                            ? 'bg-[#081236] border-[#081236] text-white'
-                            : 'bg-white border-slate-200 text-slate-700 hover:border-[#1554B8]'
-                        }`}
-                      >
-                        {done && <CheckCircle2 className="w-3.5 h-3.5 text-[#1DB954]" />}
-                        <span>
+                <div className="rounded-xl bg-white border border-slate-200 p-3 shadow-2xs space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-extrabold uppercase tracking-wide text-slate-500">
+                      Pilih Level
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playSfx('click');
+                        setExamMode((v) => !v);
+                      }}
+                      className={`px-3 py-1 rounded-lg text-[11px] font-extrabold border cursor-pointer transition-colors whitespace-nowrap ${
+                        examMode
+                          ? 'bg-slate-900 border-slate-900 text-white'
+                          : 'bg-sky-50 border-sky-300 text-sky-900'
+                      }`}
+                    >
+                      {examMode ? 'Mode Ujian' : 'Mode Latihan'}
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                    {TRAP_LEVELS.map((lv, i) => {
+                      const done = completedTags.includes(lv.id);
+                      return (
+                        <button
+                          key={lv.id}
+                          type="button"
+                          onClick={() => selectTrapLevel(i)}
+                          className={`px-2.5 py-2 rounded-lg text-[11px] font-extrabold border text-center cursor-pointer whitespace-nowrap transition-colors ${
+                            trapIdx === i
+                              ? 'bg-[#081236] border-[#081236] text-white'
+                              : done
+                                ? 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100'
+                                : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-[#1554B8]'
+                          }`}
+                        >
                           {lv.label} ({lv.targetArea} m²)
-                        </span>
-                      </button>
-                    );
-                  })}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
@@ -1117,25 +1102,33 @@ function MatematikaSimContent() {
             {/* MISI 2: PYTHAGORAS */}
             {archMission === 'pythagoras' && (
               <div className="space-y-3.5">
-                <div className="flex flex-wrap items-center justify-center gap-1.5">
-                  {PYTH_LEVELS.map((lv, i) => {
-                    const done = completedTags.includes(lv.id);
-                    return (
-                      <button
-                        key={lv.id}
-                        type="button"
-                        onClick={() => selectPythLevel(i)}
-                        className={`px-3 py-1.5 rounded-lg text-[11px] font-extrabold border inline-flex items-center gap-1 cursor-pointer whitespace-nowrap ${
-                          pythIdx === i
-                            ? 'bg-[#081236] border-[#081236] text-white'
-                            : 'bg-white border-slate-200 text-slate-700 hover:border-[#1554B8]'
-                        }`}
-                      >
-                        {done && <CheckCircle2 className="w-3.5 h-3.5 text-[#1DB954]" />}
-                        <span>{lv.label}</span>
-                      </button>
-                    );
-                  })}
+                <div className="rounded-xl bg-white border border-slate-200 p-3 shadow-2xs space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-extrabold uppercase tracking-wide text-slate-500">
+                      Pilih Level
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
+                    {PYTH_LEVELS.map((lv, i) => {
+                      const done = completedTags.includes(lv.id);
+                      return (
+                        <button
+                          key={lv.id}
+                          type="button"
+                          onClick={() => selectPythLevel(i)}
+                          className={`px-2.5 py-2 rounded-lg text-[11px] font-extrabold border text-center cursor-pointer whitespace-nowrap transition-colors ${
+                            pythIdx === i
+                              ? 'bg-[#081236] border-[#081236] text-white'
+                              : done
+                                ? 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100'
+                                : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-[#1554B8]'
+                          }`}
+                        >
+                          {lv.label}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
@@ -1330,27 +1323,48 @@ function MatematikaSimContent() {
             {/* MISI 3: VOLUME BALOK */}
             {archMission === 'balok' && (
               <div className="space-y-3.5">
-                <div className="flex flex-wrap items-center justify-center gap-1.5">
-                  {BALOK_LEVELS.map((lv, i) => {
-                    const done = completedTags.includes(lv.id);
-                    return (
-                      <button
-                        key={lv.id}
-                        type="button"
-                        onClick={() => selectBalokLevel(i)}
-                        className={`px-3 py-1.5 rounded-lg text-[11px] font-extrabold border inline-flex items-center gap-1 cursor-pointer whitespace-nowrap ${
-                          balokIdx === i
-                            ? 'bg-[#081236] border-[#081236] text-white'
-                            : 'bg-white border-slate-200 text-slate-700 hover:border-[#1554B8]'
-                        }`}
-                      >
-                        {done && <CheckCircle2 className="w-3.5 h-3.5 text-[#1DB954]" />}
-                        <span>
+                <div className="rounded-xl bg-white border border-slate-200 p-3 shadow-2xs space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-extrabold uppercase tracking-wide text-slate-500">
+                      Pilih Level
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playSfx('click');
+                        setExamMode((v) => !v);
+                      }}
+                      className={`px-3 py-1 rounded-lg text-[11px] font-extrabold border cursor-pointer transition-colors whitespace-nowrap ${
+                        examMode
+                          ? 'bg-slate-900 border-slate-900 text-white'
+                          : 'bg-sky-50 border-sky-300 text-sky-900'
+                      }`}
+                    >
+                      {examMode ? 'Mode Ujian' : 'Mode Latihan'}
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                    {BALOK_LEVELS.map((lv, i) => {
+                      const done = completedTags.includes(lv.id);
+                      return (
+                        <button
+                          key={lv.id}
+                          type="button"
+                          onClick={() => selectBalokLevel(i)}
+                          className={`px-2.5 py-2 rounded-lg text-[11px] font-extrabold border text-center cursor-pointer whitespace-nowrap transition-colors ${
+                            balokIdx === i
+                              ? 'bg-[#081236] border-[#081236] text-white'
+                              : done
+                                ? 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100'
+                                : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-[#1554B8]'
+                          }`}
+                        >
                           {lv.label} ({lv.targetVolume} m³)
-                        </span>
-                      </button>
-                    );
-                  })}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
@@ -1583,24 +1597,21 @@ function MatematikaSimContent() {
         ===================================================== */}
         {activeTab === 'aljabar' && (
           <div className="space-y-3.5">
-            {/* Sub-tab Rata Tengah */}
-            <div className="flex flex-wrap items-center justify-center gap-2">
+            {/* Sub-materi Aljabar: Grid 2 Kolom Rata */}
+            <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
               <button
                 type="button"
                 onClick={() => {
                   playSfx('click');
                   setAlgebraSub('brankas');
                 }}
-                className={`px-3.5 py-2 rounded-xl text-xs font-extrabold border inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                className={`px-2.5 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-extrabold border text-center leading-tight cursor-pointer transition-all ${
                   algebraSub === 'brankas'
                     ? 'bg-[#F59E0B] border-amber-400 text-[#0B1741] shadow-2xs'
                     : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                 }`}
               >
-                <Lock className="w-3.5 h-3.5" />
-                <span>
-                  A. Brankas Escape Room ({vaultDoneCount}/{VAULT_PUZZLES.length})
-                </span>
+                Brankas Escape Room ({vaultDoneCount}/{VAULT_PUZZLES.length})
               </button>
               <button
                 type="button"
@@ -1608,23 +1619,20 @@ function MatematikaSimContent() {
                   playSfx('click');
                   setAlgebraSub('timbangan');
                 }}
-                className={`px-3.5 py-2 rounded-xl text-xs font-extrabold border inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                className={`px-2.5 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-extrabold border text-center leading-tight cursor-pointer transition-all ${
                   algebraSub === 'timbangan'
                     ? 'bg-[#F59E0B] border-amber-400 text-[#0B1741] shadow-2xs'
                     : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                 }`}
               >
-                <Scale className="w-3.5 h-3.5" />
-                <span>
-                  B. Timbangan Misteri x ({scaleDoneCount}/{SCALE_LEVELS.length})
-                </span>
+                Timbangan Misteri x ({scaleDoneCount}/{SCALE_LEVELS.length})
               </button>
             </div>
 
             {algebraSub === 'brankas' ? (
               <div className="space-y-3.5">
-                {/* Mode Cerita vs Acak — Rata Tengah */}
-                <div className="flex flex-wrap items-center justify-center gap-2">
+                {/* Mode Cerita vs Acak */}
+                <div className="grid grid-cols-2 gap-1.5 sm:max-w-md sm:mx-auto">
                   <button
                     type="button"
                     onClick={() => {
@@ -1633,7 +1641,7 @@ function MatematikaSimContent() {
                       setVaultFeedback(null);
                       setVaultInput('');
                     }}
-                    className={`px-3.5 py-1.5 rounded-lg text-[11px] font-extrabold border cursor-pointer whitespace-nowrap ${
+                    className={`px-3 py-2 rounded-lg text-[11px] font-extrabold border text-center cursor-pointer whitespace-nowrap transition-colors ${
                       vaultMode === 'cerita'
                         ? 'bg-[#081236] border-[#081236] text-white'
                         : 'bg-white border-slate-200 text-slate-700 hover:border-[#1554B8]'
@@ -1651,14 +1659,13 @@ function MatematikaSimContent() {
                       setVaultInput('');
                       setRandomPuzzle(generateRandomVaultPuzzle(randomCount));
                     }}
-                    className={`px-3.5 py-1.5 rounded-lg text-[11px] font-extrabold border inline-flex items-center gap-1 cursor-pointer whitespace-nowrap ${
+                    className={`px-3 py-2 rounded-lg text-[11px] font-extrabold border text-center cursor-pointer whitespace-nowrap transition-colors ${
                       vaultMode === 'acak'
                         ? 'bg-[#081236] border-[#081236] text-white'
                         : 'bg-white border-slate-200 text-slate-700 hover:border-[#1554B8]'
                     }`}
                   >
-                    <Shuffle className="w-3.5 h-3.5" />
-                    <span>Brankas Acak (Tanpa Batas)</span>
+                    Brankas Acak (Tanpa Batas)
                   </button>
                 </div>
 
@@ -1896,25 +1903,33 @@ function MatematikaSimContent() {
             ) : (
               /* MODE B: TIMBANGAN MISTERI x — Lebar Seragam max-w-4xl */
               <div className="space-y-3.5">
-                <div className="flex flex-wrap items-center justify-center gap-1.5">
-                  {SCALE_LEVELS.map((lv, i) => {
-                    const done = completedTags.includes(lv.id);
-                    return (
-                      <button
-                        key={lv.id}
-                        type="button"
-                        onClick={() => selectScaleLevel(i)}
-                        className={`px-3 py-1.5 rounded-lg text-[11px] font-extrabold border inline-flex items-center gap-1 cursor-pointer whitespace-nowrap ${
-                          scaleIdx === i
-                            ? 'bg-[#081236] border-[#081236] text-white'
-                            : 'bg-white border-slate-200 text-slate-700 hover:border-[#1554B8]'
-                        }`}
-                      >
-                        {done && <CheckCircle2 className="w-3.5 h-3.5 text-[#1DB954]" />}
-                        <span>{lv.label}</span>
-                      </button>
-                    );
-                  })}
+                <div className="rounded-xl bg-white border border-slate-200 p-3 shadow-2xs space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-extrabold uppercase tracking-wide text-slate-500">
+                      Pilih Level
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
+                    {SCALE_LEVELS.map((lv, i) => {
+                      const done = completedTags.includes(lv.id);
+                      return (
+                        <button
+                          key={lv.id}
+                          type="button"
+                          onClick={() => selectScaleLevel(i)}
+                          className={`px-2.5 py-2 rounded-lg text-[11px] font-extrabold border text-center cursor-pointer whitespace-nowrap transition-colors ${
+                            scaleIdx === i
+                              ? 'bg-[#081236] border-[#081236] text-white'
+                              : done
+                                ? 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100'
+                                : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-[#1554B8]'
+                          }`}
+                        >
+                          {lv.label}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
 
                 <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5 space-y-4">

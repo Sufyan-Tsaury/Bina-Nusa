@@ -12,7 +12,7 @@ export interface HukumChapter {
   keyPoints: string[];
   exampleTitle: string;
   exampleText: string;
-  visualDiagram?: 'trias-politica' | 'hierarki-hukum';
+  visualDiagram?: 'trias-politica' | 'hierarki-hukum' | 'tata-cara-sidang';
 }
 
 export const HUKUM_TRACK_META: Record<
@@ -135,6 +135,85 @@ export const HUKUM_MATERI_LIST: HukumChapter[] = [
     exampleTitle: 'Alur Singkat Perkara Pidana',
     exampleText:
       'Laporan/Pengaduan → Penyidikan Polisi → Penuntutan Jaksa → Pemeriksaan Bukti & Saksi di Pengadilan → Putusan (Vonis) Hakim.',
+  },
+  {
+    id: 'hukum-kuhp-5',
+    track: 'kuhp',
+    chapterNumber: 5,
+    title: 'Tata Tertib Ruang Sidang, Posisi Pihak & Arti Ketukan Palu',
+    readMinutes: 6,
+    summary:
+      'Memahami susunan ruang sidang pengadilan, sifat sidang terbuka vs tertutup, etika dan tata tertib persidangan, serta makna lengkap jumlah ketukan palu hakim.',
+    audioSrc: '/audio/materi/hukum-kuhp-5.mp3',
+    visualDiagram: 'tata-cara-sidang',
+    paragraphs: [
+      'Ruang sidang pengadilan memiliki tata letak baku yang mencerminkan keseimbangan hukum. Di bagian depan pada podium yang lebih tinggi duduk Majelis Hakim (terdiri dari 1 Hakim Ketua di tengah dan 2 Hakim Anggota di kiri-kanannya). Di samping atau belakang Majelis Hakim duduk Panitera Pengganti yang bertugas mencatat seluruh jalannya sidang ke dalam Berita Acara Sidang (BAS).',
+      'Jaksa Penuntut Umum (JPU) duduk di sisi kanan Majelis Hakim, sedangkan Penasihat Hukum (Advokat) duduk di sisi kiri Majelis Hakim. Di bagian tengah, berhadapan langsung dengan Majelis Hakim, diletakkan kursi pemeriksaan untuk Terdakwa, Saksi, atau Ahli. Sementara pengunjung sidang duduk di barisan belakang dengan pembatas yang jelas.',
+      'Secara prinsip, sidang pengadilan bersifat TERBUKA UNTUK UMUM agar masyarakat dapat mengawasi transparansi peradilan—bahkan putusan bisa batal demi hukum jika tidak diucapkan dalam sidang terbuka. Namun, undang-undang mewajibkan sidang dilaksanakan secara TERTUTUP UNTUK UMUM khusus untuk perkara kesusilaan dan perkara yang melibatkan Anak (di bawah 18 tahun) demi melindungi martabat serta masa depan korban maupun anak.',
+      'Setiap orang yang hadir di ruang sidang wajib mematuhi tata tertib: berpakaian rapi dan sopan, melepas topi atau kacamata hitam, menonaktifkan suara ponsel, dilarang makan/minum/merokok, tidak memotret atau merekam tanpa izin Ketua Majelis, serta wajib berdiri memberi hormat saat Majelis Hakim memasuki dan meninggalkan ruang sidang. Hakim selalu disapa dengan sebutan "Yang Mulia". Pelanggaran berat terhadap ketertiban sidang disebut Contempt of Court (penghinaan terhadap pengadilan) dan pelakunya dapat diperintahkan keluar dari ruang sidang oleh Hakim.',
+    ],
+    keyPoints: [
+      '3 Ketukan Palu (Tok! Tok! Tok!): Membuka sidang secara resmi di awal dan menutup sidang secara resmi di akhir.',
+      '2 Ketukan Palu (Tok! Tok!): Menskors (menunda sementara) sidang untuk istirahat/musyawarah, atau mencabut skors saat sidang dilanjutkan.',
+      '1 Ketukan Palu (Tok!): Mengesahkan satu agenda sidang, menerima/menolak interupsi, mengesahkan putusan sela, atau mengesahkan amar putusan sebelum penutupan.',
+      'Ketukan Beruntun (4× atau lebih): Memberi peringatan tegas untuk menertibkan suasana ruang sidang yang gaduh atau ricuh.',
+      'Sidang wajib terbuka untuk umum, kecuali perkara kesusilaan dan perkara Anak yang wajib tertutup untuk umum.',
+    ],
+    exampleTitle: 'Praktik Langsung di Simulasi Tata Cara Persidangan',
+    exampleText:
+      'Klik ikon Berkas Sidang di meja hakim Ruang Literasi Hukum untuk mempraktikkan langsung ketukan palu 1×, 2×, 3×, hingga beruntun sebagai Hakim!',
+  },
+  {
+    id: 'hukum-kuhp-6',
+    track: 'kuhp',
+    chapterNumber: 6,
+    title: 'Urutan Lengkap 10 Tahapan Persidangan Pidana (KUHAP)',
+    readMinutes: 7,
+    summary:
+      'Membedah alur resmi persidangan pidana dari pembukaan, dakwaan, eksepsi, pembuktian, tuntutan, pledoi, replik-duplik, hingga putusan dan penutupan.',
+    audioSrc: '/audio/materi/hukum-kuhp-6.mp3',
+    paragraphs: [
+      'Berdasarkan Kitab Undang-Undang Hukum Acara Pidana (KUHAP), persidangan perkara pidana berjalan melalui tahapan yang ketat dan berurutan. Pertama, Pembukaan & Pemeriksaan Identitas: Hakim mengetok palu 3 kali membuka sidang, lalu memeriksa identitas Terdakwa (nama lengkap, tempat/tanggal lahir, usia, alamat, pekerjaan, kondisi kesehatan) serta memastikan apakah Terdakwa didampingi Penasihat Hukum.',
+      'Kedua, Pembacaan Surat Dakwaan oleh Jaksa Penuntut Umum yang menguraikan kronologi perbuatan dan pasal yang didakwakan. Ketiga, Nota Keberatan (Eksepsi) & Putusan Sela: Terdakwa atau Penasihat Hukum berhak mengajukan keberatan atas syarat formil dakwaan atau kewenangan pengadilan. Setelah Jaksa menanggapi, Hakim membacakan Putusan Sela (1 ketukan) untuk menentukan apakah perkara dilanjutkan ke pembuktian atau dakwaan gugur.',
+      'Keempat, Tahap Pembuktian—inti dari seluruh persidangan. Berdasarkan Pasal 184 KUHAP, terdapat 5 alat bukti yang sah: (1) Keterangan Saksi, (2) Keterangan Ahli, (3) Surat, (4) Petunjuk, dan (5) Keterangan Terdakwa. Sebelum bersaksi, Saksi dan Ahli wajib disumpah menurut agamanya agar tidak memberikan keterangan palsu. Barang bukti fisik (seperti CCTV, kuitansi, atau benda sitaan) juga diperlihatkan langsung di depan Majelis Hakim.',
+      'Kelima, Pembacaan Surat Tuntutan (Requisitoir) oleh Jaksa yang memuat analisis fakta, hal memberatkan dan meringankan, serta usulan sanksi pidana. Keenam, Nota Pembelaan (Pledoi) oleh Terdakwa/Penasihat Hukum untuk memohon pembebasan atau keringanan. Ketujuh, Replik dan Duplik: Replik adalah jawaban Jaksa atas Pledoi, sedangkan Duplik adalah jawaban balik Terdakwa/Penasihat Hukum atas Replik tersebut.',
+      'Kedelapan, Musyawarah Majelis Hakim secara rahasia (sidang diskors dengan 2 ketukan). Kesembilan, Pembacaan Putusan (Vonis) yang jenisnya ada 3: Putusan Pemidanaan (terbukti bersalah), Putusan Bebas atau Vrijspraak (tidak terbukti secara sah dan meyakinkan), serta Putusan Lepas atau Onslag (perbuatannya terbukti, tetapi bukan merupakan tindak pidana melainkan misal perkara perdata atau ada alasan pemaaf). Kesepuluh, Hakim menjelaskan hak sikap para pihak lalu menutup sidang secara resmi dengan 3 ketukan palu.',
+    ],
+    keyPoints: [
+      '5 Alat Bukti Sah (Pasal 184 KUHAP): Keterangan Saksi, Keterangan Ahli, Surat, Petunjuk, dan Keterangan Terdakwa.',
+      'Eksepsi = keberatan awal atas dakwaan; Requisitoir = surat tuntutan Jaksa; Pledoi = nota pembelaan Terdakwa.',
+      'Replik = tanggapan Jaksa atas Pledoi; Duplik = jawaban balik Terdakwa atas Replik Jaksa.',
+      '3 Jenis Putusan Akhir Hakim: Pemidanaan (bersalah), Bebas (Vrijspraak), dan Lepas dari tuntutan hukum (Onslag).',
+    ],
+    exampleTitle: 'Perbedaan Putusan Bebas vs Putusan Lepas',
+    exampleText:
+      'Jika bukti tidak cukup membuktikan Terdakwa mencuri, Hakim memutus BEBAS (Vrijspraak). Jika perbuatan mengambil barang terbukti namun ternyata itu hanya sengketa utang-piutang perdata, Hakim memutus LEPAS (Onslag).',
+  },
+  {
+    id: 'hukum-kuhp-7',
+    track: 'kuhp',
+    chapterNumber: 7,
+    title: 'Peran Pihak, Prosedur Interupsi & Upaya Hukum Pasca Vonis',
+    readMinutes: 6,
+    summary:
+      'Memahami kewenangan Hakim, Jaksa, Terdakwa, Advokat, Panitera, Saksi & Ahli, aturan mengajukan interupsi yang sah, serta mekanisme Banding, Kasasi, dan PK.',
+    audioSrc: '/audio/materi/hukum-kuhp-7.mp3',
+    paragraphs: [
+      'Keberhasilan persidangan yang adil bergantung pada keseimbangan peran para pihak. Majelis Hakim bertugas memimpin sidang secara independen dan tidak memihak (imparsial), menggali kebenaran materiil, serta memutus perkara berdasarkan minimal dua alat bukti sah ditambah keyakinan hakim. Jaksa Penuntut Umum (JPU) mewakili kepentingan negara dan publik, memikul beban pembuktian atas dakwaannya, serta bertindak sebagai eksekutor putusan yang telah berkekuatan hukum tetap.',
+      'Terdakwa dilindungi oleh Asas Praduga Tak Bersalah (Presumption of Innocence) sehingga tidak boleh diperlakukan seperti orang bersalah sebelum vonis berkekuatan tetap, dan berhak didampingi Penasihat Hukum (Advokat)—bahkan secara cuma-cuma melalui bantuan hukum negara (Posbakum/LBH) bagi warga kurang mampu atau perkara berancaman pidana berat. Di sisi lain, Panitera Pengganti bertugas mencatat seluruh jalannya sidang, Saksi menerangkan apa yang dilihat, didengar, dan dialami sendiri, sedangkan Ahli memberikan penjelasan ilmiah sesuai keahliannya (seperti dokter visum atau ahli forensik digital).',
+      'Dalam dinamika sidang, Jaksa maupun Penasihat Hukum/Terdakwa berhak mengajukan INTERUPSI atau keberatan apabila pihak lawan mengajukan pertanyaan yang menjebak/mengarahkan saksi (leading question), keluar dari pokok perkara, memotong pembicaraan, atau keliru menyebut data/fakta. Tata cara yang sah adalah mengangkat tangan, mengucapkan "Interupsi, Yang Mulia!", lalu diam menunggu izin Hakim. Setelah Hakim mengizinkan, alasan disampaikan singkat dan santun, lalu semua pihak wajib menghormati keputusan Hakim apakah interupsi diterima atau ditolak.',
+      'Setelah vonis dibacakan, Jaksa dan Terdakwa memiliki 3 pilihan sikap resmi: (1) Menerima putusan, (2) Pikir-pikir selama 7 hari kalender, atau (3) Mengajukan Upaya Hukum. Upaya hukum biasa terdiri dari Banding (pemeriksaan ulang ke Pengadilan Tinggi) dan Kasasi (pemeriksaan penerapan hukum ke Mahkamah Agung). Jika putusan sudah berkekuatan hukum tetap (Inkracht) namun ditemukan bukti baru yang sangat menentukan (Novum), terpidana masih memiliki upaya hukum luar biasa bernama Peninjauan Kembali (PK) ke Mahkamah Agung.',
+    ],
+    keyPoints: [
+      'Beban Pembuktian di sidang pidana ada pada Jaksa Penuntut Umum, bukan Terdakwa yang harus membuktikan dirinya tidak bersalah.',
+      'Prosedur Interupsi Sah: Angkat tangan → Ucapkan "Interupsi, Yang Mulia!" → Tunggu izin Hakim → Sampaikan singkat & patuhi keputusan Hakim.',
+      'Saksi menerangkan fakta yang dialami sendiri di bawah sumpah; Ahli memberikan pendapat ilmiah sesuai bidang keahliannya.',
+      'Upaya Hukum: Banding (Pengadilan Tinggi) → Kasasi (Mahkamah Agung) → Peninjauan Kembali / PK (jika ditemukan bukti baru/Novum).',
+      'Inkracht: status putusan pengadilan yang telah berkekuatan hukum tetap dan siap dieksekusi oleh Jaksa.',
+    ],
+    exampleTitle: 'Contoh Momen Interupsi yang Tepat di Ruang Sidang',
+    exampleText:
+      'Ketika Jaksa keliru menyebut nominal kerugian Rp30 juta padahal di bukti transfer tertulis Rp3 juta, Penasihat Hukum mengangkat tangan dan berkata: "Interupsi, Yang Mulia! Mohon izin meluruskan data sesuai bukti surat halaman 4 bahwa nominalnya Rp3 juta."',
   },
 
   // =========================================================
