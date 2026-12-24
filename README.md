@@ -159,32 +159,6 @@ bina-nusa/
 
 ---
 
-## Membuat Ulang Aset Audio Narasi (Opsional)
-
-Seluruh file audio MP3 sudah tersedia di dalam `public/audio/`. Jika Anda ingin memperbarui naskah audio:
-
-```bash
-python -m pip install edge-tts
-python scripts/generate_hukum_audio.py
-python scripts/generate_math_audio.py
-python scripts/generate_nusantara_audio.py
-python scripts/generate_room_welcome.py
-```
-
-Pastikan koneksi internet aktif karena `edge-tts` memproses sintesis suara secara daring.
-
----
-
-## Build Produksi
-
-Sebelum deploy atau pengumpulan karya, pastikan pemeriksaan tipe dan build berjalan bersih:
-
-```bash
-npx tsc --noEmit
-npm run build
-npm run start
-```
-
 ---
 
 ## Penyimpanan Data
@@ -197,4 +171,4 @@ Bina Nusa berjalan sepenuhnya di sisi klien (*client-side*) menggunakan `localSt
 
 ## Lisensi & Orisinalitas
 
-Karya ini disusun secara orisinal untuk keperluan **IT Competition 2026 — Cabang Web Development** (HIMATIF Politeknik Negeri Indramayu). Seluruh pustaka pihak ketiga (Next.js, React, Tailwind CSS, Leaflet, Lucide React, dan `edge-tts`) digunakan sesuai lisensi masing-masing.
+Karya ini disusun secara orisinal untuk keperluan **IT Competition 2026 - Cabang Web Development** (HIMATIF Politeknik Negeri Indramayu). Seluruh pustaka pihak ketiga (Next.js, React, Tailwind CSS, Leaflet, Lucide React, dan `edge-tts`) digunakan sesuai lisensi masing-masing.
